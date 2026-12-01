@@ -7,7 +7,7 @@ import { defineStep } from "../workflow/step.js";
 
 import { CAUTEST_VERSIONS } from "../config/versions.js";
 export const ARTIFACT_RECEIPT_VERSION = CAUTEST_VERSIONS.schemas.artifactReceipt;
-export interface ArtifactRef { readonly target: string; readonly output?: string }
+export interface ArtifactRef { readonly target: string; readonly output?: string; readonly role?:string; readonly profile?:string|null }
 export interface BuildContext {
   readonly projectRoot: string;
   readonly plat: string;
@@ -24,6 +24,7 @@ export interface ArtifactReceipt {
   readonly protocolBuildId?: string;
   /** Optional original source files used for test documentation, never artifact identity. */
   readonly sourceFiles?: readonly string[];
+  readonly requestId?:string;readonly instanceKey?:string;readonly profile?:string|null;readonly requestStatus?:"success";readonly files?:"success";readonly lifecycle?:"success";readonly producerMetadata?:Readonly<Record<string,unknown>>;
   readonly outputs: readonly ArtifactOutput[];
 }
 export interface BuildProvider {
@@ -44,8 +45,8 @@ export function validateBuildContext(value: unknown): asserts value is BuildCont
   if (!path.isAbsolute(v.projectRoot as string) || !path.isAbsolute(v.buildDir as string)) fail("BuildContext paths must be absolute");
 }
 export function validateArtifactRef(value: unknown): asserts value is ArtifactRef {
-  const v = object(value, ["target", "output"], "ArtifactRef");
-  if (typeof v.target !== "string" || !/^[A-Za-z0-9_][A-Za-z0-9_.:+-]*$/u.test(v.target)) fail("ArtifactRef.target must be an explicit Xmake target name");
+  const v = object(value, ["target", "output", "role", "profile"], "ArtifactRef");
+  if (typeof v.target !== "string" || !/^[A-Za-z0-9_][A-Za-z0-9_.:+-]*$/u.test(v.target)) fail("ArtifactRef.target must be an explicit target name");
   if (v.output !== undefined && (typeof v.output !== "string" || !/^[A-Za-z0-9][A-Za-z0-9_.-]*$/u.test(v.output))) fail("ArtifactRef.output must be a role name");
 }
 export function assertCompatibleContext(expected: BuildContext, actual: BuildContext): void {
@@ -55,7 +56,7 @@ export function assertCompatibleContext(expected: BuildContext, actual: BuildCon
 /** 校验产物角色、构建上下文和文件存在性；不读取二进制内容。 */
 export async function resolveArtifact(value: unknown, ref: ArtifactRef, expected?: BuildContext, protocolRequired = true): Promise<ResolvedArtifact> {
   validateArtifactRef(ref);
-  const v = object(value, ["schemaVersion", "kind", "target", "context", "protocolBuildId", "outputs", "sourceFiles"], "ArtifactReceipt");
+  const v = object(value, ["schemaVersion", "kind", "target", "context", "protocolBuildId", "outputs", "sourceFiles", "requestId", "instanceKey", "profile", "requestStatus", "files", "lifecycle", "producerMetadata"], "ArtifactReceipt");
   if (v.schemaVersion !== ARTIFACT_RECEIPT_VERSION || v.kind !== "cautest.artifact-receipt") fail("Unsupported ArtifactReceipt schema/kind");
   if (v.target !== ref.target) fail(`Receipt target mismatch: ${String(v.target)} != ${ref.target}`);
   validateBuildContext(v.context);
@@ -77,8 +78,8 @@ export async function resolveArtifact(value: unknown, ref: ArtifactRef, expected
     } catch (cause) { if (cause instanceof CautestError) throw cause; throw new CautestError(`Artifact inaccessible: ${output.path}`, { code: "build_error", cause }); }
   }
   const receipt = value as ArtifactReceipt;
-  const output = receipt.outputs.find((item) => item.role === (ref.output ?? "primary"));
-  if (output === undefined) fail(`Missing output role ${ref.output ?? "primary"} on ${ref.target}`);
+  const output = receipt.outputs.find((item) => item.role === (ref.role ?? ref.output ?? "primary"));
+  if (output === undefined) fail(`Missing output role ${ref.role ?? ref.output ?? "primary"} on ${ref.target}`);
   return Object.freeze({ path: output.path, buildId: receipt.protocolBuildId ?? "", receipt, output });
 }
 const slot = (name: string) => `cautest:artifact:${name}`;
@@ -92,7 +93,7 @@ export function artifactBuildStep(input: { readonly name: string; readonly ref: 
   return defineStep({
     kind: "artifactBuild", name: input.name, phase: "build",
     ...(input.timeoutMs === undefined ? {} : { timeoutMs: input.timeoutMs }),
-    details: { provider: "xmake", artifact: input.ref, ...(input.context === undefined ? {} : { context: input.context }) },
+    details: { provider: "build-provider", artifact: input.ref, ...(input.context === undefined ? {} : { context: input.context }) },
     async execute(context) {
       const receipt = await input.provider.build(input.ref, context);
       const artifact = await resolveArtifact(receipt, input.ref, input.context, input.protocolRequired ?? true);

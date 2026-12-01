@@ -19,6 +19,7 @@ export interface SerializedError {
   readonly code: string;
   readonly message: string;
   readonly stack?: string;
+  readonly details?:unknown;
 }
 
 /** 具有稳定机器错误码的 Cautest 错误。 */
@@ -43,5 +44,6 @@ export function serializeError(value: unknown, fallbackCode: CautestErrorCode = 
     code,
     message: error.message,
     ...(error.stack === undefined ? {} : { stack: error.stack }),
+    ...(error instanceof CautestError&&error.details!==undefined?{details:error.details}:{}),
   });
 }
