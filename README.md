@@ -1,6 +1,6 @@
 # jmake-ctest
 
-Jmake 的 CTest 插件，保留 Cautest 的 Native C、Kernel/UML、Driver、MCU、System、Workflow、CTP3、GCOV 和报告能力。包版本为 0.1.0，独立 Git 与版本管理；C 运行时及协议许可证见 [LICENSE](LICENSE) 和 [导入记录](COPY-BASELINE.md)。需要 Node.js 24、Jmake 和相应目标工具链。
+Jmake 的 CTest 插件，保留 Cautest 的 Native C、Kernel/UML、Driver、MCU、System、Workflow、CTP3、GCOV 和报告能力。包版本为 0.1.0，独立 Git 与版本管理；C 运行时及协议许可证见 `LICENSE` 和 [导入记录](COPY-BASELINE.md)。需要 Node.js 24、Jmake 和相应目标工具链。
 
 在 `jmake.js` 中声明模块安装来源和测试：
 

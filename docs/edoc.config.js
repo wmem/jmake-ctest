@@ -1,7 +1,8 @@
-// 正文范围与资源分开；各层 index 维护本层阅读顺序。
+// Current manual only. Upstream design/history remains in Git, outside the published reading tree.
 export default {
-  projectId: "cautest",
-  title: "cautest 使用与开发文档",
-  documents: ['docs/index.mdoc', 'docs/usage', 'docs/development'],
+  projectId: 'jmake-ctest',
+  title: 'jmake-ctest 使用与开发参考',
+  documents: ['docs/index.mdoc', 'docs/usage', 'docs/development/jmake-migration.md', 'docs/development/manual-migration.md'],
+  data: {objects: [], relations: []},
   output: {html: 'output/index.html'},
 };

@@ -1,4 +1,4 @@
-# 当前构建请求与产物角色
+{% section id="jmake-ctest:use:build-provider" title="当前构建请求与产物角色" %}
 
 JmakeBuildProvider 使用传入的公开 Context，在同一工程锁内调用 ctx.build。只有请求总体 success、实例 files/lifecycle success、角色属于当前成功生产边、绝对规范路径位于 buildRoot 内且为可访问常规文件，才签发 receipt。失败的总体请求即使有独立成功分支也不签；after 失败、取消、缺角色、错 Profile/工程和旧 ELF 都阻止运行。no-op 当前成功可以签发新的 request receipt。
 
@@ -45,3 +45,5 @@ api.target('firmware', {resolve: async ctx => {
 mcuRuntime 只生成稳定 identity、cautest_config.h 和 cautest_mcu_registry，并提供原公共 C 源码/头路径。应用负责 main、启动文件、链接脚本、时钟/RTOS/驱动和 Board transport；runtime 不生成另一应用入口。明确的 protocolBuildId、workspaceSize 可覆盖默认值。查询仅读旧 identity 或构造待生成内容；普通 Rule 执行时才写文件。
 
 通用 Workflow 可直接使用 `f.artifactBuildStep({name:'app',ref:{target:'app',role:'primary'},protocolRequired:false})`，工厂自动绑定当前 Context 的 provider；后续 Step 通过 `f.getArtifact(ctx,'app')` 读取当前角色。普通非 CTP 产物无需伪造 protocolBuildId。直接导入的普通 artifactBuildStep 仍接受显式 BuildProvider。
+
+{% /section %}

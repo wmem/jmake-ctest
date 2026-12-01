@@ -1,8 +1,10 @@
-# jmake-ctest 使用
+{% section id="jmake-ctest:use:index" title="jmake-ctest 使用" %}
 
 在 `jmake.js` 静态导出普通 `ctest` 对象，以 `jobs(factory)` 延迟构造原 TestJob/Workflow。模块由 `install.modules` 安装，命令为 `jmake ctest`。本地分发先在包源码运行 `npm run build && npm pack`，将生成 tarball 的绝对路径写入安装声明；Git 分发使用明确 Git URL/commit 的 npm 安装来源。Core 把模块安装到工程私有 `.jmake/modules`，工程无需偶然从 Node 的父目录找到 Jmake 或本包。
 
-可复制的 Native 示例见 [README](../../README.md) 和 [完整示例](../../examples/c-lib/jmake.js)。先执行 `jmake install`；`jmake ctest --list` 和 `--plan` 不构建或启动资源。API 与结果语义保留在生成的 TypeScript 声明和 [完整基线映射](../development/jmake-migration.md) 中。
+可复制的 Native 示例见 [README](../../README.md) 和 [完整示例](../../examples/c-lib/README.md)。先执行 `jmake install`；`jmake ctest --list` 和 `--plan` 不构建或启动资源。API 与结果语义保留在生成的 TypeScript 声明和 [完整基线映射](../development/jmake-migration.md) 中。
+
+整体边界与集合/环境的精确选择规则见[测试组织模型](overview.md)。
 
 ## 五类 Job
 
@@ -49,3 +51,9 @@ JSON 结果、`events.jsonl`、失败索引、各 Job/Step 快照、raw logs、r
 ## 验证
 
 `npm test` 运行保留和移植的 JS/TS/C 回归与实际安装 CLI 测试。`npm run test:uml` 使用 `JMAKE_GUEST_AREA`（默认主仓 `.cache/guest`）下的 kernel-src/kernel、busybox-src/busybox；`JMAKE_ROOT` 可指定 Core 仓根。它真启动 UML、执行 Kernel/Driver ABI Case、错误 ID/符号/endpoint/ABI、失败复跑并检查关闭资源。证据目录为 `evidence/jmake`。旧 Cautest 配置和 Xmake 语法仅在开发历史资料中保留，当前分发入口以本文和 TypeScript 声明为准。
+
+## 完整参考与教程
+
+[C 宏、Fixture、参数化](reference/c-test-api.md) · [逐步编写 C 测试](writing/c-tests.md) · [CTP3 完整字段与会话](reference/ctp3.md) · [Result/事件/receipt schema 与 Reporter](reference/results.md) · [GCOV](reference/coverage.md) · [配置 API](reference/config.md) · [Workflow/清理](writing/workflow.md) · [项目组织/集合/环境](writing/project-organization.md) · [全部场景](scenarios/index.mdoc) · [故障排查](troubleshooting.md)。这些正文保留并适配上游技术参考，不要求读者阅读 C 头或 TS 实现才能了解宏和协议字段。
+
+{% /section %}

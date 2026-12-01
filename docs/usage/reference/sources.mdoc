@@ -1,0 +1,16 @@
+{% section id="jmake-ctest:use:reference:sources" title="公开接口与示例定位" %}
+
+| 任务 | 当前入口 |
+| --- | --- |
+| 公共 JS/TS API | 普通 npm `jmake-ctest`，Core `await use('jmake-ctest')`，延迟 `ctest.jobs(f)` |
+| C 宏/Fixture/参数/断言 | [C Test API](c-test-api.md)、[完整教程](../writing/c-tests.md) |
+| 协议字段和顺序 | [CTP3](ctp3.md) |
+| 机器结果/事件/报告 | [Result](results.md) |
+| 覆盖率 | [GCOV](coverage.md) |
+| 声明与参数表 | [配置 API](config.md)；包内 dist/index.d.ts 继续导出 dist/config/schema 声明 |
+| 最小 Native | examples/minimal/jmake.js 与 math_test.c |
+| 多文件/Kernel/Driver/MCU/System/组合 | examples 下各 jmake.js 与 jobs.mjs |
+
+C 运行时头、源和平台适配资产在包内 assets/cautest-c，通过公开 resolveCautestC({platform}) 获取同版本路径。完整用户手册不需要直接导入这些 TS 内部模块。
+
+{% /section %}
