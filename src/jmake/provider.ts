@@ -53,7 +53,7 @@ export class JmakeBuildProvider implements BuildProvider {
  readonly context:JmakeContext;
  constructor(context:JmakeContext){this.context=context;}
  async build(ref:ArtifactRef,step:StepExecutionContext):Promise<ArtifactReceipt>{
-  step.signal.throwIfAborted();this.context.signal.throwIfAborted();const normalized=normalizeArtifact(ref),key=stableSerialize([ref.target,normalized.profile]);const env=stableSerialize(step.job.env),previous=this.#environments.get(key);
+  step.signal.throwIfAborted();this.context.signal.throwIfAborted();const normalized=normalizeArtifact(ref),key=stableSerialize([ref.target,normalized.profile===undefined?'@default':normalized.profile]);const env=stableSerialize(step.job.env),previous=this.#environments.get(key);
   if(previous!==undefined&&previous!==env)fail('Conflicting build environment in one CTest batch; use explicit target profiles');this.#environments.set(key,env);
   let pending=this.#builds.get(key);if(!pending){pending=this.context.withProjectLock(async()=>{
    const signal=AbortSignal.any([this.context.signal,step.signal]);let result:JmakeBuildResult;

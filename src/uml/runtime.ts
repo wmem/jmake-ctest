@@ -80,6 +80,10 @@ export function mergeConfigText(current: string, fragments: string): string {
 
 /** 构建可用于 initramfs 的静态 BusyBox，并按源码、配置和工具身份缓存。 */
 export async function buildBusyBox(input: BusyBoxBuildInput, context: StepExecutionContext): Promise<BusyBoxArtifact> {
+  if(input.preparedBinary!==undefined){
+    const binary=path.resolve(context.project.configDir,input.preparedBinary);await fileState(binary);const bytes=await readFile(binary);if(bytes.length<64||bytes[0]!==0x7f||bytes.toString("ascii",1,4)!=="ELF"||bytes[4]!==2||bytes[5]!==1)throw new CautestError("Prepared BusyBox must be a static little-endian ELF64 program",{code:"build_error"});
+    const offset=Number(bytes.readBigUInt64LE(32)),size=bytes.readUInt16LE(54),count=bytes.readUInt16LE(56);if(!Number.isSafeInteger(offset)||offset<0||size<56||offset+size*count>bytes.length)throw new CautestError("Invalid prepared BusyBox ELF headers",{code:"build_error"});for(let i=0;i<count;i++)if(bytes.readUInt32LE(offset+i*size)===3)throw new CautestError("Prepared BusyBox must be statically linked",{code:"build_error"});return {path:binary,buildId:`prepared-busybox-${bytes.length}-${(await fileState(binary)).mtimeNs}`,cacheHit:true};
+  }
   const source = path.resolve(context.project.configDir, input.sourceDir);
   const fragments = input.configFragments === undefined ? [] : await expandFilePatterns(input.configFragments, { baseDir: context.project.configDir, label: "busybox.configFragments" });
   const make = input.make ?? "make";

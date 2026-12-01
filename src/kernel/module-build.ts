@@ -1,3 +1,4 @@
+import {noteWriteRoot} from "../jmake/transaction.js";
 import {withBuildLock} from "../cache/build-lock.js";
 import { createHash } from "node:crypto";
 import {fileState, syncFiles} from "../cache/file-state.js";
@@ -145,7 +146,7 @@ export async function buildIsolatedKernelModule(input: IsolatedKernelModuleBuild
   const cachePath = path.join(cacheRoot, key);
   return await withBuildLock(cachePath, input.signal, async () => {
     const buildRoot = path.join(path.resolve(input.workDir), key);
-    await mkdir(buildRoot, {recursive: true});
+    await noteWriteRoot(buildRoot);await mkdir(buildRoot, {recursive: true});
     const sandbox = path.join(buildRoot, "sandbox");
     await copySandbox(sandboxRoot, sandbox);
     const sandboxModule = path.join(sandbox, path.relative(sandboxRoot, sourceDir));

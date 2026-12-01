@@ -1,3 +1,4 @@
+import {noteWriteRoot,noteWriteFile} from "../jmake/transaction.js";
 import path from "node:path";
 import {mkdir, stat, rm} from "node:fs/promises";
 import {fileState, writeChanged} from "../cache/file-state.js";
@@ -21,6 +22,7 @@ export async function compileC(input: {
   relink?: boolean;
 }): Promise<boolean> {
   const directory = path.resolve(input.directory), output = path.resolve(input.output);
+  await noteWriteRoot(directory);await noteWriteFile(output);
   await mkdir(directory, {recursive: true}); await mkdir(path.dirname(output), {recursive: true});
   const objects = input.sources.map((_, index) => `source_${index}.o`);
   const flags = input.cflags ?? [];

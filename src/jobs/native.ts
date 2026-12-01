@@ -1,3 +1,4 @@
+import {noteWriteRoot} from "../jmake/transaction.js";
 import {withBuildLock} from "../cache/build-lock.js";
 import {hashBytes, stableSerialize} from "../cache/fingerprint.js";
 import {buildIdentity, writeChanged} from "../cache/file-state.js";
@@ -180,7 +181,7 @@ export function nativeCTestJob(input: NativeCTestJobInput): TestJob {
       };
       const key = fingerprint([...productFiles, ...kitInputs.map((file) => path.join(kitRoot, file))], metadata, project);
       const generatedDir = path.resolve(project, build.generatedDir ?? path.join(context.project.generatedDir, "native", artifactName, key));
-      await mkdir(generatedDir, { recursive: true });
+      await noteWriteRoot(generatedDir);await mkdir(generatedDir, { recursive: true });
       const registry = path.join(generatedDir, "registry.c");
       const entry = path.join(generatedDir, "entry.c");
       const cacheEnabled = build.cache?.enabled !== false;

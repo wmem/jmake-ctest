@@ -1,3 +1,4 @@
+import {noteWriteFile} from "../jmake/transaction.js";
 import {stat, readFile, writeFile, mkdir, copyFile, rm} from "node:fs/promises";
 import path from "node:path";
 import {randomUUID} from "node:crypto";
@@ -10,6 +11,7 @@ export async function fileState(file: string): Promise<{size: number; mtimeNs: s
 }
 
 export async function writeChanged(file: string, text: string): Promise<void> {
+  await noteWriteFile(file);
   try { if (await readFile(file, "utf8") === text) return; }
   catch (error) { if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error; }
   await mkdir(path.dirname(file), {recursive: true});

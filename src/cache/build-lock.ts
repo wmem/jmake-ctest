@@ -1,3 +1,4 @@
+import {noteWriteRoot,withTrackedLock} from "../jmake/transaction.js";
 import {mkdir, realpath} from "node:fs/promises";
 import path from "node:path";
 import {acquirePhysicalResource} from "../integration/resource-lock.js";
@@ -11,6 +12,7 @@ import {CautestError} from "../model/error.js";
  */
 export async function withBuildLock<T>(directory: string, signal: AbortSignal, action: () => Promise<T>, timeoutMs = 30 * 60_000): Promise<T> {
   signal.throwIfAborted();
+  await noteWriteRoot(directory);
   if (process.platform !== "linux") throw new CautestError("Cross-process build locking requires Linux flock on this supported host", {code: "tooling_error"});
   const absolute = path.resolve(directory);
   await mkdir(path.dirname(absolute), {recursive: true});
@@ -23,6 +25,6 @@ export async function withBuildLock<T>(directory: string, signal: AbortSignal, a
     signal.throwIfAborted();
     throw new CautestError(`Cannot lock build directory ${canonical}: ${cause instanceof Error ? cause.message : String(cause)}`, {code: "cache_error", cause});
   }
-  try { signal.throwIfAborted(); return await action(); }
+  try { signal.throwIfAborted(); return await withTrackedLock(canonical,action); }
   finally { await lock.release(); }
 }

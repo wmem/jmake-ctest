@@ -13,6 +13,8 @@ import type {
 
 /** Linux Kernel 源码和 Kbuild 配置。此对象只决定 Kernel Artifact。 */
 export interface LinuxKernelBuildInput {
+  /** Reuse this actually prepared O= tree as input; Jmake publishes a current owned copy. */
+  readonly preparedOutput?:DirectoryPath;
   /** Linux Kernel 源码目录。 */
   readonly sourceDir: DirectoryPath;
 
@@ -55,6 +57,8 @@ export interface LinuxKernelBuildInput {
 
 /** BusyBox 源码和构建配置。此对象只决定 BusyBox Artifact。 */
 export interface BusyBoxBuildInput {
+  /** Reuse a verified static BusyBox input instead of rebuilding its source. */
+  readonly preparedBinary?:DirectoryPath;
   /** BusyBox 源码目录。 */
   readonly sourceDir: DirectoryPath;
 

@@ -1,0 +1,61 @@
+import {bridgeJob} from './bridge.js';
+import path from 'node:path';
+import {access} from 'node:fs/promises';
+import {pathToFileURL} from 'node:url';
+import {testConfig} from '../config/define.js';
+import {calculateConfigHash} from '../config/hash.js';
+import {getJobOrigin,setJobOrigin} from '../config/provenance.js';
+import type {TestConfigInput,TestJob} from '../config/schema/common.js';
+import type {LoadedConfig} from '../config/load.js';
+import {runCli} from '../runtime/cli.js';
+import {nativeArtifactJob,mcuArtifactJob} from '../jobs/artifact.js';
+import {kernelArtifactJob,driverArtifactJob} from '../jobs/kernel-artifact.js';
+import {nativeCTestJob} from '../jobs/native.js';
+import {kernelCTestJob,umlKernelEnvironment} from '../jobs/kernel.js';
+import {driverAbiCTestJob} from '../jobs/driver.js';
+import {mcuCTestJob} from '../jobs/mcu.js';
+import {scriptSystemTestJob} from '../jobs/system.js';
+import {testJob} from '../config/define.js';
+import {execStep} from '../steps/system.js';
+import {CautestError} from '../model/error.js';
+import {JmakeBuildProvider} from './provider.js';
+import type {JmakeContext} from './types.js';
+export interface CtestDomain extends Omit<TestConfigInput,'jobs'> {jobs:readonly TestJob[]|((factory:ReturnType<typeof jobFactory>)=>readonly TestJob[]|Promise<readonly TestJob[]>)}
+export function jobFactory(context:JmakeContext){
+ const provider=new JmakeBuildProvider(context);
+ return Object.freeze({
+  native:(input:any)=>input.artifact?nativeArtifactJob({...input,provider}):bridgeJob(nativeCTestJob(input),'native',input,context),
+  kernel:(input:any)=>input.artifact?bridgeJob(kernelArtifactJob({...input,provider}),'kernel-artifact',input,context):bridgeJob(kernelCTestJob(input),'kernel',input,context),
+  driver:(input:any)=>input.drivers?.some((driver:any)=>driver.target)?bridgeJob(driverArtifactJob({...input,provider}),'driver-artifact',input,context):bridgeJob(driverAbiCTestJob(input),'driver',input,context),
+  mcu:(input:any)=>input.artifact?mcuArtifactJob({...input,provider}):bridgeJob(mcuCTestJob(input),'mcu',input,context),
+  system:(input:any)=>{if(input.file)return scriptSystemTestJob(input);const {steps=[],...common}=input;return testJob({...common,level:input.level??'system',policy:input.policy??{resultMode:'steps'},workflow:steps.map((step:any,index:number)=>execStep({name:step.name??'command-'+index,...step}))});},
+  umlKernelEnvironment,
+ });
+}
+export async function loadCtestDomain(context:JmakeContext,value:unknown):Promise<LoadedConfig>{
+ if(!value||typeof value!=='object'||Array.isArray(value))throw new CautestError('jmake.js must export a plain ctest object',{code:'config_error'});
+ const domain=value as CtestDomain,factory=jobFactory(context),jobs=typeof domain.jobs==='function'?await domain.jobs(factory):domain.jobs;
+ const root=path.join(context.paths.buildRoot,'.ctest');const config=testConfig({...domain,jobs,defaults:{cacheDir:path.join(root,'cache'),workDir:path.join(root,'work'),generatedDir:path.join(root,'generated'),resultDir:path.join(root,'results'),...domain.defaults}});
+ let file=path.join(context.paths.projectDir,'jmake.js');try{await access(file);}catch{file=path.join(context.paths.projectDir,'jmake.mjs');}
+ for(const job of config.jobs)if(!getJobOrigin(job))setJobOrigin(job,{source:pathToFileURL(file).href,configPath:'ctest.jobs.'+job.id});
+ const fingerprint=await calculateConfigHash(config,file);return {config,path:file,dir:context.paths.projectDir,hash:fingerprint.hash,sources:fingerprint.sources};
+}
+const operations=new Set(['run','list','plan','describe','doctor','clean','session','help']);
+const actionFlags=['list','plan','describe','doctor'];
+const repeatOptions=new Set(['collection','environment','level','tag','reporter','include','exclude','suite','case','parameter']);
+export const commandOptions:Record<string,any>={
+ ...Object.fromEntries([...actionFlags,'verbose','all','results','cache','generated','work','fail-fast'].map(name=>[name,{type:'boolean'}])),
+ ...Object.fromEntries(['profile','output-dir','step','suite-policy','target','socket','device','build-id',...repeatOptions].map(name=>[name,{type:'string',...(repeatOptions.has(name)?{repeatable:true}:{})}])),
+ ...Object.fromEntries(['case-timeout','run-timeout','baud'].map(name=>[name,{type:'number'}])),
+};
+export async function runCtest(context:JmakeContext,domain:unknown):Promise<{code:number;data:unknown;stdout:string}>{
+ const flags=actionFlags.filter(name=>context.options[name]);if(flags.length>1)throw new CautestError('CTest query operations are mutually exclusive',{code:'config_error'});
+ const args=[...context.args],operation=flags[0]??(operations.has(args[0]??'')?args.shift()!:'run');
+ const loaded=await loadCtestDomain(context,domain??(operation==='session'?{jobs:[]}:undefined));const argv=[operation,...args];
+ for(const [name,value] of Object.entries(context.options)){if(actionFlags.includes(name)||value===undefined||value===false)continue;if(value===true)argv.push('--'+name);else for(const item of Array.isArray(value)?value:[value])argv.push('--'+name,String(item));}
+ let stdout='';const streams={stdout:{write(text:string){stdout+=text;if(!context.options.json)process.stdout.write(text);return true;}},stderr:process.stderr};
+ const execute=()=>runCli(argv,streams,{loadedConfig:loaded,signal:context.signal});const code=operation==='clean'?await context.withProjectLock(execute):await execute();
+ let data:unknown={status:code===0?'success':context.signal.aborted?'cancelled':'failed',code};if(context.options.json&&stdout.trim())try{data=JSON.parse(stdout);}catch{throw new CautestError('CTest produced invalid JSON output',{code:'collect_error'});}
+ return {code,data,stdout};
+}
+export const commands={ctest:{summary:'Run Native, Kernel, Driver, MCU and System tests from the ctest domain',configKey:'ctest',errorExitCode:3,options:commandOptions,async run(context:JmakeContext,domain:unknown){const result=await runCtest(context,domain);return {kind:'jmake.command-result',code:result.code,data:result.data};}}};

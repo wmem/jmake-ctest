@@ -51,7 +51,7 @@ ctx.buildTransient(
 
 Main owns this signature and implementation. It must execute the ordinary Project/Target lifecycle and graph under the common lock, include existing-target reference/duplicate checks, avoid re-running default, and retain Hook/Installer recursion restrictions. Calls occur explicitly in build Steps; no implicit Hook registration is added. Each old build Step can own a transient Target and actual output/metadata roles, keeping phase-specific errors and original cleanup. Existing source-generation, compilation, Kbuild and rootfs algorithms are reused inside their explicit Rule actions; current Core results gate the original Runtime. A prepared external kernel/BusyBox is an input, not falsely signed as freshly built.
 
-Status at this mapping commit: **proposal sent to Main; implementation pending**. If Main selects explicit default registration instead, the adapter will use that approved public path. Neither path alters DTC's no-lifecycle managed generation.
+Main approved and implemented this public seam in Core `de28874`. The plugin now executes original built-in build Step executors in its own worker, publishes actual outputs/metadata/logs as transient Target Rule roles, and merges state only after the complete BuildResult succeeds. Static artifact jobs retain ctx.build. No managed result signs a receipt. Core `e64d0bf` also supplies repeatable options, structured CommandResult exit codes and configuration errorExitCode. Neither change alters DTC's no-lifecycle managed generation.
 
 ## Per-baseline-file disposition
 

@@ -1,7 +1,7 @@
 /** Portable structural subset of the public Jmake Context. No runtime Jmake import. */
 export type JmakeRef=string|{target:string;profile?:string|null};
 export interface JmakeBuildOptions {jobs?:number;verbose?:boolean;explain?:boolean;signal?:AbortSignal}
-export interface JmakeRule {inputs?:string[];outputs:string[];command:string[];cwd?:string;env?:Record<string,string>;orderOnly?:string[];depfile?:string;always?:boolean;restat?:boolean;preserveOnFailure?:boolean}
+export interface JmakeRule {inputs?:string[];outputs:string[];command:string[];cwd?:string;env?:Record<string,string>;orderOnly?:string[];depfile?:string;always?:boolean;restat?:boolean;preserveOnFailure?:boolean;producerKey?:string}
 export interface JmakeTarget {outputs?:string[];artifacts?:Record<string,string>;rules?:JmakeRule[];metadata?:Record<string,unknown>;deps?:JmakeRef[];resolve?:(context:any)=>unknown|Promise<unknown>;[key:string]:any}
 export interface JmakeInstanceResult {key:string;name:string;profile:string|null;files:string;lifecycle:string;artifacts:Record<string,string>;metadata?:Record<string,any>;error?:string}
 export interface JmakeBuildResult {requestId:string;status:string;projectDir:string;buildRoot:string;instances:JmakeInstanceResult[];edges:Array<{id:string;outputs:string[];status:string;error?:string}>}
