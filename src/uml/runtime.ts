@@ -301,7 +301,8 @@ export async function buildRootfs(options: { readonly name: string; readonly env
 export async function startUml(name: string, image: UmlImageArtifact, environment: UmlKernelEnvironmentInput, context: StepExecutionContext, coverageDir?: string): Promise<UmlRuntimeResource> {
   context.signal.throwIfAborted();
   if (coverageDir !== undefined) { if (/\s/u.test(coverageDir)) throw new CautestError("Kernel Coverage 路径不能含空白", { code: "config_error" }); await mkdir(coverageDir, { recursive: true }); }
-  const args = [`mem=${environment.machine?.memory ?? "256M"}`, `initrd=${image.rootfsPath}`, "root=/dev/ram0", "rw", "init=/init", "con=null", "con0=fd:0,fd:1", "ssl=null", "ssl0=fd:3,fd:3", ...(coverageDir === undefined ? [] : [`cautest.coverage_dir=${coverageDir}`]), ...(environment.machine?.kernelArgs ?? [])];
+  const umlDirectory=path.join(context.project.workDir,"uml-runtime",name);await mkdir(umlDirectory,{recursive:true});
+  const args = [`uml_dir=${umlDirectory}`, `mem=${environment.machine?.memory ?? "256M"}`, `initrd=${image.rootfsPath}`, "root=/dev/ram0", "rw", "init=/init", "con=null", "con0=fd:0,fd:1", "ssl=null", "ssl0=fd:3,fd:3", ...(coverageDir === undefined ? [] : [`cautest.coverage_dir=${coverageDir}`]), ...(environment.machine?.kernelArgs ?? [])];
   context.signal.throwIfAborted();
   const grouped = process.platform !== "win32";
   const child = spawn(image.kernelPath, args, { cwd: context.project.configDir, env: effectiveEnvironment(context), stdio: ["ignore", "pipe", "pipe", "pipe"], detached: grouped });

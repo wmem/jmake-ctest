@@ -1,3 +1,4 @@
+import {builtinStep} from './descriptors.js';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {mkdir,readFile,writeFile} from 'node:fs/promises';
@@ -54,4 +55,9 @@ async function execute(core:JmakeContext,description:BuiltinDescription,index:nu
 /** Keep the original factory and Runtime; only build Steps cross the full Core request boundary. */
 export function bridgeJob(job:TestJob,kind:BuiltinKind,input:any,core:JmakeContext):TestJob{
  const desc=description(kind,input);return testJob({...job,workflow:job.workflow.map((step,index)=>step.phase==='build'&&kinds.has(step.kind)?defineStep({kind:step.kind,name:step.name,phase:'build',details:{...step.details,provider:'jmake-transient'},...(step.timeoutMs===undefined?{}:{timeoutMs:step.timeoutMs}),execute:context=>execute(core,desc,index,step,context)}):step)});
+}
+
+/** Bind raw imported standard factories and composed source workflows as well as factory aliases. */
+export function bindSourceSteps(job:TestJob,core:JmakeContext):TestJob{
+ return testJob({...job,workflow:job.workflow.map(step=>{const source=builtinStep(step);if(!source||!kinds.has(step.kind))return step;const desc=description(source.kind,source.input);return defineStep({kind:step.kind,name:step.name,phase:'build',details:{...step.details,provider:'jmake-transient'},...(step.timeoutMs===undefined?{}:{timeoutMs:step.timeoutMs}),execute:context=>execute(core,desc,source.index,step,context)});})});
 }

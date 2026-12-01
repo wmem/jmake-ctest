@@ -1,3 +1,4 @@
+import {jmakeScope} from "../jmake/scope.js";
 import { randomUUID } from "node:crypto";
 import { readFile, rm } from "node:fs/promises";
 import path from "node:path";
@@ -428,7 +429,8 @@ async function runCommand(parsed: ParsedArguments, streams: CliStreams, options:
   const profile = parsed.profile === undefined ? undefined : loaded.config.profiles.find((candidate) => candidate.id === parsed.profile);
   if (parsed.profile !== undefined && profile === undefined) throw new CautestError(`Profile 不存在: ${parsed.profile}`, { code: "config_error" });
   const runJobs = profile === undefined ? jobs : jobs.map((job) => Object.freeze({ ...job, env: Object.freeze({ ...job.env, ...profile.env }) }));
-  const issues = await doctorJobs(runJobs, loaded.dir, loaded.config.defaults);
+  const checkedJobs=jmakeScope()?runJobs.map(job=>({...job,workflow:job.workflow.filter(step=>step.details.provider!=="jmake-transient")})):runJobs;
+  const issues = await doctorJobs(checkedJobs, loaded.dir, loaded.config.defaults);
   if (issues.some((issue) => issue.severity === "error")) {
     if (parsed.json) streams.stdout.write(json({ status: "ERROR", issues }));
     else for (const issue of issues) line(streams, "stderr", `${issue.code} ${issue.jobId}/${issue.step}: ${issue.message}\n修复: ${issue.hint}`);

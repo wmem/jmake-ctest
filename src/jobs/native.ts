@@ -1,3 +1,4 @@
+import {markBuiltin} from "../jmake/descriptors.js";
 import {noteWriteRoot} from "../jmake/transaction.js";
 import {withBuildLock} from "../cache/build-lock.js";
 import {hashBytes, stableSerialize} from "../cache/fingerprint.js";
@@ -222,7 +223,7 @@ export function nativeCTestJob(input: NativeCTestJobInput): TestJob {
       return (await coverageFiles(artifact.objectDir, ".gcno")).map(file => ({ path: file }));
     },
   })];
-  return testJob({
+  return markBuiltin(testJob({
     id: input.id,
     level: input.level ?? "unit",
     tags: input.tags ?? [input.level ?? "unit"],
@@ -232,7 +233,7 @@ export function nativeCTestJob(input: NativeCTestJobInput): TestJob {
     ...(input.timeoutMs === undefined ? {} : { timeoutMs: input.timeoutMs }),
     ...(input.env === undefined ? {} : { env: input.env }),
     ...(input.policy === undefined ? {} : { policy: input.policy }),
-  });
+  }), "native", input);
 }
 
 /** 创建带公共 Native 默认项的单 Job 工厂。 */

@@ -41,7 +41,8 @@ async function run(manifest:ActionManifest){
   const value=state.get('image:'+step.name) as any;state.set('image:'+step.name,{...value,rootfsPath:expected.primary,kernelPath:state.get('jmake:kernel-path')??value.kernelPath});
  }else if(step.kind==='mcuFirmwareBuild'){const key='firmware:'+step.name;state.set(key,{...(state.get(key) as any),path:expected.primary});}
  else if(step.kind==='kernelArtifactContext'){state.set('cautest:kernel-context-file',expected.primary);}
- const published=added.map(item=>item===selected?{...item,path:expected.primary!,metadata:{...metadata,...(step.kind==='nativeCompile'&&expected['gcov-note-0']?{objectDir:path.dirname(expected['gcov-note-0'])}:{})}}:item);
+ const publishedMetadata={...metadata,...(['kernelModuleBuild','generatedKernelTestModule'].includes(step.kind)?{symbols:expected.symbols,modulesOrder:expected.order}:{}),...(step.kind==='umlRootfsBuild'?{kernelPath:state.get('jmake:kernel-path')??metadata.kernelPath,rootfsPath:expected.primary}:{}),...(step.kind==='nativeCompile'&&expected['gcov-note-0']?{objectDir:path.dirname(expected['gcov-note-0'])}:{})};
+ const published=added.map(item=>item===selected?{...item,path:expected.primary!,metadata:publishedMetadata}:item);
  const protocolKinds=new Set(['native-test','mcu-firmware','guest-program','uml-image']);const info={...(selected.buildId&&protocolKinds.has(selected.kind)?{protocolBuildId:selected.buildId}:{}),sourceFiles,plat:'linux',arch:step.kind==='kernelBuild'?'um':process.arch==='x64'?'x86_64':process.arch};
  await writeChanged(expected['ctest-info']!,JSON.stringify(info,null,2)+'\n');await writeChanged(expected.state!,encode({state:[...state],artifacts:published,result:result??{}})+'\n');
  await rm(path.join(manifest.root,'.inflight.json'),{force:true});

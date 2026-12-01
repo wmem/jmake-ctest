@@ -1,3 +1,4 @@
+import {CautestError} from "../model/error.js";
 import type { CTestRunInput } from "../config/schema/common.js";
 import { runCTestSession, type CTestSessionResult, type SessionEvent, type TargetLog } from "./session.js";
 import { ProcessTransport, type CtpTransport as StrictCtpTransport } from "./transport.js";
@@ -14,6 +15,7 @@ export interface CtpSessionRequest { readonly transport: CtpTransport; readonly 
 
 /** 将项目 Adapter 统一接入严格 CTestSession。 */
 export async function runCtpSession(request: CtpSessionRequest): Promise<CTestSessionResult> {
+  if(request.run.expectedBuildId!==undefined&&request.run.expectedBuildId!==request.expectedBuildId)throw new CautestError("Configured Build ID does not match the confirmed producer identity",{code:"target_error"});
   const decoder = new TextDecoder();
   const transport: StrictCtpTransport = {
     async open(options) { await request.transport.open?.(options); },

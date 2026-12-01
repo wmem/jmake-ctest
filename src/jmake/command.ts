@@ -1,4 +1,6 @@
-import {bridgeJob} from './bridge.js';
+import * as api from '../config/index.js';
+import {withJmakeScope} from './scope.js';
+import {bridgeJob,bindSourceSteps} from './bridge.js';
 import path from 'node:path';
 import {access} from 'node:fs/promises';
 import {pathToFileURL} from 'node:url';
@@ -23,7 +25,7 @@ import type {JmakeContext} from './types.js';
 export interface CtestDomain extends Omit<TestConfigInput,'jobs'> {jobs:readonly TestJob[]|((factory:ReturnType<typeof jobFactory>)=>readonly TestJob[]|Promise<readonly TestJob[]>)}
 export function jobFactory(context:JmakeContext){
  const provider=new JmakeBuildProvider(context);
- return Object.freeze({
+ return Object.freeze({...api,
   native:(input:any)=>input.artifact?nativeArtifactJob({...input,provider}):bridgeJob(nativeCTestJob(input),'native',input,context),
   kernel:(input:any)=>input.artifact?bridgeJob(kernelArtifactJob({...input,provider}),'kernel-artifact',input,context):bridgeJob(kernelCTestJob(input),'kernel',input,context),
   driver:(input:any)=>input.drivers?.some((driver:any)=>driver.target)?bridgeJob(driverArtifactJob({...input,provider}),'driver-artifact',input,context):bridgeJob(driverAbiCTestJob(input),'driver',input,context),
@@ -35,7 +37,8 @@ export function jobFactory(context:JmakeContext){
 export async function loadCtestDomain(context:JmakeContext,value:unknown):Promise<LoadedConfig>{
  if(!value||typeof value!=='object'||Array.isArray(value))throw new CautestError('jmake.js must export a plain ctest object',{code:'config_error'});
  const domain=value as CtestDomain,factory=jobFactory(context),jobs=typeof domain.jobs==='function'?await domain.jobs(factory):domain.jobs;
- const root=path.join(context.paths.buildRoot,'.ctest');const config=testConfig({...domain,jobs,defaults:{cacheDir:path.join(root,'cache'),workDir:path.join(root,'work'),generatedDir:path.join(root,'generated'),resultDir:path.join(root,'results'),...domain.defaults}});
+ if(!Array.isArray(jobs))throw new CautestError('ctest.jobs must return a TestJob array',{code:'config_error'});
+ const root=path.join(context.paths.buildRoot,'.ctest');const config=testConfig({...domain,jobs:jobs.map(job=>bindSourceSteps(job,context)),defaults:{cacheDir:path.join(root,'cache'),workDir:path.join(root,'work'),generatedDir:path.join(root,'generated'),resultDir:path.join(root,'results'),...domain.defaults}});
  let file=path.join(context.paths.projectDir,'jmake.js');try{await access(file);}catch{file=path.join(context.paths.projectDir,'jmake.mjs');}
  for(const job of config.jobs)if(!getJobOrigin(job))setJobOrigin(job,{source:pathToFileURL(file).href,configPath:'ctest.jobs.'+job.id});
  const fingerprint=await calculateConfigHash(config,file);return {config,path:file,dir:context.paths.projectDir,hash:fingerprint.hash,sources:fingerprint.sources};
@@ -54,7 +57,7 @@ export async function runCtest(context:JmakeContext,domain:unknown):Promise<{cod
  const loaded=await loadCtestDomain(context,domain??(operation==='session'?{jobs:[]}:undefined));const argv=[operation,...args];
  for(const [name,value] of Object.entries(context.options)){if(actionFlags.includes(name)||value===undefined||value===false)continue;if(value===true)argv.push('--'+name);else for(const item of Array.isArray(value)?value:[value])argv.push('--'+name,String(item));}
  let stdout='';const streams={stdout:{write(text:string){stdout+=text;if(!context.options.json)process.stdout.write(text);return true;}},stderr:process.stderr};
- const execute=()=>runCli(argv,streams,{loadedConfig:loaded,signal:context.signal});const code=operation==='clean'?await context.withProjectLock(execute):await execute();
+ const execute=()=>withJmakeScope(context,()=>runCli(argv,streams,{loadedConfig:loaded,signal:context.signal}));const code=operation==='clean'?await context.withProjectLock(execute):await execute();
  let data:unknown={status:code===0?'success':context.signal.aborted?'cancelled':'failed',code};if(context.options.json&&stdout.trim())try{data=JSON.parse(stdout);}catch{throw new CautestError('CTest produced invalid JSON output',{code:'collect_error'});}
  return {code,data,stdout};
 }

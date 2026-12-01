@@ -60,8 +60,8 @@ Main approved and implemented this public seam in Core `de28874`. The plugin now
 | Baseline file | Declarations | Disposition | Reason | Status |
 | --- | ---: | --- | --- | --- |
 | test/archive.test.js | 2 | adapt-entry | Replace standalone CLI/config/install/package routing with jmake ctest command, top-level ctest domain and private-module installation; preserve underlying selection, diagnostics and report assertions. | pending |
-| test/artifact.test.js | 5 | retain-runtime | Keep unchanged behavior and migrate only package/config import sites if needed. | pending |
-| test/build-incremental.test.js | 4 | retain-runtime | Keep unchanged behavior and migrate only package/config import sites if needed. | pending |
+| test/artifact.test.js | 5 | retain-runtime | Keep unchanged behavior and migrate only package/config import sites if needed. | passed-retained |
+| test/build-incremental.test.js | 4 | retain-runtime | Keep unchanged behavior and migrate only package/config import sites if needed. | passed-retained |
 | test/c-runtime/freestanding_smoke.c | 0 | retain-c-runtime | Keep C ABI/CTP3/freestanding/probe/MCU model assertions and compile-run them against bundled original C runtime. | pending |
 | test/c-runtime/kernel_abi_smoke.c | 0 | retain-c-runtime | Keep C ABI/CTP3/freestanding/probe/MCU model assertions and compile-run them against bundled original C runtime. | pending |
 | test/c-runtime/kernel_selection_model.c | 0 | retain-c-runtime | Keep C ABI/CTP3/freestanding/probe/MCU model assertions and compile-run them against bundled original C runtime. | pending |
@@ -70,13 +70,13 @@ Main approved and implemented this public seam in Core `de28874`. The plugin now
 | test/c-runtime/test_cautest.c | 0 | retain-c-runtime | Keep C ABI/CTP3/freestanding/probe/MCU model assertions and compile-run them against bundled original C runtime. | pending |
 | test/c-runtime/test_ctp3.c | 0 | retain-c-runtime | Keep C ABI/CTP3/freestanding/probe/MCU model assertions and compile-run them against bundled original C runtime. | pending |
 | test/c-runtime/test_mcu.c | 0 | retain-c-runtime | Keep C ABI/CTP3/freestanding/probe/MCU model assertions and compile-run them against bundled original C runtime. | pending |
-| test/cache-concurrency.test.js | 3 | retain-runtime | Keep unchanged behavior and migrate only package/config import sites if needed. | pending |
-| test/cache.test.js | 4 | retain-runtime | Keep unchanged behavior and migrate only package/config import sites if needed. | pending |
+| test/cache-concurrency.test.js | 3 | retain-runtime | Keep unchanged behavior and migrate only package/config import sites if needed. | passed-retained |
+| test/cache.test.js | 4 | retain-runtime | Keep unchanged behavior and migrate only package/config import sites if needed. | passed-retained |
 | test/cli.test.js | 16 | adapt-entry | Replace standalone CLI/config/install/package routing with jmake ctest command, top-level ctest domain and private-module installation; preserve underlying selection, diagnostics and report assertions. | pending |
 | test/config.test.js | 4 | adapt-entry | Replace standalone CLI/config/install/package routing with jmake ctest command, top-level ctest domain and private-module installation; preserve underlying selection, diagnostics and report assertions. | pending |
 | test/docs.test.js | 5 | adapt-entry | Replace standalone CLI/config/install/package routing with jmake ctest command, top-level ctest domain and private-module installation; preserve underlying selection, diagnostics and report assertions. | pending |
-| test/driver.test.js | 5 | retain-runtime | Keep unchanged behavior and migrate only package/config import sites if needed. | pending |
-| test/factory.test.js | 7 | retain-runtime | Keep unchanged behavior and migrate only package/config import sites if needed. | pending |
+| test/driver.test.js | 5 | retain-runtime | Keep unchanged behavior and migrate only package/config import sites if needed. | passed-retained |
+| test/factory.test.js | 7 | retain-runtime | Keep unchanged behavior and migrate only package/config import sites if needed. | passed-retained |
 | test/fixtures/kernel/fake-make.sh | 0 | retain-fixture | Keep original fixture inputs for equivalent parameter, timeout, protocol, runtime and failure assertions. | pending |
 | test/fixtures/kernel/smoke_test.c | 0 | retain-fixture | Keep original fixture inputs for equivalent parameter, timeout, protocol, runtime and failure assertions. | pending |
 | test/fixtures/mcu/firmware.c | 0 | retain-fixture | Keep original fixture inputs for equivalent parameter, timeout, protocol, runtime and failure assertions. | pending |
@@ -89,50 +89,50 @@ Main approved and implemented this public seam in Core `de28874`. The plugin now
 | test/fixtures/steps/external-junit.js | 0 | retain-fixture | Keep original fixture inputs for equivalent parameter, timeout, protocol, runtime and failure assertions. | pending |
 | test/fixtures/steps/server.js | 0 | retain-fixture | Keep original fixture inputs for equivalent parameter, timeout, protocol, runtime and failure assertions. | pending |
 | test/fixtures/system/api.test.mjs | 0 | retain-fixture | Keep original fixture inputs for equivalent parameter, timeout, protocol, runtime and failure assertions. | pending |
-| test/generic-job.test.js | 4 | retain-runtime | Keep unchanged behavior and migrate only package/config import sites if needed. | pending |
+| test/generic-job.test.js | 4 | retain-runtime | Keep unchanged behavior and migrate only package/config import sites if needed. | passed-retained |
 | test/git-install.test.js | 1 | adapt-entry | Replace standalone CLI/config/install/package routing with jmake ctest command, top-level ctest domain and private-module installation; preserve underlying selection, diagnostics and report assertions. | pending |
-| test/glob.test.js | 2 | retain-runtime | Keep unchanged behavior and migrate only package/config import sites if needed. | pending |
+| test/glob.test.js | 2 | retain-runtime | Keep unchanged behavior and migrate only package/config import sites if needed. | passed-retained |
 | test/install.test.js | 2 | adapt-entry | Replace standalone CLI/config/install/package routing with jmake ctest command, top-level ctest domain and private-module installation; preserve underlying selection, diagnostics and report assertions. | pending |
 | test/integration-entry.test.js | 3 | adapt-entry | Replace standalone CLI/config/install/package routing with jmake ctest command, top-level ctest domain and private-module installation; preserve underlying selection, diagnostics and report assertions. | pending |
-| test/integration/uml-configs.mjs | 0 | adapt-integration | Keep actual UML Kernel/Driver/ABI/rootfs/protocol/failure/recovery scenarios; run through jmake ctest and the prepared 6.8.12 UML/BusyBox environment. | pending |
-| test/integration/uml-driver-smoke.mjs | 0 | adapt-integration | Keep actual UML Kernel/Driver/ABI/rootfs/protocol/failure/recovery scenarios; run through jmake ctest and the prepared 6.8.12 UML/BusyBox environment. | pending |
-| test/integration/uml-smoke.mjs | 0 | adapt-integration | Keep actual UML Kernel/Driver/ABI/rootfs/protocol/failure/recovery scenarios; run through jmake ctest and the prepared 6.8.12 UML/BusyBox environment. | pending |
-| test/integration/uml-support.mjs | 0 | adapt-integration | Keep actual UML Kernel/Driver/ABI/rootfs/protocol/failure/recovery scenarios; run through jmake ctest and the prepared 6.8.12 UML/BusyBox environment. | pending |
+| test/integration/uml-configs.mjs | 0 | adapt-integration | Keep actual UML Kernel/Driver/ABI/rootfs/protocol/failure/recovery scenarios; run through jmake ctest and the prepared 6.8.12 UML/BusyBox environment. Actual Kernel Case/driver ABI, wrong identity/endpoint, MODPOST failure, Case failure and retry execute via installed plugin and full Core transient requests; old standalone integration launcher is replaced. | passed-ported-real-uml |
+| test/integration/uml-driver-smoke.mjs | 0 | adapt-integration | Keep actual UML Kernel/Driver/ABI/rootfs/protocol/failure/recovery scenarios; run through jmake ctest and the prepared 6.8.12 UML/BusyBox environment. Actual Kernel Case/driver ABI, wrong identity/endpoint, MODPOST failure, Case failure and retry execute via installed plugin and full Core transient requests; old standalone integration launcher is replaced. | passed-ported-real-uml |
+| test/integration/uml-smoke.mjs | 0 | adapt-integration | Keep actual UML Kernel/Driver/ABI/rootfs/protocol/failure/recovery scenarios; run through jmake ctest and the prepared 6.8.12 UML/BusyBox environment. Actual Kernel Case/driver ABI, wrong identity/endpoint, MODPOST failure, Case failure and retry execute via installed plugin and full Core transient requests; old standalone integration launcher is replaced. | passed-ported-real-uml |
+| test/integration/uml-support.mjs | 0 | adapt-integration | Keep actual UML Kernel/Driver/ABI/rootfs/protocol/failure/recovery scenarios; run through jmake ctest and the prepared 6.8.12 UML/BusyBox environment. Actual Kernel Case/driver ABI, wrong identity/endpoint, MODPOST failure, Case failure and retry execute via installed plugin and full Core transient requests; old standalone integration launcher is replaced. | passed-ported-real-uml |
 | test/integration/xmake-uml-matrix.mjs | 0 | port-provider | Retain each provider/ownership/ABI/coverage/resource/cancellation assertion; replace Xmake manifest/child-CLI fixtures with public Jmake Context/provider fixtures. | pending |
 | test/integration/xmake-uml-parity.mjs | 0 | port-provider | Retain each provider/ownership/ABI/coverage/resource/cancellation assertion; replace Xmake manifest/child-CLI fixtures with public Jmake Context/provider fixtures. | pending |
 | test/integration/xmake-uml-smoke.mjs | 0 | port-provider | Retain each provider/ownership/ABI/coverage/resource/cancellation assertion; replace Xmake manifest/child-CLI fixtures with public Jmake Context/provider fixtures. | pending |
-| test/interrupt.test.js | 1 | retain-runtime | Keep unchanged behavior and migrate only package/config import sites if needed. | pending |
-| test/kernel-artifact.test.js | 5 | retain-runtime | Keep unchanged behavior and migrate only package/config import sites if needed. | pending |
-| test/kernel-build.test.js | 1 | retain-runtime | Keep unchanged behavior and migrate only package/config import sites if needed. | pending |
-| test/kernel-module.test.js | 1 | retain-runtime | Keep unchanged behavior and migrate only package/config import sites if needed. | pending |
-| test/kernel.test.js | 2 | retain-runtime | Keep unchanged behavior and migrate only package/config import sites if needed. | pending |
+| test/interrupt.test.js | 1 | retain-runtime | Keep unchanged behavior and migrate only package/config import sites if needed. | passed-retained |
+| test/kernel-artifact.test.js | 5 | retain-runtime | Keep unchanged behavior and migrate only package/config import sites if needed. | passed-retained |
+| test/kernel-build.test.js | 1 | retain-runtime | Keep unchanged behavior and migrate only package/config import sites if needed. | passed-retained |
+| test/kernel-module.test.js | 1 | retain-runtime | Keep unchanged behavior and migrate only package/config import sites if needed. | passed-retained |
+| test/kernel.test.js | 2 | retain-runtime | Keep unchanged behavior and migrate only package/config import sites if needed. | passed-retained |
 | test/mcu-failure-matrix.test.js | 1 | retain-runtime | Keep unchanged behavior and migrate only package/config import sites if needed. | pending |
-| test/mcu.test.js | 9 | retain-runtime | Keep unchanged behavior and migrate only package/config import sites if needed. | pending |
-| test/native.test.js | 7 | retain-runtime | Keep unchanged behavior and migrate only package/config import sites if needed. | pending |
+| test/mcu.test.js | 9 | retain-runtime | Keep unchanged behavior and migrate only package/config import sites if needed. | passed-retained |
+| test/native.test.js | 7 | retain-runtime | Keep unchanged behavior and migrate only package/config import sites if needed. | passed-retained |
 | test/npm.test.js | 2 | adapt-entry | Replace standalone CLI/config/install/package routing with jmake ctest command, top-level ctest domain and private-module installation; preserve underlying selection, diagnostics and report assertions. | pending |
-| test/process.test.js | 2 | retain-runtime | Keep unchanged behavior and migrate only package/config import sites if needed. | pending |
-| test/progress.test.js | 10 | retain-runtime | Keep unchanged behavior and migrate only package/config import sites if needed. | pending |
-| test/protocol.test.js | 4 | retain-runtime | Keep unchanged behavior and migrate only package/config import sites if needed. | pending |
+| test/process.test.js | 2 | retain-runtime | Keep unchanged behavior and migrate only package/config import sites if needed. | passed-retained |
+| test/progress.test.js | 10 | retain-runtime | Keep unchanged behavior and migrate only package/config import sites if needed. | passed-retained |
+| test/protocol.test.js | 4 | retain-runtime | Keep unchanged behavior and migrate only package/config import sites if needed. | passed-retained |
 | test/provider-snapshot.test.js | 2 | port-provider | Retain each provider/ownership/ABI/coverage/resource/cancellation assertion; replace Xmake manifest/child-CLI fixtures with public Jmake Context/provider fixtures. | pending |
-| test/reporters.test.js | 3 | retain-runtime | Keep unchanged behavior and migrate only package/config import sites if needed. | pending |
+| test/reporters.test.js | 3 | retain-runtime | Keep unchanged behavior and migrate only package/config import sites if needed. | passed-retained |
 | test/repository-entry.test.js | 4 | adapt-entry | Replace standalone CLI/config/install/package routing with jmake ctest command, top-level ctest domain and private-module installation; preserve underlying selection, diagnostics and report assertions. | pending |
-| test/resource-lock.test.js | 3 | retain-runtime | Keep unchanged behavior and migrate only package/config import sites if needed. | pending |
-| test/run-collector.test.js | 5 | retain-runtime | Keep unchanged behavior and migrate only package/config import sites if needed. | pending |
-| test/schema.test.js | 1 | retain-runtime | Keep unchanged behavior and migrate only package/config import sites if needed. | pending |
-| test/script-test.test.js | 4 | retain-runtime | Keep unchanged behavior and migrate only package/config import sites if needed. | pending |
-| test/selection.test.js | 6 | retain-runtime | Keep unchanged behavior and migrate only package/config import sites if needed. | pending |
-| test/session.test.js | 7 | retain-runtime | Keep unchanged behavior and migrate only package/config import sites if needed. | pending |
-| test/system-steps.test.js | 5 | retain-runtime | Keep unchanged behavior and migrate only package/config import sites if needed. | pending |
-| test/system.test.js | 3 | retain-runtime | Keep unchanged behavior and migrate only package/config import sites if needed. | pending |
-| test/test-info.test.js | 3 | retain-runtime | Keep unchanged behavior and migrate only package/config import sites if needed. | pending |
-| test/test-matrix.test.js | 5 | retain-runtime | Keep unchanged behavior and migrate only package/config import sites if needed. | pending |
+| test/resource-lock.test.js | 3 | retain-runtime | Keep unchanged behavior and migrate only package/config import sites if needed. | passed-retained |
+| test/run-collector.test.js | 5 | retain-runtime | Keep unchanged behavior and migrate only package/config import sites if needed. | passed-retained |
+| test/schema.test.js | 1 | retain-runtime | Keep unchanged behavior and migrate only package/config import sites if needed. | passed-retained |
+| test/script-test.test.js | 4 | retain-runtime | Keep unchanged behavior and migrate only package/config import sites if needed. | passed-retained |
+| test/selection.test.js | 6 | retain-runtime | Keep unchanged behavior and migrate only package/config import sites if needed. | passed-retained |
+| test/session.test.js | 7 | retain-runtime | Keep unchanged behavior and migrate only package/config import sites if needed. | passed-retained |
+| test/system-steps.test.js | 5 | retain-runtime | Keep unchanged behavior and migrate only package/config import sites if needed. | passed-retained |
+| test/system.test.js | 3 | retain-runtime | Keep unchanged behavior and migrate only package/config import sites if needed. | passed-retained |
+| test/test-info.test.js | 3 | retain-runtime | Keep unchanged behavior and migrate only package/config import sites if needed. | passed-retained |
+| test/test-matrix.test.js | 5 | retain-runtime | Keep unchanged behavior and migrate only package/config import sites if needed. | passed-retained |
 | test/types/config.mts | 0 | adapt-entry | Replace standalone CLI/config/install/package routing with jmake ctest command, top-level ctest domain and private-module installation; preserve underlying selection, diagnostics and report assertions. | pending |
-| test/uml-cache.test.js | 4 | retain-runtime | Keep unchanged behavior and migrate only package/config import sites if needed. | pending |
-| test/uml-deps.test.js | 2 | retain-runtime | Keep unchanged behavior and migrate only package/config import sites if needed. | pending |
-| test/uml-lifecycle.test.js | 4 | retain-runtime | Keep unchanged behavior and migrate only package/config import sites if needed. | pending |
-| test/uml.test.js | 4 | retain-runtime | Keep unchanged behavior and migrate only package/config import sites if needed. | pending |
+| test/uml-cache.test.js | 4 | retain-runtime | Keep unchanged behavior and migrate only package/config import sites if needed. | passed-retained |
+| test/uml-deps.test.js | 2 | retain-runtime | Keep unchanged behavior and migrate only package/config import sites if needed. | passed-retained |
+| test/uml-lifecycle.test.js | 4 | retain-runtime | Keep unchanged behavior and migrate only package/config import sites if needed. | passed-retained |
+| test/uml.test.js | 4 | retain-runtime | Keep unchanged behavior and migrate only package/config import sites if needed. | passed-retained |
 | test/version.test.js | 1 | adapt-entry | Replace standalone CLI/config/install/package routing with jmake ctest command, top-level ctest domain and private-module installation; preserve underlying selection, diagnostics and report assertions. | pending |
-| test/workflow.test.js | 8 | retain-runtime | Keep unchanged behavior and migrate only package/config import sites if needed. | pending |
+| test/workflow.test.js | 8 | retain-runtime | Keep unchanged behavior and migrate only package/config import sites if needed. | passed-retained |
 | test/xmake-adapter.test.js | 8 | port-provider | Retain each provider/ownership/ABI/coverage/resource/cancellation assertion; replace Xmake manifest/child-CLI fixtures with public Jmake Context/provider fixtures. | pending |
 | test/xmake-board-lifecycle.test.js | 1 | port-provider | Retain each provider/ownership/ABI/coverage/resource/cancellation assertion; replace Xmake manifest/child-CLI fixtures with public Jmake Context/provider fixtures. | pending |
 | test/xmake-build-matrix.test.js | 4 | port-provider | Retain each provider/ownership/ABI/coverage/resource/cancellation assertion; replace Xmake manifest/child-CLI fixtures with public Jmake Context/provider fixtures. | pending |
