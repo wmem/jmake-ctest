@@ -1,0 +1,644 @@
+{
+  "schemaVersion": 1,
+  "status": "release-candidate-verified-linux-uml-and-mcu-simulation",
+  "baselineCommit": "062044d66d582781033393422a555b0c30195cc9",
+  "execution": {
+    "startedAt": "2026-09-23T06:16:28+00:00",
+    "deadlineAt": "2026-09-23T07:16:28+00:00",
+    "implementationStoppedAt": "2026-09-23T06:53:37.321012+00:00",
+    "priorHead": "6057129d9170a1d1ed3ab20e92061dae89226609",
+    "timeLimitExceeded": false,
+    "userDisplayTimezone": "UTC+08:00",
+    "finalSealedAt": "recorded in external report after exact-HEAD bundle verification",
+    "reason": "Independently cloned candidate passed complete real cold/hot UML matrix and parity. Relocated portable real UML passed. Exact final source bundle re-verification and sealing recorded in external delivery report."
+  },
+  "requirements": {
+    "firstPriority": "npm migration",
+    "integrationDirection": "clone into tools/cautest and includes(\"tools/cautest/xmake.lua\")",
+    "delivery": "cautest.git.bundle",
+    "commitAfterIndependentVerification": true,
+    "networkUsed": false,
+    "mcuScope": "User permits MCU simulation first; physical hardware/SPI acceptance is deferred, not required input for the current software scope."
+  },
+  "inputArchives": {
+    "cautest.tar.gz": "bb03d5b417aca9b887ff1b21067640ba81af8d57fc5bc27fe84d3b50b254d35e",
+    "cautest-xmake-test-plan-v0.1.0.zip": "4daeb65cf0bbb10798e798f65f9ee083a980bf9a3ca92934662931d9a551e554",
+    "linux-6.6.157.tar.xz": "b74a43d0630809b7871cc906ac155e956cbc0b2e78a7451f5e6c8bfcb1208c30",
+    "busybox-1.36.1.tar.bz2": "b8cc24c9574d809e7279c3be349795c5d5ceb6fdf19ca709f80cde50e47de314",
+    "xmake-bundle-v3.1.1.linux(1).x86_64": "fe1da8861a5ee5845d4f6c84e499f6f9c6bf5b5a69c9b7b130930ee28355a6d5",
+    "cautest-uml-deps.tar.gz": "be06463093b0cc0774c3ec4ef9901018a7158e71f5881d5e82ae67e4390ee5e0",
+    "cautest-uml-deps-complete.tar.gz": "a44e963fb64124286a1e7f3ecb2a3b0d178669e8f340f4c611fcbb6b0a48e75f"
+  },
+  "additionalCompletedWork": [
+    {
+      "id": "NPM-001",
+      "title": "npm scripts, v3 lockfile, installer and portable regression",
+      "commit": "55ff886",
+      "evidence": "../tests/evidence/npm-migration-20260923.log"
+    },
+    {
+      "id": "CLONE-001",
+      "title": "source checkout Node entry, npm ESM exports, relocation, CTP, JSON/JUnit, SIGINT",
+      "commit": "b8d7e27",
+      "evidence": "../tests/evidence/repository-full-20260923.log"
+    }
+  ],
+  "gates": {
+    "G0": "PASS in supported Linux host / Cortex-M compile-only scope: Xmake lifecycle/build boundaries, explicit startup/linker and macro-isolated ARM ELF/BIN verified. Hardware execution not claimed.",
+    "G1": "PASS: old engine/Job/CTP reuse; static Board snapshots, lazy factories, explicit dynamic inputs and local real N-API provider verified",
+    "G2": "PASS: explicit deterministic collection and provenance",
+    "G3": "PASS: actual multi-module/suite Native and generated-source first-build loop",
+    "G4": "PASS in tested Linux x86_64 scope: cache/concurrency/config isolation, 2000 jobs, 1024 C cases, and explicit two-variant Cortex-M ELF/BIN compile checks. Not an unbounded or other-host guarantee.",
+    "G5": "User-approved MCU SPI behavioral simulation PASS. Original physical MCU-04/G5 gate explicitly deferred, NOT passed. ARM ELF/BIN compile-only evidence is separate from simulation execution.",
+    "G6": "PASS: real Linux 6.6.157 / BusyBox 1.36.1 cold and hot Kernel Test + Driver ABI, 12 real negative/recovery/integrity scenarios, legacy-vs-Artifact same-case parity and pristine source trees. No VM/Agent emulator substitutes.",
+    "G7": "PASS for the declared Linux x86_64 + user-approved MCU software simulation release-candidate scope. Original physical MCU gate remains deferred, so original all-platform G7 is NOT asserted. No Registry release/tag/push."
+  },
+  "notImplemented": [
+    "Artifact Driver Probe / Kernel Coverage extra DSL (legacy helpers retained; not claimed as new Xmake features)",
+    "optional namespace/preset, shared hardware sessions and host/SSH providers (XT-028..030)",
+    "physical MCU execution (user deferred), other runtime/host matrices, and network Registry provisioning (not executed)"
+  ],
+  "verification": {
+    "node": "22.16.0",
+    "npm": "10.9.2",
+    "host": "Linux x86_64",
+    "typescriptBuild": "passed",
+    "publicTypes": "passed",
+    "cRuntime": "passed",
+    "defaultNodeTests": {
+      "passed": 158,
+      "failed": 0,
+      "skipped": 0
+    },
+    "selectionTruthTableCombinations": 8192,
+    "cleanRegistryNpmCi": "NOT RUN: supplied development dependency files used; no pnpm commands or Registry access",
+    "gitSourceNpxE2e": "not-run; may require registry cache",
+    "realXmake": "PASS: supplied 3.1.1+HEAD.3ba37a0 Linux x86_64",
+    "realMcuSpi": "Physical not run (user deferred); actual host-compiled SPI behavioral model: 2 Jobs / 2 Suites / 4 Cases PASS, known bad ID produces FAIL/exit1 and recovery PASS",
+    "realUml": "PASS: supplied Linux 6.6.157 and BusyBox 1.36.1 actually built and booted; 2 Jobs/5 Cases cold + hot; 12 real failure/recovery/integrity scenarios; separate legacy helper 2 Jobs/5 Cases exactly match Adapter cases.",
+    "finalFullEvidence": "../evidence/xmake-uml-20260923/regression-test.log",
+    "archivedPlanLinkChecks": "passed; fenced source excerpts are literal text, original plan files preserved unchanged",
+    "realXmakeTests": {
+      "passed": 21,
+      "failed": 0,
+      "skipped": 0
+    },
+    "realKbuildTests": {
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    "kbuildKernel": "preinstalled linux-headers-6.12.96+deb13-amd64; NOT supplied Linux 6.6.157 and NOT booted/loaded",
+    "xmakeEvidence": "../evidence/xmake-uml-20260923/regression-test-xmake.log",
+    "kbuildEvidence": "../evidence/xmake-uml-20260923/regression-test-xmake-kbuild-configured.log",
+    "portable": "PASS: relocated lib-only package, no dist or node_modules, BOTH real UML Jobs / 5 Cases and post-run manifest verification. Explicitly reuses byte-validated Kernel/BusyBox cache; rebuilds product modules. Previous Native/MCU/N-API source/portable regressions retained.",
+    "freshBundleClone": "Full cold-dist source build/default/Xmake/Kbuild/matrix/type/Git verification recorded in external cautest-bundle-verification.log; dependency files copied from supplied archive, not cold Registry npm ci.",
+    "realBuildMatrixTests": {
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    "realBusyBox": {
+      "version": "1.36.1",
+      "coldBuild": true,
+      "staticElf": true,
+      "shellExecuted": true,
+      "cacheHit": true,
+      "sameSizeCorruptionRebuilt": true,
+      "evidence": "../tests/evidence/round3-busybox-20260923.json"
+    },
+    "matrixEvidence": "../evidence/xmake-uml-20260923/embedded-and-host-matrix.log",
+    "umlBlockedEvidence": "Historical only; superseded by realUmlEvidence. Initial supplied complete dependency pack now sufficient.",
+    "nativeAddon": "PASS: real local N-API v1 shared object via project CommonJS package in source and relocated portable Board; no Registry access, no arbitrary addon certification",
+    "crossProcessCaches": "PASS: 6 independent real Guest builds / 1 actual compile, cache alias/cancel/timeout/dead-owner recovery; Kernel/BusyBox/Agent/Guest/rootfs/module transactions implemented",
+    "crossContext": "PASS: 4 same-project Cautest sessions plus independent project; concurrent GCC/debug and Clang/release in separate projects; same-project config mutation between build/receipt rejects before CTP and fresh session recovers",
+    "largeCatalog": "PASS: 16 suites / 1024 real C cases / 2 Jobs / 1 build; selection runs 8 cases with unchanged binary identity/mtime; JSON and JUnit actual counts",
+    "defaultFailuresDuringDevelopment": "Original baseline under parallel kernel compile: 155/157. Two cancellation fixture races corrected without weakening assertions; loader diagnostic regression added; final 158/158. Initial ARM custom-toolchain fixture rejected, corrected to real built-in clang and independently repeated.",
+    "bundleColdCloneEvidence": "External cautest-bundle-verification.log; exact final HEAD verification after documentation commit",
+    "versionsCache": {
+      "kernelFingerprint": 5,
+      "busyboxFingerprint": 4,
+      "guestFingerprint": 4
+    },
+    "realUmlEvidence": "../evidence/xmake-uml-20260923/acceptance.json",
+    "realUmlMatrixEvidence": "../evidence/xmake-uml-20260923/matrix.json",
+    "realUmlLegacyParityEvidence": "../evidence/xmake-uml-20260923/legacy-parity.json",
+    "sourceIntegrity": "81703 Linux and 2788 BusyBox source files byte-compared, no changed/added files; nine original plan files unchanged.",
+    "sourceIntegrityEvidence": "../evidence/xmake-uml-20260923/source-integrity.json",
+    "embeddedBuild": "PASS: Clang/LLD 17 generated 2 Cortex-M3 ARM ELF32 + BIN variants, vector/stack/Flash/RAM/macro isolation and duplicate-startup rejection/recovery. ARM firmware not executed.",
+    "independentColdUmlCandidate": {
+      "head": "7c1cadf",
+      "status": "PASS",
+      "coldAndHot": {
+        "jobs": 2,
+        "cases": 5
+      },
+      "realNegativeRecoveryScenarios": 12,
+      "legacyParity": {
+        "jobs": 2,
+        "cases": 5
+      },
+      "productionChangesAfterCandidate": false,
+      "evidence": "../evidence/xmake-uml-20260923/independent-candidate/acceptance.json"
+    },
+    "portableRealUmlEvidence": "../evidence/xmake-uml-20260923/independent-candidate/portable-real.json"
+  },
+  "tasks": [
+    {
+      "id": "XT-001",
+      "title": "固化兼容基线与测试管理契约",
+      "phase": "P0",
+      "dependsOn": [],
+      "status": "completed",
+      "commit": "b9aceb1",
+      "evidence": "../architecture/xmake-compatibility.md",
+      "notes": "Default regression 157 PASS after independent type/doc corrections; original compatibility baseline preserved."
+    },
+    {
+      "id": "XT-002",
+      "title": "验证 Xmake DSL、task 生命周期与锁",
+      "phase": "P0",
+      "dependsOn": [
+        "XT-001"
+      ],
+      "status": "completed",
+      "notes": "Real supplied Xmake DSL/nested same-project build/options/errors; b62364e adds actual outer SIGINT process-tree verification.",
+      "commit": "eda42de"
+    },
+    {
+      "id": "XT-003",
+      "title": "验证产品构建复用与测试变体边界",
+      "phase": "P0",
+      "dependsOn": [
+        "XT-001",
+        "XT-002"
+      ],
+      "status": "completed-in-validated-build-scope",
+      "notes": "Host and Cortex-M startup/vector/linker/ELF/BIN/macro isolation actually verified. Physical MCU execution remains user-deferred.",
+      "commit": "c51184a"
+    },
+    {
+      "id": "XT-004",
+      "title": "冻结 Lua 声明、Manifest 与 Artifact Receipt v1",
+      "phase": "P0",
+      "dependsOn": [
+        "XT-002",
+        "XT-003"
+      ],
+      "status": "completed-in-current-scope",
+      "notes": "Manifest/Receipt v1 validated for Native, MCU simulation and actual UML roles, identity/cache/negative cases. Versions remain separate from CTP and Kernel ABI.",
+      "commit": "5929e3f"
+    },
+    {
+      "id": "XT-005",
+      "title": "抽出统一 Job 选择器",
+      "phase": "P1",
+      "dependsOn": [
+        "XT-001"
+      ],
+      "status": "completed",
+      "commit": "b9aceb1",
+      "evidence": "../architecture/xmake-compatibility.md",
+      "notes": "8192 baseline selection combinations retained and used by new adapter."
+    },
+    {
+      "id": "XT-006",
+      "title": "抽出可复用的 Artifact 与 Build Provider 契约",
+      "phase": "P1",
+      "dependsOn": [
+        "XT-004"
+      ],
+      "status": "completed",
+      "notes": "Public ArtifactRef/BuildContext/BuildProvider, strict receipt versions/roles/context/digests and failure cases verified.",
+      "commit": "cacef6d"
+    },
+    {
+      "id": "XT-007",
+      "title": "拆出 Native/MCU 的构建与运行部分",
+      "phase": "P1",
+      "dependsOn": [
+        "XT-006"
+      ],
+      "status": "completed",
+      "notes": "Native/MCU share exact existing runtime/CTP lifecycle with legacy helpers, verified with real C binaries.",
+      "commit": "cacef6d"
+    },
+    {
+      "id": "XT-008",
+      "title": "实现 Manifest Loader 与 JS 扩展工厂",
+      "phase": "P1",
+      "dependsOn": [
+        "XT-004",
+        "XT-005",
+        "XT-007"
+      ],
+      "status": "completed",
+      "notes": "Parse-only static ESM imports/reexports/cycles tracked before provision, no Board evaluation at list/plan. Dynamic/CommonJS/native inputs explicitly declared. Real source/portable project N-API provider verified.",
+      "commit": "fa5d936"
+    },
+    {
+      "id": "XT-009",
+      "title": "加入可 vendoring 的 Xmake 入口与 DSL 注册",
+      "phase": "P2",
+      "dependsOn": [
+        "XT-002",
+        "XT-004"
+      ],
+      "status": "completed",
+      "notes": "Root vendoring entry, table DSL/rule/task registration and repeat-includes verified.",
+      "commit": "5b436a9"
+    },
+    {
+      "id": "XT-010",
+      "title": "实现分散定义收集与 provenance",
+      "phase": "P2",
+      "dependsOn": [
+        "XT-009"
+      ],
+      "status": "completed",
+      "notes": "Sorted explicit patterns, required/optional includes, duplicate/cycle diagnostics and provenance verified. Provenance ordinal is not a Lua line number.",
+      "commit": "5b436a9"
+    },
+    {
+      "id": "XT-011",
+      "title": "实现 xmake ct 命令与 Manifest 导出",
+      "phase": "P2",
+      "dependsOn": [
+        "XT-008",
+        "XT-010"
+      ],
+      "status": "completed",
+      "notes": "ct list/plan/doctor/describe/run, comma filters, profiles and fixed Node bridge implemented using old CLI.",
+      "commit": "5b436a9"
+    },
+    {
+      "id": "XT-012",
+      "title": "实现 Xmake Build Provider 与 Receipt 导出",
+      "phase": "P3",
+      "dependsOn": [
+        "XT-003",
+        "XT-006",
+        "XT-011"
+      ],
+      "status": "completed",
+      "notes": "Real Xmake build/query receipts, multiple declared roles, run-scoped reuse and failures verified; Kbuild example adds actual phony multi-output evidence.",
+      "commit": "5b436a9"
+    },
+    {
+      "id": "XT-013",
+      "title": "实现 Native C Runtime、Registry 与入口规则",
+      "phase": "P3",
+      "dependsOn": [
+        "XT-007",
+        "XT-009",
+        "XT-012"
+      ],
+      "status": "completed",
+      "notes": "Native Runtime/Registry/entry and first-build fences retained. Linux x86_64 GCC and Clang both compile/execute CTP; same-second relink/identity tests pass.",
+      "commit": "4058d1e"
+    },
+    {
+      "id": "XT-014",
+      "title": "打通第一个 Native 完整示例",
+      "phase": "P3",
+      "dependsOn": [
+        "XT-005",
+        "XT-008",
+        "XT-011",
+        "XT-012",
+        "XT-013"
+      ],
+      "status": "completed",
+      "notes": "Two modules, three suites, real CTP and JSON/JUnit plus case selection/negative fixtures.",
+      "commit": "5b436a9"
+    },
+    {
+      "id": "XT-015",
+      "title": "补齐共享构建定义的便捷接入",
+      "phase": "P3",
+      "dependsOn": [
+        "XT-003",
+        "XT-013",
+        "XT-014"
+      ],
+      "status": "completed-in-current-scope",
+      "notes": "Shared product rules/libraries, private/public/interface, generated inputs and explicit Cortex-M startup/linker ownership verified. No arbitrary target-private-state inheritance.",
+      "commit": "4058d1e"
+    },
+    {
+      "id": "XT-016",
+      "title": "实现构建去重、陈旧检测与上下文隔离",
+      "phase": "P4",
+      "dependsOn": [
+        "XT-012",
+        "XT-014"
+      ],
+      "status": "completed-in-tested-host-scope",
+      "notes": "Cross-process UML cache transactions and Xmake build/query/receipt lock; distinct Guest-name keys. Actual same-project parallel sessions, independent concurrent compiler/mode contexts and live config mutation rejection verified. Non-cooperating external xmake f not serialized.",
+      "commit": "c51184a"
+    },
+    {
+      "id": "XT-017",
+      "title": "验证结果、失败与旧入口兼容",
+      "phase": "P4",
+      "dependsOn": [
+        "XT-014"
+      ],
+      "status": "completed-in-current-scope",
+      "notes": "158 default, 21 Xmake, 12 real UML negative/recovery/integrity scenarios and exact same 5 C cases through legacy helpers and Artifact jobs.",
+      "commit": "d7a8881"
+    },
+    {
+      "id": "XT-018",
+      "title": "验证大量分散测试与工程隔离",
+      "phase": "P4",
+      "dependsOn": [
+        "XT-010",
+        "XT-015",
+        "XT-016",
+        "XT-017"
+      ],
+      "status": "completed-in-tested-host-scope",
+      "notes": "100/1000/2000 Job fragments, stable filters, 16 Suites/1024 actual C Cases, shared target and filtered rerun with stable bytes, multiple concurrent projects verified. Smoke RSS/time measurements, not unbounded benchmark.",
+      "commit": "d7a8881"
+    },
+    {
+      "id": "XT-019",
+      "title": "接入 MCU Firmware Artifact 与协议身份",
+      "phase": "P5",
+      "dependsOn": [
+        "XT-007",
+        "XT-012",
+        "XT-016"
+      ],
+      "status": "completed-in-simulation-scope",
+      "notes": "Actual Xmake host firmware and CTP identity/negative checks passed; independent Cortex-M3 ARM ELF32/BIN startup/linker/macro boundaries compiled with LLVM. ARM execution and physical hardware deferred.",
+      "commit": "1aaf931"
+    },
+    {
+      "id": "XT-020",
+      "title": "接入外部 Board、独占资源与失败清理",
+      "phase": "P5",
+      "dependsOn": [
+        "XT-008",
+        "XT-019"
+      ],
+      "status": "completed-in-simulation-scope",
+      "notes": "Actual flock ownership/death/cancel/timeout/aliases, 16 owned/borrowed flash/reset/open/error/timeout/cleanup scenarios and late handles; local N-API Board fixture source/portable verified. Physical hardware deferred.",
+      "commit": "1aaf931"
+    },
+    {
+      "id": "XT-021",
+      "title": "完成 MCU 模拟与真实 SPI 验收",
+      "phase": "P5",
+      "dependsOn": [
+        "XT-019",
+        "XT-020"
+      ],
+      "status": "simulation-complete-physical-deferred",
+      "notes": "Actual C SPI protocol behavior model covers ID, CS/mode, write-enable, memory transfer, invalid inputs/reset; 4 cases PASS. Injected wrong ID gives FAIL/exit1, normal config recovers. Fragmented transport/disconnection and separate lifecycle supported. Not electrical/CPU-cycle/physical SPI acceptance.",
+      "commit": "cf26552"
+    },
+    {
+      "id": "XT-022",
+      "title": "接入 Kbuild 产品 target 与多产物契约",
+      "phase": "P6",
+      "dependsOn": [
+        "XT-012",
+        "XT-016"
+      ],
+      "status": "completed",
+      "notes": "Actual supplied 6.6.157 ARCH=um kernel, Cautest runtime, Kernel Test and Driver .ko, static Guest, Context and four-role receipts validated and booted. Separate host-header component regression retained.",
+      "commit": "362182a"
+    },
+    {
+      "id": "XT-023",
+      "title": "分别接入 Kernel Test 与 Driver ABI 工作流",
+      "phase": "P6",
+      "dependsOn": [
+        "XT-008",
+        "XT-022"
+      ],
+      "status": "completed",
+      "notes": "Separate Kernel Test / Driver + Guest references execute real UML; legacy compiler helpers share runtime and yield identical CTP case results.",
+      "commit": "362182a"
+    },
+    {
+      "id": "XT-024",
+      "title": "完成真实 UML 与 Driver ABI 验收",
+      "phase": "P6",
+      "dependsOn": [
+        "XT-023"
+      ],
+      "status": "completed",
+      "notes": "Cold/hot 2 jobs/5 cases; 12 real fault/recovery/cache scenarios; live process-group cleanup; same-byte source/plan integrity; evidence in docs/evidence/xmake-uml-20260923.",
+      "commit": "0c7503b"
+    },
+    {
+      "id": "XT-025",
+      "title": "完善发布包、vendoring 与离线消费",
+      "phase": "P7",
+      "dependsOn": [
+        "XT-018",
+        "XT-021",
+        "XT-024"
+      ],
+      "status": "completed-in-supported-offline-scope",
+      "notes": "Independent full-history bundle clone cold-dist build and real cold/hot UML replay passed. Relocated lib-only portable actually boots BOTH UML routes, 5 Cases, post-run manifest unchanged. No cold Registry or arbitrary addon/platform guarantee.",
+      "commit": "cf26552"
+    },
+    {
+      "id": "XT-026",
+      "title": "同步文档、版本与 CI 验收入口",
+      "phase": "P7",
+      "dependsOn": [
+        "XT-018",
+        "XT-021",
+        "XT-024",
+        "XT-025"
+      ],
+      "status": "completed-in-current-scope",
+      "notes": "Version consistency, support matrix and explicit live-log/budgeted real UML CI entry with default matrix/parity; missing preconditions remain BLOCKED/77.",
+      "commit": "84f3381"
+    },
+    {
+      "id": "XT-027",
+      "title": "执行发布候选总验收与兼容复核",
+      "phase": "P7",
+      "dependsOn": [
+        "XT-026"
+      ],
+      "status": "completed-in-declared-release-candidate-scope",
+      "notes": "Independent candidate default158/Xmake21/Kbuild2/matrix4 and real UML cold/hot+12 negative+legacy parity passed; expanded Cortex/host matrix5 passed independently. Final exact-HEAD full regression and source consumption recorded in external verification log. Original physical gate deferred, not passed; other runtimes not certified; no publication."
+    },
+    {
+      "id": "XT-028",
+      "title": "按实际重复量增加 namespace/preset 语法",
+      "phase": "Later",
+      "dependsOn": [
+        "XT-018"
+      ],
+      "status": "deferred-as-planned"
+    },
+    {
+      "id": "XT-029",
+      "title": "显式共享硬件会话与受控并发",
+      "phase": "Later",
+      "dependsOn": [
+        "XT-021",
+        "XT-024"
+      ],
+      "status": "deferred-as-planned"
+    },
+    {
+      "id": "XT-030",
+      "title": "扩展真实宿主 Driver 或 Case 级标签",
+      "phase": "Later",
+      "dependsOn": [
+        "XT-027"
+      ],
+      "status": "deferred-as-planned"
+    }
+  ],
+  "knownLimitations": [
+    "Only Xmake 3.1.1 Linux x86_64 and GNU-compatible ELF linkage verified; one pinned private filename accessor remains.",
+    "Explicit Lua Job/profile env is saved configuration: pass secrets through inherited process env instead.",
+    "Advisory Linux resource locks coordinate same-user cooperating tools with the same resourceId/lock directory.",
+    "Provider cancellation is cooperative; user factories must clean up resources allocated before a rejection.",
+    "No absolute-path-independent reproducible binary claim; moving a project may intentionally change build identity.",
+    "No broad all-platform gate is passed by simulated or substituted-kernel tests.",
+    "UML Artifact route currently supports Linux x86_64 native ARCH=um only; not host/SSH or cross-architecture Driver execution.",
+    "Shared Environment means shared declarations and verified build caches, not one VM reused across Jobs.",
+    "Xmake Artifact Driver Probe DSL and Artifact Kernel Coverage are not included; legacy standalone helper features are retained.",
+    "Same-project external xmake f is not protected by the cooperating Cautest lock; pinned-context mutation fails closed, not a two-config-per-project feature.",
+    "Static ESM is automatic; hidden require/dynamic-import/data/native dependency inputs must be declared explicitly.",
+    "Only one locally compiled N-API fixture is certified here; not arbitrary serialport/USB package versions.",
+    "Legacy standalone Native/MCU helper caches are not claimed to share the new Xmake transaction lock.",
+    "MCU SPI is a behavioral software model, not pin-level or cycle-accurate hardware simulation."
+  ],
+  "previousExecutions": [
+    {
+      "startedAt": "2026-09-23T07:46:49+08:00",
+      "deadlineAt": "2026-09-23T08:46:49+08:00",
+      "implementationStoppedAt": "2026-09-23T08:06:58+08:00",
+      "reason": "XT-002 requires a real Xmake executable; referenced binary has no authorized materialization path and no system xmake is installed.",
+      "timeLimitExceeded": false
+    },
+    {
+      "startedAt": "2026-09-23T10:12:13+09:00",
+      "deadlineAt": "2026-09-23T11:12:13+09:00",
+      "implementationStoppedAt": "2026-09-23T11:03:26+09:00",
+      "reason": "Stop new features with time reserved for complete regression, fresh bundle clone and delivery. Physical MCU and real UML gates remain blocked; missing artifact-backed Kernel/Driver workflows are explicitly unimplemented.",
+      "timeLimitExceeded": false,
+      "featureHead": "cb9bd54"
+    },
+    {
+      "startedAt": "2026-09-23T02:45:28+00:00",
+      "deadlineAt": "2026-09-23T03:45:28+00:00",
+      "implementationStoppedAt": "2026-09-23T03:38:13+00:00",
+      "reason": "Seal independently verified Kernel/Driver components, BusyBox and reliability changes; actual Linux 6.6.157 build is blocked on flex, bison and bc. Reserve time for final bundle-clone verification. No physical MCU supplied.",
+      "timeLimitExceeded": false,
+      "verifiedFeatureHead": "62903e80ec22eec11635f90f83141d56460a97a6",
+      "priorHead": "cb5c296bcf0dfbfa38bd009fad2c884560aaee22",
+      "userDisplayTimezone": "UTC+08:00",
+      "finalSealedAt": "recorded in external delivery report after final clone verification",
+      "plannedFeatureWorkStoppedAt": "2026-09-23T03:33:20+00:00",
+      "deliveryVerificationCorrection": "Cold final clone exposed a pre-existing fixture race: Ready file is published before stdout. Test now waits for observed stdout before taking a log snapshot; 15 complete system-step suite repetitions passed (75/75). Full final clone suites rerun after fix; failure evidence retained.",
+      "verificationSummary": {
+        "defaultNodeTests": {
+          "passed": 149,
+          "failed": 0,
+          "skipped": 0
+        },
+        "realUml": "BLOCKED / exit 77: actual Xmake list/plan succeed for Kernel/Driver; Doctor finds flex/bison/bc absent. Actual Linux 6.6.157 config build fails at flex. No UML boot, no module load, no Driver device execution.",
+        "realMcuSpi": "blocked: no physical MCU/probe/SPI fixture"
+      }
+    },
+    {
+      "startedAt": "2026-09-23T04:28:41+00:00",
+      "deadlineAt": "2026-09-23T05:28:41+00:00",
+      "implementationStoppedAt": "2026-09-23T05:10:26.428899+00:00",
+      "priorHead": "78f4ed0529a3e77463c4e8ea46f2eba9a3ca059e",
+      "verifiedFeatureHead": "cf265527a076b9830be2a94f9eecc01b50ed9a18",
+      "timeLimitExceeded": false,
+      "userDisplayTimezone": "UTC+08:00",
+      "finalSealedAt": "recorded in external report after exact-HEAD bundle clone verification",
+      "reason": "Stop new feature work for final independent clone verification. MCU software/SPI simulation accepted by user and verified; actual Linux 6.6.157 UML remains blocked because uploaded dependency archive contains no flex. bc was built from uploaded BusyBox source."
+    }
+  ],
+  "blockedAcceptance": [
+    "Original physical MCU/SPI gate explicitly deferred by user. MCU behavior simulation and separate ARM compile-only scope passed.",
+    "Other host/Node/addon versions and network Registry provisioning are not certified; not required additional uploads for the completed supported scope."
+  ],
+  "scopedAcceptance": {
+    "status": "PASS",
+    "scope": "Linux x86_64 / Xmake 3.1.1 / Node 22.16.0 / GCC14.2 / Clang-LLD17 / real Linux6.6.157 UML and BusyBox1.36.1 / MCU SPI software behavior simulation",
+    "originalAllPlatformGate": "NOT ASSERTED: physical MCU gate deferred by user",
+    "additionalRequiredUploads": [],
+    "finalExactHeadEvidence": "external cautest-bundle-verification.log"
+  },
+  "previousRoundCommits": [
+    {
+      "commit": "ac00a1b",
+      "subject": "fix: serialize Linux build cache and Xmake receipt transactions across processes"
+    },
+    {
+      "commit": "5929e3f",
+      "subject": "feat: snapshot static Board dependencies without evaluating providers"
+    },
+    {
+      "commit": "1aaf931",
+      "subject": "feat: verify MCU SPI behavioral simulation and late-transport failure cleanup"
+    },
+    {
+      "commit": "fba3ec5",
+      "subject": "fix: propagate kernel configuration tools and validate complete offline dependency bundles"
+    },
+    {
+      "commit": "d7a8881",
+      "subject": "fix: close optional MCU transports and verify 1024-case runtime catalogs"
+    },
+    {
+      "commit": "fa5d936",
+      "subject": "test: verify project N-API providers in source and relocated portable installs"
+    },
+    {
+      "commit": "1bea7a0",
+      "subject": "build: bootstrap verified static bc from user-supplied BusyBox source"
+    },
+    {
+      "commit": "c51184a",
+      "subject": "test: verify parallel toolchains and reject live Xmake configuration drift"
+    },
+    {
+      "commit": "cf26552",
+      "subject": "test: verify portable SPI simulation and record actual offline prerequisites"
+    }
+  ],
+  "roundCommits": [
+    {
+      "commit": "7b62cd4",
+      "subject": "fix: retain UML startup diagnostics and synchronize cancellation regression fixtures"
+    },
+    {
+      "commit": "e6ac098",
+      "subject": "fix: use the host ELF loader policy for real UML example builds"
+    },
+    {
+      "commit": "0c7503b",
+      "subject": "test: validate real Linux UML cold hot failure and corruption paths"
+    },
+    {
+      "commit": "7c1cadf",
+      "subject": "test: compare legacy helpers and Xmake artifacts on the same real UML cases"
+    },
+    {
+      "commit": "cab2d50",
+      "subject": "test: verify Cortex-M startup linker and ELF BIN product boundaries with LLVM"
+    },
+    {
+      "commit": "84f3381",
+      "subject": "docs: record real UML acceptance and explicit simulation support boundaries"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "name": "cautest-c",
+  "version": "0.9.0",
+  "description": "Cautest C99 core, CTP3 protocol, freestanding runtime and MCU reference target",
+  "private": false,
+  "license": "MIT",
+  "files": [
+    "LICENSE",
+    "Makefile",
+    "cautest-c.mk",
+    "include",
+    "core",
+    "protocol",
+    "platform",
+    "target",
+    "kernel",
+    "agent",
+    "integration",
+    "templates",
+    "ORIGIN.md"
+  ]
+}
