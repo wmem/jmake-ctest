@@ -45,3 +45,5 @@ export type {UmlArtifactJobInput, KernelArtifactJobInput, DriverArtifactJobInput
 export type {KernelArtifactContext} from "../kernel/artifact-context.js";
 
 export {lazyMcuBoard,mcuProviderJob,type McuBoardProvider,type McuProviderJobInput} from '../integration/mcu-provider.js';
+
+export {executeDirectSession,type DirectSessionMode,type DirectSessionOptions} from '../runtime/direct-session.js';

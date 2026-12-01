@@ -2,7 +2,7 @@ import path from 'node:path';
 import {signCurrentReceipt} from './scope.js';
 import {lstat,mkdir,readFile,realpath,rename,writeFile} from 'node:fs/promises';
 import {randomUUID} from 'node:crypto';
-import {CautestError} from '../model/error.js';
+import {CautestError,serializeError} from '../model/error.js';
 import {stableSerialize} from '../cache/fingerprint.js';
 import {resolveArtifact,type ArtifactReceipt,type ArtifactRef,type BuildProvider,type BuildContext} from '../artifacts/index.js';
 import type {StepExecutionContext} from '../config/schema/common.js';
@@ -59,7 +59,7 @@ export class JmakeBuildProvider implements BuildProvider {
   if(previous!==undefined&&previous!==env)fail('Conflicting build environment in one CTest batch; use explicit target profiles');this.#environments.set(key,env);
   let pending=this.#builds.get(key);if(!pending){pending=this.context.withProjectLock(async()=>{
    const signal=AbortSignal.any([this.context.signal,step.signal]);let result:JmakeBuildResult;
-   try{result=await this.context.build([normalized.ref],{signal});}catch(cause){const result=(cause as {result?:unknown})?.result;throw new CautestError('Current Jmake build failed for '+ref.target,{code:'build_error',cause,...(result===undefined?{}:{details:result})});}
+   try{result=await this.context.build([normalized.ref],{signal});}catch(cause){const result=(cause as {result?:unknown})?.result;throw new CautestError('Current Jmake build failed for '+ref.target+': '+(cause instanceof Error?cause.message:String(cause)),{code:'build_error',cause,details:{result,cause:serializeError(cause)}});}
    signal.throwIfAborted();const receipt=await receiptFor(result,ref,this.context);signal.throwIfAborted();return receipt;
   });this.#builds.set(key,pending);}
   const receipt=await pending;step.signal.throwIfAborted();this.context.signal.throwIfAborted();await resolveArtifact(receipt,{...ref,output:normalized.role},undefined,false);

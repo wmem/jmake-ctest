@@ -6,7 +6,7 @@ import {testJob} from '../config/define.js';
 import {expandFilePatterns} from '../config/file-pattern.js';
 import {environmentValue} from '../jobs/kernel.js';
 import {defineStep} from '../workflow/step.js';
-import {CautestError} from '../model/error.js';
+import {CautestError,serializeError} from '../model/error.js';
 import type {StepExecutionContext,TestJob,WorkflowStep} from '../config/schema/common.js';
 import type {Artifact} from '../workflow/lifecycle.js';
 import type {JmakeContext,JmakeTarget} from './types.js';
@@ -49,7 +49,7 @@ async function execute(core:JmakeContext,description:BuiltinDescription,index:nu
   });
  }catch(cause){
   const text=roles.log?await readFile(roles.log,'utf8').catch(()=>''):'';if(text)context.output('stderr',text);
-  throw new CautestError('Jmake source build failed in '+step.kind+'/'+step.name,{code:'build_error',cause,details:{result:(cause as any)?.result??(cause as CautestError)?.details,step:step.kind,log:text}});
+  throw new CautestError('Jmake source build failed in '+step.kind+'/'+step.name+': '+(cause instanceof Error?cause.message:String(cause)),{code:'build_error',cause,details:{result:(cause as any)?.result??(cause as CautestError)?.details,step:step.kind,log:text,cause:serializeError(cause)}});
  }
 }
 /** Keep the original factory and Runtime; only build Steps cross the full Core request boundary. */

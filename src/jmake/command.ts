@@ -28,6 +28,7 @@ export interface CtestDomain extends Omit<TestConfigInput,'jobs'> {jobs:readonly
 export function jobFactory(context:JmakeContext){
  const provider=new JmakeBuildProvider(context);
  return Object.freeze({...api,
+  artifactBuildStep:(input:any)=>api.artifactBuildStep({...input,provider:input.provider??provider}),
   native:(input:any)=>input.artifact?nativeArtifactJob({...input,provider}):bridgeJob(nativeCTestJob(input),'native',input,context),
   kernel:(input:any)=>input.artifact?bridgeJob(kernelArtifactJob({...input,provider}),'kernel-artifact',input,context):bridgeJob(kernelCTestJob(input),'kernel',input,context),
   driver:(input:any)=>input.drivers?.some((driver:any)=>driver.target)?bridgeJob(driverArtifactJob({...input,provider}),'driver-artifact',input,context):bridgeJob(driverAbiCTestJob(input),'driver',input,context),

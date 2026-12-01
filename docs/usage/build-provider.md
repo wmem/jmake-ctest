@@ -43,3 +43,5 @@ api.target('firmware', {resolve: async ctx => {
 ```
 
 mcuRuntime 只生成稳定 identity、cautest_config.h 和 cautest_mcu_registry，并提供原公共 C 源码/头路径。应用负责 main、启动文件、链接脚本、时钟/RTOS/驱动和 Board transport；runtime 不生成另一应用入口。明确的 protocolBuildId、workspaceSize 可覆盖默认值。查询仅读旧 identity 或构造待生成内容；普通 Rule 执行时才写文件。
+
+通用 Workflow 可直接使用 `f.artifactBuildStep({name:'app',ref:{target:'app',role:'primary'},protocolRequired:false})`，工厂自动绑定当前 Context 的 provider；后续 Step 通过 `f.getArtifact(ctx,'app')` 读取当前角色。普通非 CTP 产物无需伪造 protocolBuildId。直接导入的普通 artifactBuildStep 仍接受显式 BuildProvider。

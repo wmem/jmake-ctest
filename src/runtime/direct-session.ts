@@ -1,3 +1,4 @@
+import {assertCurrentProduct} from '../jmake/scope.js';
 import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { appendFile, open as openFile } from "node:fs/promises";
@@ -98,6 +99,7 @@ class SerialTransport implements CtpTransport {
 function directTransport(options: DirectSessionOptions): CtpTransport {
   if (options.mode === "process") {
     if (options.target === undefined) throw new CautestError("session process 要求 --target", { code: "config_error" });
+    assertCurrentProduct(options.target);
     return new ProcessTransport({ program: options.target, cwd: options.projectDir??process.cwd() });
   }
   if (options.mode === "attach") {

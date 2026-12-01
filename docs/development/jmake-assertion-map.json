@@ -390,51 +390,51 @@
       "baselineFile": "test/docs.test.js",
       "baselineLine": 51,
       "title": "Markdown link checks ignore fenced excerpts but retain surrounding prose",
-      "status": "retained",
+      "status": "adapted-current-docs",
       "verification": [
         "test/docs.test.js"
       ],
-      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+      "note": "Current plugin documentation links, public schema/API/export boundaries, complete jmake.js examples and baseline traceability replace standalone/install-specific documentation assertions; historical usage is retained separately."
     },
     {
       "baselineFile": "test/docs.test.js",
       "baselineLine": 63,
       "title": "除根 README 外所有 Markdown 都在 docs 下且本地链接有效",
-      "status": "retained",
+      "status": "adapted-current-docs",
       "verification": [
         "test/docs.test.js"
       ],
-      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+      "note": "Current plugin documentation links, public schema/API/export boundaries, complete jmake.js examples and baseline traceability replace standalone/install-specific documentation assertions; historical usage is retained separately."
     },
     {
       "baselineFile": "test/docs.test.js",
       "baselineLine": 72,
       "title": "Usage 提供按需入口并绑定完整可执行示例",
-      "status": "retained",
+      "status": "adapted-current-docs",
       "verification": [
         "test/docs.test.js"
       ],
-      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+      "note": "Current plugin documentation links, public schema/API/export boundaries, complete jmake.js examples and baseline traceability replace standalone/install-specific documentation assertions; historical usage is retained separately."
     },
     {
       "baselineFile": "test/docs.test.js",
       "baselineLine": 125,
       "title": "正式入口区分使用与开发路线，开发入口保留实现和验证资料",
-      "status": "retained",
+      "status": "adapted-current-docs",
       "verification": [
         "test/docs.test.js"
       ],
-      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+      "note": "Current plugin documentation links, public schema/API/export boundaries, complete jmake.js examples and baseline traceability replace standalone/install-specific documentation assertions; historical usage is retained separately."
     },
     {
       "baselineFile": "test/docs.test.js",
       "baselineLine": 133,
       "title": "安装 Usage 覆盖典型项目、测试模型、公开配置、CLI 和结果契约",
-      "status": "retained",
+      "status": "adapted-current-docs",
       "verification": [
         "test/docs.test.js"
       ],
-      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+      "note": "Current plugin documentation links, public schema/API/export boundaries, complete jmake.js examples and baseline traceability replace standalone/install-specific documentation assertions; historical usage is retained separately."
     },
     {
       "baselineFile": "test/driver.test.js",
@@ -605,7 +605,7 @@
         "test/jmake-delivery.test.js",
         "test/jmake-command.test.js"
       ],
-      "note": "Standalone/npx/Xspm executable installation is replaced by private npm plugin/tarball delivery. Original C/assets/declarations/relocation/cleanup behavior remains. Git-source preparation is recorded separately."
+      "note": "Standalone/npx/Xspm executable installation is replaced by private npm plugin/tarball delivery. Original C/assets/declarations/relocation/cleanup behavior remains. Git-source preparation is recorded separately. Exact current Git commit npm prepare/Core private installation/Native CTP passes; no root dependency installation is needed."
     },
     {
       "baselineFile": "test/glob.test.js",
@@ -1958,10 +1958,9 @@
       "title": "real workflow module provider receives explicit artifact, reuses old engine, tracks source and rejects env sharing",
       "status": "adapted",
       "verification": [
-        "test/jmake-command.test.js",
-        "test/jmake-provider.test.js"
+        "test/jmake-command.test.js"
       ],
-      "note": "The Xmake/standalone delivery grammar is removed as approved; its generic behavior uses the public current-request plugin interface."
+      "note": "Bound f.artifactBuildStep obtains a current non-CTP role without inventing protocol identity; getArtifact supplies the same original Workflow API. Source/protocol/current-request negative tests remain."
     },
     {
       "baselineFile": "test/xmake-board-lifecycle.test.js",
@@ -2028,7 +2027,7 @@
         "test/jmake-provider.test.js",
         "test/factory.test.js"
       ],
-      "note": "Four actual same-project CLI requests, explicit Profiles, run-scoped sharing, context errors and semantic config hash cover the new request interface. Separate-project simultaneous compiler matrix is tracked as an additional check."
+      "note": "Four actual same-project CLI requests, explicit Profiles, run-scoped sharing, context errors and semantic config hash cover the new request interface. Actual simultaneous separate-project GCC/Clang compilation also passes in the current parity suite."
     },
     {
       "baselineFile": "test/xmake-concurrency.test.js",
@@ -2041,7 +2040,7 @@
         "test/jmake-provider.test.js",
         "test/factory.test.js"
       ],
-      "note": "Four actual same-project CLI requests, explicit Profiles, run-scoped sharing, context errors and semantic config hash cover the new request interface. Separate-project simultaneous compiler matrix is tracked as an additional check."
+      "note": "Four actual same-project CLI requests, explicit Profiles, run-scoped sharing, context errors and semantic config hash cover the new request interface. Actual simultaneous separate-project GCC/Clang compilation also passes in the current parity suite."
     },
     {
       "baselineFile": "test/xmake-concurrency.test.js",
@@ -2054,7 +2053,7 @@
         "test/jmake-provider.test.js",
         "test/factory.test.js"
       ],
-      "note": "Four actual same-project CLI requests, explicit Profiles, run-scoped sharing, context errors and semantic config hash cover the new request interface. Separate-project simultaneous compiler matrix is tracked as an additional check."
+      "note": "Four actual same-project CLI requests, explicit Profiles, run-scoped sharing, context errors and semantic config hash cover the new request interface. Actual simultaneous separate-project GCC/Clang compilation also passes in the current parity suite."
     },
     {
       "baselineFile": "test/xmake-concurrency.test.js",
@@ -2067,7 +2066,7 @@
         "test/jmake-provider.test.js",
         "test/factory.test.js"
       ],
-      "note": "Four actual same-project CLI requests, explicit Profiles, run-scoped sharing, context errors and semantic config hash cover the new request interface. Separate-project simultaneous compiler matrix is tracked as an additional check."
+      "note": "Four actual same-project CLI requests, explicit Profiles, run-scoped sharing, context errors and semantic config hash cover the new request interface. Actual simultaneous separate-project GCC/Clang compilation also passes in the current parity suite."
     },
     {
       "baselineFile": "test/xmake-config.test.js",
@@ -2542,7 +2541,7 @@
         "test/jmake-delivery.test.js",
         "test/jmake-command.test.js"
       ],
-      "note": "Standalone/npx/Xspm executable installation is replaced by private npm plugin/tarball delivery. Original C/assets/declarations/relocation/cleanup behavior remains. Git-source preparation is recorded separately."
+      "note": "Standalone/npx/Xspm executable installation is replaced by private npm plugin/tarball delivery. Original C/assets/declarations/relocation/cleanup behavior remains. Git-source preparation is recorded separately. Exact current Git commit npm prepare/Core private installation/Native CTP passes; no root dependency installation is needed."
     }
   ]
 }

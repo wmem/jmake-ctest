@@ -57,7 +57,7 @@
           "entry": "test"
         }
       ],
-      "evidence": "evidence/jmake/baseline-runtime.log",
+      "evidence": "evidence/jmake/full-regression.log (220/220 exit 0)",
       "command": "node --test --test-concurrency=2 test/artifact.test.js"
     },
     {
@@ -88,7 +88,7 @@
           "entry": "test"
         }
       ],
-      "evidence": "evidence/jmake/baseline-runtime.log",
+      "evidence": "evidence/jmake/full-regression.log (220/220 exit 0)",
       "command": "node --test --test-concurrency=2 test/build-incremental.test.js"
     },
     {
@@ -194,7 +194,7 @@
           "entry": "test"
         }
       ],
-      "evidence": "evidence/jmake/baseline-runtime.log",
+      "evidence": "evidence/jmake/full-regression.log (220/220 exit 0)",
       "command": "node --test --test-concurrency=2 test/cache-concurrency.test.js"
     },
     {
@@ -225,7 +225,7 @@
           "entry": "test"
         }
       ],
-      "evidence": "evidence/jmake/baseline-runtime.log",
+      "evidence": "evidence/jmake/full-regression.log (220/220 exit 0)",
       "command": "node --test --test-concurrency=2 test/cache.test.js"
     },
     {
@@ -316,7 +316,7 @@
           "entry": "test"
         }
       ],
-      "evidence": "evidence/jmake/ported-runtime.log; evidence/jmake/boundary-regression.log; evidence/jmake/delivery.log; evidence/jmake/types.log"
+      "evidence": "evidence/jmake/full-regression.log (220/220 exit 0)"
     },
     {
       "file": "test/config.test.js",
@@ -346,7 +346,7 @@
           "entry": "test"
         }
       ],
-      "evidence": "evidence/jmake/ported-runtime.log; evidence/jmake/boundary-regression.log; evidence/jmake/delivery.log; evidence/jmake/types.log"
+      "evidence": "evidence/jmake/full-regression.log (220/220 exit 0)"
     },
     {
       "file": "test/docs.test.js",
@@ -381,7 +381,7 @@
           "entry": "test"
         }
       ],
-      "evidence": "evidence/jmake/ported-runtime.log; evidence/jmake/boundary-regression.log; evidence/jmake/delivery.log; evidence/jmake/types.log"
+      "evidence": "evidence/jmake/full-regression.log (220/220 exit 0)"
     },
     {
       "file": "test/driver.test.js",
@@ -416,7 +416,7 @@
           "entry": "test"
         }
       ],
-      "evidence": "evidence/jmake/baseline-runtime.log",
+      "evidence": "evidence/jmake/full-regression.log (220/220 exit 0)",
       "command": "node --test --test-concurrency=2 test/driver.test.js"
     },
     {
@@ -462,7 +462,7 @@
           "entry": "test"
         }
       ],
-      "evidence": "evidence/jmake/baseline-runtime.log",
+      "evidence": "evidence/jmake/full-regression.log (220/220 exit 0)",
       "command": "node --test --test-concurrency=2 test/factory.test.js"
     },
     {
@@ -601,14 +601,14 @@
           "entry": "test"
         }
       ],
-      "evidence": "evidence/jmake/baseline-runtime.log",
+      "evidence": "evidence/jmake/full-regression.log (220/220 exit 0)",
       "command": "node --test --test-concurrency=2 test/generic-job.test.js"
     },
     {
       "file": "test/git-install.test.js",
       "baselineBlob": "d599bcde2f718f33b7fb917a8dfa046da56b2b00",
       "disposition": "adapt-entry",
-      "reason": "Replace standalone CLI/config/install/package routing with jmake ctest command, top-level ctest domain and private-module installation; preserve underlying selection, diagnostics and report assertions. Exact old delivery/DSL test source is retained as historical text; current verification is tracked per assertion below.",
+      "reason": "Replace standalone CLI/config/install/package routing with jmake ctest command, top-level ctest domain and private-module installation; preserve underlying selection, diagnostics and report assertions. Exact old delivery/DSL test source is retained as historical text; current verification is tracked per assertion below. Exact local Git preparation/private install/current Native CTP is verified by test/jmake-delivery.test.js; old Xspm/npx executable grammar is intentionally retired.",
       "status": "mapped-replacement",
       "cases": [
         {
@@ -637,7 +637,7 @@
           "entry": "test"
         }
       ],
-      "evidence": "evidence/jmake/baseline-runtime.log",
+      "evidence": "evidence/jmake/full-regression.log (220/220 exit 0)",
       "command": "node --test --test-concurrency=2 test/glob.test.js"
     },
     {
@@ -683,7 +683,7 @@
           "entry": "test"
         }
       ],
-      "evidence": "evidence/jmake/ported-runtime.log; evidence/jmake/boundary-regression.log; evidence/jmake/delivery.log; evidence/jmake/types.log"
+      "evidence": "evidence/jmake/full-regression.log (220/220 exit 0)"
     },
     {
       "file": "test/integration/uml-configs.mjs",
@@ -765,7 +765,7 @@
           "entry": "test"
         }
       ],
-      "evidence": "evidence/jmake/baseline-runtime.log",
+      "evidence": "evidence/jmake/full-regression.log (220/220 exit 0)",
       "command": "node --test --test-concurrency=2 test/interrupt.test.js"
     },
     {
@@ -801,7 +801,7 @@
           "entry": "test"
         }
       ],
-      "evidence": "evidence/jmake/ported-runtime.log; evidence/jmake/boundary-regression.log; evidence/jmake/delivery.log; evidence/jmake/types.log",
+      "evidence": "evidence/jmake/full-regression.log (220/220 exit 0)",
       "command": "node --test --test-concurrency=2 test/kernel-artifact.test.js"
     },
     {
@@ -817,7 +817,7 @@
           "entry": "test"
         }
       ],
-      "evidence": "evidence/jmake/baseline-runtime.log",
+      "evidence": "evidence/jmake/full-regression.log (220/220 exit 0)",
       "command": "node --test --test-concurrency=2 test/kernel-build.test.js"
     },
     {
@@ -833,7 +833,7 @@
           "entry": "test"
         }
       ],
-      "evidence": "evidence/jmake/baseline-runtime.log",
+      "evidence": "evidence/jmake/full-regression.log (220/220 exit 0)",
       "command": "node --test --test-concurrency=2 test/kernel-module.test.js"
     },
     {
@@ -854,7 +854,7 @@
           "entry": "test"
         }
       ],
-      "evidence": "evidence/jmake/baseline-runtime.log",
+      "evidence": "evidence/jmake/full-regression.log (220/220 exit 0)",
       "command": "node --test --test-concurrency=2 test/kernel.test.js"
     },
     {
@@ -870,7 +870,7 @@
           "entry": "test"
         }
       ],
-      "evidence": "evidence/jmake/ported-runtime.log; evidence/jmake/boundary-regression.log; evidence/jmake/delivery.log; evidence/jmake/types.log"
+      "evidence": "evidence/jmake/full-regression.log (220/220 exit 0)"
     },
     {
       "file": "test/mcu.test.js",
@@ -925,7 +925,7 @@
           "entry": "test"
         }
       ],
-      "evidence": "evidence/jmake/baseline-runtime.log",
+      "evidence": "evidence/jmake/full-regression.log (220/220 exit 0)",
       "command": "node --test --test-concurrency=2 test/mcu.test.js"
     },
     {
@@ -971,7 +971,7 @@
           "entry": "test"
         }
       ],
-      "evidence": "evidence/jmake/baseline-runtime.log",
+      "evidence": "evidence/jmake/full-regression.log (220/220 exit 0)",
       "command": "node --test --test-concurrency=2 test/native.test.js"
     },
     {
@@ -1012,7 +1012,7 @@
           "entry": "test"
         }
       ],
-      "evidence": "evidence/jmake/baseline-runtime.log",
+      "evidence": "evidence/jmake/full-regression.log (220/220 exit 0)",
       "command": "node --test --test-concurrency=2 test/process.test.js"
     },
     {
@@ -1073,7 +1073,7 @@
           "entry": "test"
         }
       ],
-      "evidence": "evidence/jmake/baseline-runtime.log",
+      "evidence": "evidence/jmake/full-regression.log (220/220 exit 0)",
       "command": "node --test --test-concurrency=2 test/progress.test.js"
     },
     {
@@ -1104,7 +1104,7 @@
           "entry": "test"
         }
       ],
-      "evidence": "evidence/jmake/baseline-runtime.log",
+      "evidence": "evidence/jmake/full-regression.log (220/220 exit 0)",
       "command": "node --test --test-concurrency=2 test/protocol.test.js"
     },
     {
@@ -1150,7 +1150,7 @@
           "entry": "test"
         }
       ],
-      "evidence": "evidence/jmake/baseline-runtime.log",
+      "evidence": "evidence/jmake/full-regression.log (220/220 exit 0)",
       "command": "node --test --test-concurrency=2 test/reporters.test.js"
     },
     {
@@ -1206,7 +1206,7 @@
           "entry": "test"
         }
       ],
-      "evidence": "evidence/jmake/baseline-runtime.log",
+      "evidence": "evidence/jmake/full-regression.log (220/220 exit 0)",
       "command": "node --test --test-concurrency=2 test/resource-lock.test.js"
     },
     {
@@ -1242,7 +1242,7 @@
           "entry": "test"
         }
       ],
-      "evidence": "evidence/jmake/baseline-runtime.log",
+      "evidence": "evidence/jmake/full-regression.log (220/220 exit 0)",
       "command": "node --test --test-concurrency=2 test/run-collector.test.js"
     },
     {
@@ -1258,7 +1258,7 @@
           "entry": "test"
         }
       ],
-      "evidence": "evidence/jmake/baseline-runtime.log",
+      "evidence": "evidence/jmake/full-regression.log (220/220 exit 0)",
       "command": "node --test --test-concurrency=2 test/schema.test.js"
     },
     {
@@ -1289,7 +1289,7 @@
           "entry": "test"
         }
       ],
-      "evidence": "evidence/jmake/baseline-runtime.log",
+      "evidence": "evidence/jmake/full-regression.log (220/220 exit 0)",
       "command": "node --test --test-concurrency=2 test/script-test.test.js"
     },
     {
@@ -1330,7 +1330,7 @@
           "entry": "test"
         }
       ],
-      "evidence": "evidence/jmake/baseline-runtime.log",
+      "evidence": "evidence/jmake/full-regression.log (220/220 exit 0)",
       "command": "node --test --test-concurrency=2 test/selection.test.js"
     },
     {
@@ -1376,7 +1376,7 @@
           "entry": "test"
         }
       ],
-      "evidence": "evidence/jmake/baseline-runtime.log",
+      "evidence": "evidence/jmake/full-regression.log (220/220 exit 0)",
       "command": "node --test --test-concurrency=2 test/session.test.js"
     },
     {
@@ -1412,7 +1412,7 @@
           "entry": "test"
         }
       ],
-      "evidence": "evidence/jmake/baseline-runtime.log",
+      "evidence": "evidence/jmake/full-regression.log (220/220 exit 0)",
       "command": "node --test --test-concurrency=2 test/system-steps.test.js"
     },
     {
@@ -1438,7 +1438,7 @@
           "entry": "test"
         }
       ],
-      "evidence": "evidence/jmake/baseline-runtime.log",
+      "evidence": "evidence/jmake/full-regression.log (220/220 exit 0)",
       "command": "node --test --test-concurrency=2 test/system.test.js"
     },
     {
@@ -1464,7 +1464,7 @@
           "entry": "test"
         }
       ],
-      "evidence": "evidence/jmake/baseline-runtime.log",
+      "evidence": "evidence/jmake/full-regression.log (220/220 exit 0)",
       "command": "node --test --test-concurrency=2 test/test-info.test.js"
     },
     {
@@ -1500,7 +1500,7 @@
           "entry": "test"
         }
       ],
-      "evidence": "evidence/jmake/baseline-runtime.log",
+      "evidence": "evidence/jmake/full-regression.log (220/220 exit 0)",
       "command": "node --test --test-concurrency=2 test/test-matrix.test.js"
     },
     {
@@ -1510,7 +1510,7 @@
       "reason": "Replace standalone CLI/config/install/package routing with jmake ctest command, top-level ctest domain and private-module installation; preserve underlying selection, diagnostics and report assertions.",
       "status": "passed-adapted",
       "cases": [],
-      "evidence": "evidence/jmake/ported-runtime.log; evidence/jmake/boundary-regression.log; evidence/jmake/delivery.log; evidence/jmake/types.log"
+      "evidence": "evidence/jmake/full-regression.log (220/220 exit 0)"
     },
     {
       "file": "test/uml-cache.test.js",
@@ -1540,7 +1540,7 @@
           "entry": "test"
         }
       ],
-      "evidence": "evidence/jmake/baseline-runtime.log",
+      "evidence": "evidence/jmake/full-regression.log (220/220 exit 0)",
       "command": "node --test --test-concurrency=2 test/uml-cache.test.js"
     },
     {
@@ -1561,7 +1561,7 @@
           "entry": "test"
         }
       ],
-      "evidence": "evidence/jmake/baseline-runtime.log",
+      "evidence": "evidence/jmake/full-regression.log (220/220 exit 0)",
       "command": "node --test --test-concurrency=2 test/uml-deps.test.js"
     },
     {
@@ -1592,7 +1592,7 @@
           "entry": "test"
         }
       ],
-      "evidence": "evidence/jmake/baseline-runtime.log",
+      "evidence": "evidence/jmake/full-regression.log (220/220 exit 0)",
       "command": "node --test --test-concurrency=2 test/uml-lifecycle.test.js"
     },
     {
@@ -1623,7 +1623,7 @@
           "entry": "test"
         }
       ],
-      "evidence": "evidence/jmake/baseline-runtime.log",
+      "evidence": "evidence/jmake/full-regression.log (220/220 exit 0)",
       "command": "node --test --test-concurrency=2 test/uml.test.js"
     },
     {
@@ -1639,7 +1639,7 @@
           "entry": "test"
         }
       ],
-      "evidence": "evidence/jmake/ported-runtime.log; evidence/jmake/boundary-regression.log; evidence/jmake/delivery.log; evidence/jmake/types.log"
+      "evidence": "evidence/jmake/full-regression.log (220/220 exit 0)"
     },
     {
       "file": "test/workflow.test.js",
@@ -1689,7 +1689,7 @@
           "entry": "test"
         }
       ],
-      "evidence": "evidence/jmake/baseline-runtime.log",
+      "evidence": "evidence/jmake/full-regression.log (220/220 exit 0)",
       "command": "node --test --test-concurrency=2 test/workflow.test.js"
     },
     {
@@ -2142,7 +2142,7 @@
       "file": "test/xspm-install.test.js",
       "baselineBlob": "c0be030118ba16585075306f9894325c5bef7c31",
       "disposition": "adapt-entry",
-      "reason": "Replace standalone CLI/config/install/package routing with jmake ctest command, top-level ctest domain and private-module installation; preserve underlying selection, diagnostics and report assertions. Exact old delivery/DSL test source is retained as historical text; current verification is tracked per assertion below.",
+      "reason": "Replace standalone CLI/config/install/package routing with jmake ctest command, top-level ctest domain and private-module installation; preserve underlying selection, diagnostics and report assertions. Exact old delivery/DSL test source is retained as historical text; current verification is tracked per assertion below. Exact local Git preparation/private install/current Native CTP is verified by test/jmake-delivery.test.js; old Xspm/npx executable grammar is intentionally retired.",
       "status": "mapped-replacement",
       "cases": [
         {

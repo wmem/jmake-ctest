@@ -325,6 +325,14 @@ function cTestOverrides(parsed: ParsedArguments, jobs: readonly TestJob[]): CTes
   });
 }
 
+function runExitCode(run:ExecutedRun):number {
+  if(run.status!=="ERROR")return run.status==="FAIL"?1:0;
+  const workflows=[...run.jobs,...(run.collectors??[])],errors=workflows.flatMap(job=>job.errors);
+  const noCases=workflows.every(job=>job.groups.every(group=>group.cases.length===0));
+  const onlySelection=errors.length>0&&errors.every(error=>error.code==="selection_error")&&workflows.every(job=>job.steps.every(step=>step.status!=="FAIL"&&(step.status!=="ERROR"||step.error?.code==="selection_error")));
+  return noCases&&onlySelection?4:2;
+}
+
 async function runCommand(parsed: ParsedArguments, streams: CliStreams, options: CliRunOptions): Promise<number> {
   if (parsed.command === "session") {
     const mode = parsed.selectors[0] as DirectSessionMode | undefined;
@@ -360,7 +368,7 @@ async function runCommand(parsed: ParsedArguments, streams: CliStreams, options:
     const reportFiles = await writeReports(run, resultDir, selectedReporters);
     printRunResult(run, parsed, streams, resultDir, reportFiles, 1, options.signal?.aborted === true);
     if (options.signal?.aborted === true) return 130;
-    return run.status === "ERROR" ? 2 : run.status === "FAIL" ? 1 : 0;
+    return runExitCode(run);
   }
   const loaded = options.loadedConfig ?? (()=>{throw new CautestError('CTest command requires the resolved Jmake ctest domain',{code:'config_error'});})();
   if (parsed.command === "describe" && parsed.selectors.length === 1 && !loaded.config.jobs.some((job) => job.id === parsed.selectors[0])) {
@@ -453,7 +461,7 @@ async function runCommand(parsed: ParsedArguments, streams: CliStreams, options:
   const reportFiles = await writeReports(run, resultDir, selectedReporters);
   printRunResult(run, parsed, streams, resultDir, reportFiles, runJobs.length, options.signal?.aborted === true, loaded.hash);
   if (options.signal?.aborted === true) return 130;
-  return run.status === "ERROR" ? 2 : run.status === "FAIL" ? 1 : 0;
+  return runExitCode(run);
 }
 
 /** Cautest CLI 可测试入口。 */
@@ -479,6 +487,7 @@ export async function runCli(args: readonly string[], streams: CliStreams = proc
     if (options.signal?.aborted === true) return 130;
     const code = error instanceof CautestError ? error.code : "unexpected_error";
     line(streams, "stderr", `${code}: ${error instanceof Error ? error.message : String(error)}`);
+    if(error instanceof CautestError&&error.code==="selection_error")return 4;
     return error instanceof CautestError && !["config_error", "plan_error"].includes(error.code) ? 2 : 3;
   }
 }
