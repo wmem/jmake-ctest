@@ -6,6 +6,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import type { Resource } from "../workflow/lifecycle.js";
 import type { TestCaseResult, TestSuiteResult } from "../config/schema/common.js";
 import { CautestError } from "../model/error.js";
+import {ownedProcessStop} from "../runtime/owned-process.js";
 import { runCommand } from "../runtime/process.js";
 import { defineStep } from "../workflow/step.js";
 
@@ -68,15 +69,11 @@ export function waitReady(input: { readonly name?: string; readonly resource?: s
 }
 
 interface ProcessLifecycle { readiness: "starting" | "ready" | "failed"; exitCode: number | null; signalCode: NodeJS.Signals | null; cleaned: boolean }
-interface ManagedProcess { readonly child: ChildProcess; readonly stdout: Buffer[]; readonly stderr: Buffer[]; readonly lifecycle: ProcessLifecycle }
+interface ManagedProcess { readonly child: ChildProcess; readonly stdout: Buffer[]; readonly stderr: Buffer[]; readonly lifecycle: ProcessLifecycle; readonly stop:()=>Promise<void> }
 
 async function stopProcess(managed: ManagedProcess, graceMs: number): Promise<void> {
   const child = managed.child;
-  if (child.exitCode === null && child.signalCode === null) {
-    child.kill("SIGTERM");
-    await Promise.race([new Promise((resolve) => child.once("exit", resolve)), delay(graceMs)]);
-    if (child.exitCode === null && child.signalCode === null) { child.kill("SIGKILL"); await new Promise((resolve) => child.once("exit", resolve)); }
-  }
+  await managed.stop();
   managed.lifecycle.exitCode = child.exitCode;
   managed.lifecycle.signalCode = child.signalCode;
   managed.lifecycle.cleaned = true;
@@ -88,9 +85,9 @@ export function processStart(input: ProcessStartInput) {
   if (typeof input?.program !== "string" || !Array.isArray(input.args ?? []) || input.ready === undefined) throw new CautestError("processStart 需要 program、args[] 和 ready", { code: "config_error" });
   const name = input.name ?? "default";
   return defineStep({ kind: "processStart", name, phase: "provision", ...(input.timeoutMs === undefined ? {} : { timeoutMs: input.timeoutMs }), details: { program: input.program, args: input.args ?? [], ready: input.ready }, async execute(context) {
-    const child = spawn(input.program, [...(input.args ?? [])], { cwd: path.resolve(context.project.configDir, input.cwd ?? "."), env: { ...process.env, ...context.job.env, ...input.env }, stdio: ["ignore", "pipe", "pipe"] });
+    const child = spawn(input.program, [...(input.args ?? [])], { cwd: path.resolve(context.project.configDir, input.cwd ?? "."), env: { ...process.env, ...context.job.env, ...input.env }, stdio: ["ignore", "pipe", "pipe"],detached:process.platform!=="win32" });
     const lifecycle: ProcessLifecycle = { readiness: "starting", exitCode: null, signalCode: null, cleaned: false };
-    const managed: ManagedProcess = { child, stdout: [], stderr: [], lifecycle };
+    const managed: ManagedProcess = { child, stdout: [], stderr: [], lifecycle,stop:ownedProcessStop(child,process.platform!=="win32",input.stopGraceMs??500) };
     const limit = input.logLimitBytes ?? 1024 * 1024;
     let stdoutBytes = 0; let stderrBytes = 0;
     child.stdout?.on("data", (chunk: Buffer) => { if (stdoutBytes < limit) { const value = Buffer.from(chunk).subarray(0, limit - stdoutBytes); managed.stdout.push(value); stdoutBytes += value.length; } });

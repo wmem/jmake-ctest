@@ -16,7 +16,7 @@ export interface KernelModuleArtifact {
   readonly cacheHit: boolean;
   readonly module: string;
   readonly symbols: string;
-  readonly modulesOrder: string;
+  readonly modulesOrder?: string;
   /** Kbuild 产生并由 Cache Manifest 校验的 GCOV Notes。 */
   readonly coverageNotes: readonly string[];
   readonly coverageSources: readonly { readonly path: string; readonly originalPath: string }[];

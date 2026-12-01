@@ -43,3 +43,5 @@ export {acquirePhysicalResource, physicalResourceStep, type PhysicalResourceLock
 export {kernelArtifactJob, driverArtifactJob} from "../jobs/kernel-artifact.js";
 export type {UmlArtifactJobInput, KernelArtifactJobInput, DriverArtifactJobInput} from "../jobs/kernel-artifact.js";
 export type {KernelArtifactContext} from "../kernel/artifact-context.js";
+
+export {lazyMcuBoard,mcuProviderJob,type McuBoardProvider,type McuProviderJobInput} from '../integration/mcu-provider.js';

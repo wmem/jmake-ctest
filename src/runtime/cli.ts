@@ -2,7 +2,7 @@ import {jmakeScope} from "../jmake/scope.js";
 import { randomUUID } from "node:crypto";
 import { readFile, rm } from "node:fs/promises";
 import path from "node:path";
-import { loadConfig, type LoadedConfig } from "../config/load.js";
+import type { LoadedConfig } from "../config/load.js";
 import { planConfig } from "../config/plan.js";
 import type { CTestRunOverrides, SuitePolicy, TestJob } from "../config/schema/common.js";
 import { CAUTEST_CLI_SCHEMA_VERSION } from "../config/versions.js";
@@ -61,7 +61,7 @@ interface ParsedArguments {
   readonly buildId?: string;
 }
 
-const usage = `用法: cautest [全局选项] <命令> [Job ID...]
+const usage = `用法: jmake ctest [选项] <命令> [Job ID...]
 
 命令:
   list                 列出最终 Test Job
@@ -158,8 +158,8 @@ function parseArguments(args: readonly string[]): ParsedArguments {
       if (argument === "--profile") profile = value;
       else if (argument === "--collection") collections.push(...value.split(","));
       else if (argument === "--environment") environments.push(...value.split(","));
-      else if (argument === "--level") levels.push(value);
-      else if (argument === "--tag") tags.push(value);
+      else if (argument === "--level") levels.push(...value.split(","));
+      else if (argument === "--tag") tags.push(...value.split(","));
       else if (argument === "--reporter") reporters.push(...value.split(",").filter((item) => item.length > 0));
       else if (argument === "--output-dir") outputDir = value;
       else if (argument === "--include") includes.push(value);
@@ -368,7 +368,7 @@ async function runCommand(parsed: ParsedArguments, streams: CliStreams, options:
     if (options.signal?.aborted === true) return 130;
     return run.status === "ERROR" ? 2 : run.status === "FAIL" ? 1 : 0;
   }
-  const loaded = options.loadedConfig ?? await loadConfig(parsed.config);
+  const loaded = options.loadedConfig ?? (()=>{throw new CautestError('CTest command requires the resolved Jmake ctest domain',{code:'config_error'});})();
   if (parsed.command === "describe" && parsed.selectors.length === 1 && !loaded.config.jobs.some((job) => job.id === parsed.selectors[0])) {
     const preset = presetDescriptions.find((item) => item.name === parsed.selectors[0]);
     if (preset === undefined) { line(streams, "stderr", `未找到 Test Job 或公开 Job Factory/Preset: ${parsed.selectors[0]}`); return 4; }

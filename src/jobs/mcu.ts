@@ -167,12 +167,12 @@ export function mcuRuntimeSteps(input: Omit<McuCTestJobInput, "firmware">, optio
 }
 
 /** 构建/加载 Firmware，显式准备 Board，再执行 CTP3 MCU Test。 */
-export function mcuCTestJob(input: McuCTestJobInput): TestJob {
+export function mcuCTestJob(input: McuCTestJobInput, options: {readonly onProvision?:(context:StepExecutionContext)=>void} = {}): TestJob {
   if (typeof input.firmware !== "object" || input.firmware === null || !["existing", "host-simulated", "command"].includes(input.firmware.kind)) throw new CautestError("MCU firmware.kind 无效", { code: "config_error" });
   if (input.reconnects !== undefined && (!Number.isInteger(input.reconnects) || input.reconnects < 0)) throw new CautestError("MCU reconnects 必须是非负整数", { code: "config_error" });
   const firmwareName = input.firmwareName ?? "firmware";
   const boardName = input.boardName ?? "board";
   const build = defineStep({ kind: "mcuFirmwareBuild", name: firmwareName, phase: "build", details: { ...input.firmware }, ...(("timeoutMs" in input.firmware && input.firmware.timeoutMs !== undefined) ? { timeoutMs: input.firmware.timeoutMs } : {}), async execute(context) { const artifact = await firmware(input, context); context.state.set(`firmware:${firmwareName}`, artifact); context.artifacts.publish({ kind: "mcu-firmware", name: firmwareName, path: artifact.path, buildId: artifact.buildId, metadata: { source: input.firmware.kind } }); return { diagnostics: [{ code: "firmware_ready", message: artifact.path }] }; } });
-  const runtime = mcuRuntimeSteps(input, { artifact: (context) => context.state.get(`firmware:${firmwareName}`) as FirmwareArtifact | undefined });
+  const runtime = mcuRuntimeSteps(input, { ...options, artifact: (context) => context.state.get(`firmware:${firmwareName}`) as FirmwareArtifact | undefined });
   return markBuiltin(testJob({ id: input.id, level: input.level ?? "component", tags: input.tags ?? ["component", "mcu"], workflow: [build, ...runtime], ...(input.collections === undefined ? {} : {collections: input.collections}), ...(input.testEnvironment === undefined ? {} : {testEnvironment: input.testEnvironment}), ...(input.description === undefined ? {} : { description: input.description }), ...(input.enabled === undefined ? {} : { enabled: input.enabled }), ...(input.timeoutMs === undefined ? {} : { timeoutMs: input.timeoutMs }), ...(input.env === undefined ? {} : { env: input.env }), ...(input.policy === undefined ? {} : { policy: input.policy }) }), "mcu", input);
 }

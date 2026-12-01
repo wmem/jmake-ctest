@@ -9,7 +9,7 @@ import {hashFile} from '../dist/cache/fingerprint.js';
 import {resolveArtifact} from '../dist/artifacts/index.js';
 import {captureKernelContext,assertKernelContext,consumeKernelModule,consumeDriverGuest} from '../dist/kernel/artifact-context.js';
 import {driverArtifactJob,kernelArtifactJob,umlKernelEnvironment,testJob,defineStep,executeWorkflow} from '../dist/config/index.js';
-import {loadManifest} from '../dist/adapters/xmake/load.js';
+import {loadCtestDomain} from '../dist/index.js';
 
 const kit=fileURLToPath(new URL('..',import.meta.url));
 function cc(root,args){const r=spawnSync('cc',args,{cwd:root,encoding:'utf8'});assert.equal(r.status,0,r.stdout+r.stderr);}
@@ -82,17 +82,14 @@ test('Artifact failure stops before rootfs/provision and a conflicting Kernel en
  assert.equal(calls,1);
 }));
 
-test('Named Environment factory is declarative, reused once, source-tracked and validated with Lua provenance',async()=>{
+test('Named Environment factory is declarative, reused once and source tracked through the Jmake domain',async()=>{
  const root=await mkdtemp(path.join(tmpdir(),'ct-env-loader-'));try{
   const factory=path.join(root,'environment.mjs'),dependency=path.join(root,'settings.mjs');
   await writeFile(dependency,'export const machine={memory:"128M"};\n');
-  await writeFile(factory,`import {umlKernelEnvironment} from ${JSON.stringify(path.join(kit,'dist/config/index.js'))};\nimport {machine} from './settings.mjs';export let calls=0;export function create({projectRoot}){calls++;return umlKernelEnvironment({kernel:{sourceDir:projectRoot+'/linux'},busybox:{sourceDir:projectRoot+'/busybox'},machine});}\n`);
-  const origin={file:path.join(root,'ctest.lua'),declaration:1,includeChain:[]};await writeFile(origin.file,'-- declarations\n');
-  const manifest={schemaVersion:1,kind:'cautest.xmake-manifest',projectRoot:root,xmake:'/bin/xmake',buildContext:{projectRoot:root,buildDir:path.join(root,'build'),plat:'linux',arch:'x86_64',mode:'release'},project:{},sources:[origin.file],boards:[],environments:[{kind:'environment',id:'uml',provider:{module:factory,export:'create'},origin}],jobs:[{kind:'kernel',id:'unit.kernel',target:'kernel-test',environment:'uml',origin},{kind:'driver',id:'integration.driver',drivers:[{target:'driver',output:'ko'}],guest:{target:'guest'},environment:'uml',origin}]};
-  const file=path.join(root,'manifest.json');await writeFile(file,JSON.stringify(manifest));let builds=0;
-  const loaded=await loadManifest(file,{provider:{async build(){builds++;throw new Error('unexpected build');}}});
-  assert.equal(builds,0);assert.equal((await import(factory)).calls,1);assert.ok(loaded.sources.includes(dependency));assert.ok(loaded.config.jobs.every(j=>j.workflow.some(s=>s.kind==='umlStart')));
-  assert.ok(!loaded.config.jobs.some(j=>j.workflow.some(s=>s.kind==='xmakeUnsupported')));
-  manifest.environments[0].provider.export='missing';await writeFile(file,JSON.stringify(manifest));await assert.rejects(loadManifest(file),/ctest.lua.*provider.*missing/);
+  await writeFile(factory,`import {machine} from './settings.mjs';export let calls=0;export function create(f){calls++;return f.umlKernelEnvironment({kernel:{sourceDir:'linux'},busybox:{sourceDir:'busybox'},machine});}`);
+  await writeFile(path.join(root,'jmake.js'),`import {create} from './environment.mjs';export const ctest={jobs:f=>{const environment=create(f);return [f.kernel({id:'unit.kernel',artifact:{target:'kernel-test'},environment}),f.driver({id:'integration.driver',drivers:[{target:'driver',role:'ko'}],guest:{target:'guest'},environment})];}};`);
+  const domain=(await import('node:url')).pathToFileURL(path.join(root,'jmake.js')).href;const loaded=await loadCtestDomain({paths:{projectDir:root,buildRoot:root+'/build'}},(await import(domain)).ctest);
+  assert.equal((await import(factory)).calls,1);assert.ok(loaded.sources.includes(dependency));assert.ok(loaded.config.jobs.every(j=>j.workflow.some(s=>s.kind==='umlStart')));
+  await assert.rejects(stat(path.join(root,'build')));
  }finally{await rm(root,{recursive:true,force:true});}
 });

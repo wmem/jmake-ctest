@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { CAUTEST_RELEASE_VERSION, defineStep, testConfig, testJob } from "../dist/config/index.js";
-import { runCli } from "../dist/runtime/cli.js";
+import { runCli } from "./support/engine.js";
 
 const configModule = new URL("../dist/config/index.js", import.meta.url).href;
 

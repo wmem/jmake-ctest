@@ -85,7 +85,7 @@ function contextualProvider(provider: BuildProvider, environment: Readonly<UmlKe
   }};
 }
 function moduleSteps(input: UmlArtifactJobInput, provider: BuildProvider, ref: ArtifactRef, name: string): WorkflowStep[] {
-  const artifactRef = {target: ref.target, output: ref.output ?? "ko"};
+  const artifactRef = {...ref, role:ref.role??ref.output??"ko"};
   return [artifactBuildStep({name, ref: artifactRef, provider, protocolRequired: false,
     ...(input.context === undefined ? {} : {context: input.context}), ...(input.buildTimeoutMs === undefined ? {} : {timeoutMs: input.buildTimeoutMs})}),
     defineStep({kind: "kernelArtifactValidate", name, phase: "build", details: {artifact: artifactRef, roles: ["ko", "symbols", "order", "kernel-context"]}, async execute(context) {
@@ -129,7 +129,7 @@ export function kernelArtifactJob(input: KernelArtifactJobInput): TestJob {
 /** Driver ABI: product .ko refs and a separate static CTP Guest executable ref. */
 export function driverArtifactJob(input: DriverArtifactJobInput): TestJob {
   if (!Array.isArray(input.drivers) || input.drivers.length === 0) throw new CautestError("driverArtifactJob.drivers must be nonempty", {code: "config_error"});
-  const references = input.drivers.map(ref => `${ref.target}\0${ref.output ?? "ko"}`);
+  const references = input.drivers.map(ref => `${ref.target}\0${ref.profile??"@default"}\0${ref.role??ref.output ?? "ko"}`);
   if (new Set(references).size !== references.length) throw new CautestError("Duplicate Driver artifact reference", {code: "config_error"});
   const environment = environmentValue(input.environment); requireUml(environment);
   const name = input.id.replace(/[^A-Za-z0-9_-]/gu, "-"), guestName = "driver-guest";

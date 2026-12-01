@@ -39,7 +39,7 @@ async function run(manifest:ActionManifest){
   const value=state.get('guest:'+selected.name) as any;state.set('guest:'+selected.name,{...value,path:expected.primary});sourceFiles=(manifest.description.input.guest?.tests??[]).filter((file:any)=>typeof file==='string').map((file:string)=>path.resolve(manifest.project.configDir,file));
  }else if(step.kind==='umlRootfsBuild'){
   const value=state.get('image:'+step.name) as any;state.set('image:'+step.name,{...value,rootfsPath:expected.primary,kernelPath:state.get('jmake:kernel-path')??value.kernelPath});
- }else if(step.kind==='mcuFirmwareBuild'){const key='firmware:'+step.name;state.set(key,{...(state.get(key) as any),path:expected.primary});}
+ }else if(step.kind==='mcuFirmwareBuild'){const key='firmware:'+step.name;sourceFiles=((state.get(key) as any)?.sourceFiles??[]);state.set(key,{...(state.get(key) as any),path:expected.primary});}
  else if(step.kind==='kernelArtifactContext'){state.set('cautest:kernel-context-file',expected.primary);}
  const publishedMetadata={...metadata,...(['kernelModuleBuild','generatedKernelTestModule'].includes(step.kind)?{symbols:expected.symbols,modulesOrder:expected.order}:{}),...(step.kind==='umlRootfsBuild'?{kernelPath:state.get('jmake:kernel-path')??metadata.kernelPath,rootfsPath:expected.primary}:{}),...(step.kind==='nativeCompile'&&expected['gcov-note-0']?{objectDir:path.dirname(expected['gcov-note-0'])}:{})};
  const published=added.map(item=>item===selected?{...item,path:expected.primary!,metadata:publishedMetadata}:item);
@@ -47,5 +47,5 @@ async function run(manifest:ActionManifest){
  await writeChanged(expected['ctest-info']!,JSON.stringify(info,null,2)+'\n');await writeChanged(expected.state!,encode({state:[...state],artifacts:published,result:result??{}})+'\n');
  await rm(path.join(manifest.root,'.inflight.json'),{force:true});
 }
-async function main(){if(process.argv[2]==='--manifest'){const file=process.argv[3]!;await writeChanged(file,Buffer.from(process.argv.slice(4).join(''),'base64').toString('utf8'));}else if(process.argv[2]==='--run')await run(decode(await readFile(process.argv[3]!,'utf8')));else throw Error('Unknown source build worker operation');}
+async function main(){if(process.argv[2]==='--text'){const files=JSON.parse(Buffer.from(process.argv.slice(3).join(''),'base64').toString('utf8'));for(const [file,text]of Object.entries(files))await writeChanged(file,String(text));}else if(process.argv[2]==='--manifest'){const file=process.argv[3]!;await writeChanged(file,Buffer.from(process.argv.slice(4).join(''),'base64').toString('utf8'));}else if(process.argv[2]==='--run')await run(decode(await readFile(process.argv[3]!,'utf8')));else throw Error('Unknown source build worker operation');}
 if(process.argv[1]&&import.meta.url===pathToFileURL(path.resolve(process.argv[1])).href)main().catch(error=>{process.stderr.write(JSON.stringify(serializeError(error))+'\n');process.exitCode=1;});

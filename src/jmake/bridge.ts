@@ -11,7 +11,7 @@ import type {StepExecutionContext,TestJob,WorkflowStep} from '../config/schema/c
 import type {Artifact} from '../workflow/lifecycle.js';
 import type {JmakeContext,JmakeTarget} from './types.js';
 import {receiptFor} from './provider.js';
-import {decode,encode,type BuiltinDescription,type BuiltinKind} from './builtin.js';
+import {builtin,decode,encode,type BuiltinDescription,type BuiltinKind} from './builtin.js';
 const helper=fileURLToPath(new URL('./build-worker.js',import.meta.url));
 const kinds=new Set(['nativeCompile','kernelBuild','busyboxBuild','kernelModuleBuild','generatedKernelTestModule','driverGuestCTestBuild','umlGuestProgramBuild','umlRootfsBuild','mcuFirmwareBuild','kernelArtifactContext']);
 export interface ActionManifest {description:BuiltinDescription;index:number;step:{kind:string;name:string};state:Array<[string,unknown]>;artifacts:readonly Artifact[];jobEnv:Record<string,string>;project:StepExecutionContext['project'];cTestRun?:StepExecutionContext['cTestRun'];root:string;outputs:Record<string,string>;buildRoot:string;allowedRoots:string[]}
@@ -60,4 +60,18 @@ export function bridgeJob(job:TestJob,kind:BuiltinKind,input:any,core:JmakeConte
 /** Bind raw imported standard factories and composed source workflows as well as factory aliases. */
 export function bindSourceSteps(job:TestJob,core:JmakeContext):TestJob{
  return testJob({...job,workflow:job.workflow.map(step=>{const source=builtinStep(step);if(!source||!kinds.has(step.kind))return step;const desc=description(source.kind,source.input);return defineStep({kind:step.kind,name:step.name,phase:'build',details:{...step.details,provider:'jmake-transient'},...(step.timeoutMs===undefined?{}:{timeoutMs:step.timeoutMs}),execute:context=>execute(core,desc,source.index,step,context)});})});
+}
+
+/** Static target form of the same original Native/MCU source builder. No build occurs in resolve. */
+export function sourceTarget(kind:'native'|'mcu',input:any):JmakeTarget{
+ return {resolve:async(ctx:any)=>{
+  const projectDir=ctx.paths.projectDir,buildRoot=ctx.paths.buildRoot;
+  const id=input.id??ctx.name,desc=description(kind,{...input,id});
+  const original=builtin(desc),step=original.workflow.find(step=>step.phase==='build'&&kinds.has(step.kind));if(!step)throw Error('Source target has no build Step');
+  const root=path.join(ctx.paths.targetDir,'ctest'),project={configDir:projectDir,cacheDir:path.join(buildRoot,'.ctest','cache'),workDir:path.join(buildRoot,'.ctest','work'),generatedDir:path.join(buildRoot,'.ctest','generated'),resultDir:root};
+  const context={project} as StepExecutionContext,roles=await rolePlan(root,step,desc.input,context);if(kind==='native')roles.executable=roles.primary!;else roles.firmware=roles.primary!;
+  const manifest:ActionManifest={description:desc,index:original.workflow.indexOf(step),step:{kind:step.kind,name:step.name},state:[],artifacts:[],jobEnv:{...original.env},project,root,outputs:roles,buildRoot,allowedRoots:[buildRoot,...customRoots(desc.input,projectDir)]};
+  const file=path.join(root,'action.json'),chunks=Buffer.from(encode(manifest)).toString('base64').match(/.{1,24000}/g)??[],producer='jmake-ctest:target:'+ctx.name+':'+(ctx.profile??'base');
+  return {outputs:[...new Set(Object.values(roles))],artifacts:roles,metadata:{ctest:{infoRole:'ctest-info',sourceBuild:true,kind}},rules:[{inputs:[helper],outputs:[file],command:[process.execPath,helper,'--manifest',file,...chunks],restat:true,producerKey:producer+':manifest'},{inputs:[file,helper],outputs:[...new Set(Object.values(roles))],command:[process.execPath,helper,'--run',file],always:true,restat:true,producerKey:producer+':action'}]};
+ }};
 }

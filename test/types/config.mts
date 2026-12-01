@@ -90,10 +90,10 @@ selected.push(configured({ id: "unit.invalid.push", source: "selection.c" }));
 selectJobs([], { tags: "native" });
 
 // npm self-reference resolves the same public declarations as the standalone API.
-import { selectJobs as npmSelectJobs } from "cautest";
+import { selectJobs as npmSelectJobs } from "jmake-ctest";
 npmSelectJobs([], { tags: ["native"] });
 
-import {kernelArtifactJob, driverArtifactJob, nativeArtifactJob, type BuildProvider, type NativeArtifactJobInput} from "cautest";
+import {kernelArtifactJob, driverArtifactJob, nativeArtifactJob, type BuildProvider, type NativeArtifactJobInput} from "jmake-ctest";
 const artifactProvider: BuildProvider = {async build() { throw new Error("type-only fixture"); }};
 const coveredArtifact: NativeArtifactJobInput = {id:"unit.native.covered",provider:artifactProvider,artifact:{target:"test.covered"},coverage:{tool:"gcov",timeoutMs:30000}};
 nativeArtifactJob(coveredArtifact);

@@ -59,14 +59,25 @@ function elf64(bytes: Buffer, label: string): {type: number; phoff: number; phsi
 export async function consumeKernelModule(artifact: ResolvedArtifact, expected: KernelArtifactContext, name: string): Promise<KernelModuleArtifact> {
   if (!artifact.path.endsWith(".ko")) fail("Kernel artifacts must select a .ko output role, never an executable");
   const role = (key: string) => { const found = artifact.receipt.outputs.find(item => item.role === key); if (!found) fail(`Kernel module ${artifact.receipt.target} is missing output role ${key}`); return found.path; };
-  const raw: unknown = JSON.parse(await readFile(role("kernel-context"), "utf8"));
-  assertKernelContext(expected, raw);
+  const modern=artifact.receipt.outputs.some(item=>item.role==='abi');
+  if(modern){
+    if(artifact.receipt.requestStatus!=='success'||artifact.receipt.files!=='success'||artifact.receipt.lifecycle!=='success')fail('Linux ABI requires a successful current Jmake request');
+    const abi=JSON.parse(await readFile(role('abi'),'utf8')) as Record<string,any>;
+    const producer=artifact.receipt.producerMetadata?.linux as Record<string,any>|undefined;
+    if(!producer||abi.kernelDir!==expected.outputDir||abi.release!==expected.release||abi.arch!==expected.arch||producer.kernelDir!==expected.outputDir||producer.release!==expected.release||producer.arch!==expected.arch)fail('Kernel artifact context mismatch: Linux module does not match shared Environment');
+    if(!Array.isArray(abi.modules)||!abi.modules.some((item:any)=>item.ko===artifact.path&&item.elfMachine===62&&typeof item.vermagic==='string'&&item.vermagic.split(' ')[0]===expected.release))fail('Linux ABI does not confirm the selected module');
+    if(producer.symvers!==role('symvers'))fail('Linux symbol role does not match current producer metadata');
+    // Re-read the prepared context after ctx.build; Core tracked the real prepared inputs.
+    assertKernelContext(expected,await captureKernelContext(expected.outputDir,{arch:expected.arch,crossCompile:expected.crossCompile,target:path.relative(expected.outputDir,expected.imagePath)}));
+  }else{
+    const raw:unknown=JSON.parse(await readFile(role('kernel-context'),'utf8'));assertKernelContext(expected,raw);
+  }
   const bytes = await readFile(artifact.path);
   if (elf64(bytes, artifact.path).type !== 1) fail("Kernel module must be an ELF relocatable object (ET_REL)");
   const offset = bytes.indexOf(Buffer.from("vermagic="));
   const end = offset < 0 ? -1 : bytes.indexOf(0, offset);
   if (offset < 0 || end < 0 || bytes.subarray(offset + 9, end).toString("utf8").split(" ")[0] !== expected.release) fail("Kernel module vermagic does not match the shared Environment release");
-  return {name, module: artifact.path, symbols: role("symbols"), modulesOrder: role("order"), cacheKey: artifact.buildId || artifact.receipt.target,
+  return {name, module: artifact.path, symbols: role(modern?"symvers":"symbols"), ...(modern?{}:{modulesOrder:role("order")}), cacheKey: artifact.buildId || artifact.receipt.target,
     cacheHit: false, coverageNotes: [], coverageSources: []};
 }
 export async function consumeDriverGuest(artifact: ResolvedArtifact, name: string): Promise<GuestProgramArtifact> {

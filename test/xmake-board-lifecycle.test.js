@@ -4,7 +4,7 @@ import {mkdtemp, writeFile, readFile, rm, stat} from 'node:fs/promises';
 import path from 'node:path';
 import {tmpdir} from 'node:os';
 import {hashFile} from '../dist/cache/fingerprint.js';
-import {loadManifest} from '../dist/adapters/xmake/load.js';
+import {mcuProviderJob} from '../dist/index.js';
 import {executeWorkflow, testJob, defineStep} from '../dist/config/index.js';
 import {stepExecutor} from '../dist/workflow/step.js';
 import {acquirePhysicalResource} from '../dist/integration/resource-lock.js';
@@ -30,18 +30,10 @@ export async function create({signal}) {
   return {flash(){log('flash');}, reset(){log('reset');return 'boot';},
     openTransport(){throw new Error('must not open');}, close(){log('close');}};
 }`);
-        const origin = {file: path.join(root, 'ctest.lua'), declaration: 1, includeChain: []};
-        const resourceId = 'late-board:' + ownership + root;
-        const manifest = {schemaVersion: 1, kind: 'cautest.xmake-manifest', projectRoot: root, xmake: '/unused/xmake',
-          buildContext, project: {}, jobs: [{kind: 'mcu', id: 'component.late', target: 'firmware', board: 'board', origin}],
-          boards: [{id: 'board', kind: 'board', resourceId, ownership, provider: {module, export: 'create'}, origin}],
-          environments: [], sources: []};
-        const file = path.join(root, ownership + '.json');
-        await writeFile(file, JSON.stringify(manifest));
-        const loaded = await loadManifest(file, {provider: {async build() {return receipt;}}});
+        const resourceId='late-board:'+ownership+root;
+        const original=mcuProviderJob({id:'component.late',artifact:{target:'firmware'},provider:{async build(){return receipt;}},board:{projectRoot:root,module,resourceId,ownership}});
         let settled;
         const executionSettled = new Promise(resolve => {settled = resolve;});
-        const original = loaded.config.jobs[0];
         const workflow = original.workflow.map(step => step.kind !== 'mcuBoardStart' ? step : defineStep({
           kind: step.kind, name: step.name, phase: step.phase, details: step.details, timeoutMs: 1000,
           async execute(context) {try {return await stepExecutor(step)(context);} finally {settled();}},

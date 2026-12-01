@@ -1,7 +1,7 @@
 import type {ChildProcess} from "node:child_process";
 
 /** Install immediately after spawn. Stop is bounded, idempotent and reaps the owned POSIX group. */
-export function ownedProcessStop(child: ChildProcess, grouped: boolean): () => Promise<void> {
+export function ownedProcessStop(child: ChildProcess, grouped: boolean,graceMs=500): () => Promise<void> {
   let closed = false;
   const exited = new Promise<void>(resolve => child.once("close", () => {closed = true; resolve();}));
   const kill = (signal: NodeJS.Signals) => {
@@ -12,7 +12,7 @@ export function ownedProcessStop(child: ChildProcess, grouped: boolean): () => P
   async function grace(): Promise<void> {
     if (closed) return;
     let timer: ReturnType<typeof setTimeout> | undefined;
-    try {await Promise.race([exited, new Promise<void>(resolve => {timer = setTimeout(resolve, 500);})]);}
+    try {await Promise.race([exited, new Promise<void>(resolve => {timer = setTimeout(resolve, graceMs);})]);}
     finally {if (timer !== undefined) clearTimeout(timer);}
   }
   let stopping: Promise<void> | undefined;
