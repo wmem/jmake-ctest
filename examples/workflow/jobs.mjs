@@ -1,11 +1,11 @@
-import {
-  composeJobWorkflows,
+export function createConfiguration(f) {
+const {composeJobWorkflows,
   nativeCTestJob,
   processStart,
   scriptSystemTestJob,
   testConfig,
-  testJob,
-} from "@cautest/config.js";
+  testJob,}=f;
+
 
 const native = nativeCTestJob({
   id: "source.native-math",
@@ -33,9 +33,11 @@ const service = testJob({
   ],
 });
 
-export default testConfig({ jobs: [testJob({
+return testConfig({ jobs: [testJob({
   id: "system.composed-local",
   level: "system",
   description: "在一个 Job 中组合 Native C 与 Script System Test",
   workflow: [composeJobWorkflows(native, service)],
 })] });
+
+}

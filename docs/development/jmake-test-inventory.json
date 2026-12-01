@@ -8,8 +8,8 @@
       "file": "test/archive.test.js",
       "baselineBlob": "1aeba560f1288a434818d7f219c63be9f28d5856",
       "disposition": "adapt-entry",
-      "reason": "Replace standalone CLI/config/install/package routing with jmake ctest command, top-level ctest domain and private-module installation; preserve underlying selection, diagnostics and report assertions.",
-      "status": "pending",
+      "reason": "Replace standalone CLI/config/install/package routing with jmake ctest command, top-level ctest domain and private-module installation; preserve underlying selection, diagnostics and report assertions. Exact old delivery/DSL test source is retained as historical text; current verification is tracked per assertion below.",
+      "status": "mapped-replacement",
       "cases": [
         {
           "line": 15,
@@ -21,7 +21,8 @@
           "title": "便携包可解压、校验并直接运行",
           "entry": "test"
         }
-      ]
+      ],
+      "archive": "docs/development/history/baseline-tests/test__archive.test.js.txt"
     },
     {
       "file": "test/artifact.test.js",
@@ -95,64 +96,80 @@
       "baselineBlob": "cb914c546f1b13424e9f4998e25855801cd91e12",
       "disposition": "retain-c-runtime",
       "reason": "Keep C ABI/CTP3/freestanding/probe/MCU model assertions and compile-run them against bundled original C runtime.",
-      "status": "pending",
-      "cases": []
+      "status": "passed-retained-c",
+      "cases": [],
+      "evidence": "evidence/jmake/c-runtime.log",
+      "command": "npm run test:c (exit 0)"
     },
     {
       "file": "test/c-runtime/kernel_abi_smoke.c",
       "baselineBlob": "c7bacbf3f9e2b8dad9e87705f45c911774d4d7aa",
       "disposition": "retain-c-runtime",
       "reason": "Keep C ABI/CTP3/freestanding/probe/MCU model assertions and compile-run them against bundled original C runtime.",
-      "status": "pending",
-      "cases": []
+      "status": "passed-retained-c",
+      "cases": [],
+      "evidence": "evidence/jmake/c-runtime.log",
+      "command": "npm run test:c (exit 0)"
     },
     {
       "file": "test/c-runtime/kernel_selection_model.c",
       "baselineBlob": "5dbc1180c123de55919fc55c70c6ea881182e32d",
       "disposition": "retain-c-runtime",
       "reason": "Keep C ABI/CTP3/freestanding/probe/MCU model assertions and compile-run them against bundled original C runtime.",
-      "status": "pending",
-      "cases": []
+      "status": "passed-retained-c",
+      "cases": [],
+      "evidence": "evidence/jmake/c-runtime.log",
+      "command": "npm run test:c (exit 0)"
     },
     {
       "file": "test/c-runtime/mcu_freestanding_model.c",
       "baselineBlob": "9ba7b1025ada755f243882e7299f0eb5177d371f",
       "disposition": "retain-c-runtime",
       "reason": "Keep C ABI/CTP3/freestanding/probe/MCU model assertions and compile-run them against bundled original C runtime.",
-      "status": "pending",
-      "cases": []
+      "status": "passed-retained-c",
+      "cases": [],
+      "evidence": "evidence/jmake/c-runtime.log",
+      "command": "npm run test:c (exit 0)"
     },
     {
       "file": "test/c-runtime/probe_model_test.c",
       "baselineBlob": "a3ecba8a8daf6e146b6ab7d8a8ed143c3b1df196",
       "disposition": "retain-c-runtime",
       "reason": "Keep C ABI/CTP3/freestanding/probe/MCU model assertions and compile-run them against bundled original C runtime.",
-      "status": "pending",
-      "cases": []
+      "status": "passed-retained-c",
+      "cases": [],
+      "evidence": "evidence/jmake/c-runtime.log",
+      "command": "npm run test:c (exit 0)"
     },
     {
       "file": "test/c-runtime/test_cautest.c",
       "baselineBlob": "f57df8c3946019a40e937677550a465dea5f5360",
       "disposition": "retain-c-runtime",
       "reason": "Keep C ABI/CTP3/freestanding/probe/MCU model assertions and compile-run them against bundled original C runtime.",
-      "status": "pending",
-      "cases": []
+      "status": "passed-retained-c",
+      "cases": [],
+      "evidence": "evidence/jmake/c-runtime.log",
+      "command": "npm run test:c (exit 0)"
     },
     {
       "file": "test/c-runtime/test_ctp3.c",
       "baselineBlob": "2552264361ba356d58f414de37dd79c43b464d1c",
       "disposition": "retain-c-runtime",
       "reason": "Keep C ABI/CTP3/freestanding/probe/MCU model assertions and compile-run them against bundled original C runtime.",
-      "status": "pending",
-      "cases": []
+      "status": "passed-retained-c",
+      "cases": [],
+      "evidence": "evidence/jmake/c-runtime.log",
+      "command": "npm run test:c (exit 0)"
     },
     {
       "file": "test/c-runtime/test_mcu.c",
       "baselineBlob": "7840d7627b7214e1d41515bb032bb1d2664cd1d5",
       "disposition": "retain-c-runtime",
       "reason": "Keep C ABI/CTP3/freestanding/probe/MCU model assertions and compile-run them against bundled original C runtime.",
-      "status": "pending",
-      "cases": []
+      "status": "passed-retained-c",
+      "cases": [],
+      "evidence": "evidence/jmake/c-runtime.log",
+      "command": "npm run test:c (exit 0)"
     },
     {
       "file": "test/cache-concurrency.test.js",
@@ -216,7 +233,7 @@
       "baselineBlob": "322608cf909eb0f6bb03ea6deec1962d7ff6bf2b",
       "disposition": "adapt-entry",
       "reason": "Replace standalone CLI/config/install/package routing with jmake ctest command, top-level ctest domain and private-module installation; preserve underlying selection, diagnostics and report assertions.",
-      "status": "pending",
+      "status": "passed-adapted",
       "cases": [
         {
           "line": 20,
@@ -298,14 +315,15 @@
           "title": "doctor reports missing Linux Kconfig tools before attempting an actual source build",
           "entry": "test"
         }
-      ]
+      ],
+      "evidence": "evidence/jmake/ported-runtime.log; evidence/jmake/boundary-regression.log; evidence/jmake/delivery.log; evidence/jmake/types.log"
     },
     {
       "file": "test/config.test.js",
       "baselineBlob": "d169f3beeb554ddb9ee08a2465f0bd677be4df30",
       "disposition": "adapt-entry",
       "reason": "Replace standalone CLI/config/install/package routing with jmake ctest command, top-level ctest domain and private-module installation; preserve underlying selection, diagnostics and report assertions.",
-      "status": "pending",
+      "status": "passed-adapted",
       "cases": [
         {
           "line": 9,
@@ -327,14 +345,15 @@
           "title": "plan 按 ID 选择并拒绝不存在的 Job",
           "entry": "test"
         }
-      ]
+      ],
+      "evidence": "evidence/jmake/ported-runtime.log; evidence/jmake/boundary-regression.log; evidence/jmake/delivery.log; evidence/jmake/types.log"
     },
     {
       "file": "test/docs.test.js",
       "baselineBlob": "9927ec8e2e4a1a3f4894ecc70a0877a775c66fba",
       "disposition": "adapt-entry",
       "reason": "Replace standalone CLI/config/install/package routing with jmake ctest command, top-level ctest domain and private-module installation; preserve underlying selection, diagnostics and report assertions.",
-      "status": "pending",
+      "status": "passed-adapted",
       "cases": [
         {
           "line": 51,
@@ -361,7 +380,8 @@
           "title": "安装 Usage 覆盖典型项目、测试模型、公开配置、CLI 和结果契约",
           "entry": "test"
         }
-      ]
+      ],
+      "evidence": "evidence/jmake/ported-runtime.log; evidence/jmake/boundary-regression.log; evidence/jmake/delivery.log; evidence/jmake/types.log"
     },
     {
       "file": "test/driver.test.js",
@@ -450,96 +470,108 @@
       "baselineBlob": "b4baa05458ed5df8266823b2a7db27869f88b190",
       "disposition": "retain-fixture",
       "reason": "Keep original fixture inputs for equivalent parameter, timeout, protocol, runtime and failure assertions.",
-      "status": "pending",
-      "cases": []
+      "status": "used-by-passing-runtime",
+      "cases": [],
+      "evidence": "evidence/jmake/baseline-runtime.log; evidence/jmake/command.log; evidence/jmake/uml.log"
     },
     {
       "file": "test/fixtures/kernel/smoke_test.c",
       "baselineBlob": "5c3b12f6bb05b445bf9f4dbd13e01fb29e130dea",
       "disposition": "retain-fixture",
       "reason": "Keep original fixture inputs for equivalent parameter, timeout, protocol, runtime and failure assertions.",
-      "status": "pending",
-      "cases": []
+      "status": "used-by-passing-runtime",
+      "cases": [],
+      "evidence": "evidence/jmake/baseline-runtime.log; evidence/jmake/command.log; evidence/jmake/uml.log"
     },
     {
       "file": "test/fixtures/mcu/firmware.c",
       "baselineBlob": "7e53b41a049c7eedc030beb5231263b3ac046d83",
       "disposition": "retain-fixture",
       "reason": "Keep original fixture inputs for equivalent parameter, timeout, protocol, runtime and failure assertions.",
-      "status": "pending",
-      "cases": []
+      "status": "used-by-passing-runtime",
+      "cases": [],
+      "evidence": "evidence/jmake/baseline-runtime.log; evidence/jmake/command.log; evidence/jmake/uml.log"
     },
     {
       "file": "test/fixtures/mcu/firmware_cases.c",
       "baselineBlob": "88b0838d5bb5ec5b8c8ddb338ecc817e6d314593",
       "disposition": "retain-fixture",
       "reason": "Keep original fixture inputs for equivalent parameter, timeout, protocol, runtime and failure assertions.",
-      "status": "pending",
-      "cases": []
+      "status": "used-by-passing-runtime",
+      "cases": [],
+      "evidence": "evidence/jmake/baseline-runtime.log; evidence/jmake/command.log; evidence/jmake/uml.log"
     },
     {
       "file": "test/fixtures/mcu/profile_env.c",
       "baselineBlob": "1f5c5ac26e54640d922601c3325d083548b9b6e7",
       "disposition": "retain-fixture",
       "reason": "Keep original fixture inputs for equivalent parameter, timeout, protocol, runtime and failure assertions.",
-      "status": "pending",
-      "cases": []
+      "status": "used-by-passing-runtime",
+      "cases": [],
+      "evidence": "evidence/jmake/baseline-runtime.log; evidence/jmake/command.log; evidence/jmake/uml.log"
     },
     {
       "file": "test/fixtures/native/native_cases.c",
       "baselineBlob": "d966a0c429d88fd29a90db991eb3eff9628c7323",
       "disposition": "retain-fixture",
       "reason": "Keep original fixture inputs for equivalent parameter, timeout, protocol, runtime and failure assertions.",
-      "status": "pending",
-      "cases": []
+      "status": "used-by-passing-runtime",
+      "cases": [],
+      "evidence": "evidence/jmake/baseline-runtime.log; evidence/jmake/command.log; evidence/jmake/uml.log"
     },
     {
       "file": "test/fixtures/native/smoke_test.c",
       "baselineBlob": "39d596070c707eee01ab7cd565a21b2b60ecba11",
       "disposition": "retain-fixture",
       "reason": "Keep original fixture inputs for equivalent parameter, timeout, protocol, runtime and failure assertions.",
-      "status": "pending",
-      "cases": []
+      "status": "used-by-passing-runtime",
+      "cases": [],
+      "evidence": "evidence/jmake/baseline-runtime.log; evidence/jmake/command.log; evidence/jmake/uml.log"
     },
     {
       "file": "test/fixtures/native/suite_setup_error.c",
       "baselineBlob": "a0600f2a3d35615b1af50d33e41eb45fd1aa8dc2",
       "disposition": "retain-fixture",
       "reason": "Keep original fixture inputs for equivalent parameter, timeout, protocol, runtime and failure assertions.",
-      "status": "pending",
-      "cases": []
+      "status": "used-by-passing-runtime",
+      "cases": [],
+      "evidence": "evidence/jmake/baseline-runtime.log; evidence/jmake/command.log; evidence/jmake/uml.log"
     },
     {
       "file": "test/fixtures/steps/external-json.js",
       "baselineBlob": "c8c6a12512c8548c73e22a04d02b1e9ab43c76b0",
       "disposition": "retain-fixture",
       "reason": "Keep original fixture inputs for equivalent parameter, timeout, protocol, runtime and failure assertions.",
-      "status": "pending",
-      "cases": []
+      "status": "used-by-passing-runtime",
+      "cases": [],
+      "evidence": "evidence/jmake/baseline-runtime.log; evidence/jmake/command.log; evidence/jmake/uml.log"
     },
     {
       "file": "test/fixtures/steps/external-junit.js",
       "baselineBlob": "87d6c22235fac385d9552d3c5a6c079ff6e5a8c2",
       "disposition": "retain-fixture",
       "reason": "Keep original fixture inputs for equivalent parameter, timeout, protocol, runtime and failure assertions.",
-      "status": "pending",
-      "cases": []
+      "status": "used-by-passing-runtime",
+      "cases": [],
+      "evidence": "evidence/jmake/baseline-runtime.log; evidence/jmake/command.log; evidence/jmake/uml.log"
     },
     {
       "file": "test/fixtures/steps/server.js",
       "baselineBlob": "5d5bc3cbdfe70addd5154d1a845d6f4a898694ec",
       "disposition": "retain-fixture",
       "reason": "Keep original fixture inputs for equivalent parameter, timeout, protocol, runtime and failure assertions.",
-      "status": "pending",
-      "cases": []
+      "status": "used-by-passing-runtime",
+      "cases": [],
+      "evidence": "evidence/jmake/baseline-runtime.log; evidence/jmake/command.log; evidence/jmake/uml.log"
     },
     {
       "file": "test/fixtures/system/api.test.mjs",
       "baselineBlob": "9796d28470bd260e8f48298fd55128f89479aa3a",
       "disposition": "retain-fixture",
       "reason": "Keep original fixture inputs for equivalent parameter, timeout, protocol, runtime and failure assertions.",
-      "status": "pending",
-      "cases": []
+      "status": "used-by-passing-runtime",
+      "cases": [],
+      "evidence": "evidence/jmake/baseline-runtime.log; evidence/jmake/command.log; evidence/jmake/uml.log"
     },
     {
       "file": "test/generic-job.test.js",
@@ -576,15 +608,16 @@
       "file": "test/git-install.test.js",
       "baselineBlob": "d599bcde2f718f33b7fb917a8dfa046da56b2b00",
       "disposition": "adapt-entry",
-      "reason": "Replace standalone CLI/config/install/package routing with jmake ctest command, top-level ctest domain and private-module installation; preserve underlying selection, diagnostics and report assertions.",
-      "status": "pending",
+      "reason": "Replace standalone CLI/config/install/package routing with jmake ctest command, top-level ctest domain and private-module installation; preserve underlying selection, diagnostics and report assertions. Exact old delivery/DSL test source is retained as historical text; current verification is tracked per assertion below.",
+      "status": "mapped-replacement",
       "cases": [
         {
           "line": 50,
           "title": "npx 和 npm exec 都可从 Git Commit 编译并安装",
           "entry": "test"
         }
-      ]
+      ],
+      "archive": "docs/development/history/baseline-tests/test__git-install.test.js.txt"
     },
     {
       "file": "test/glob.test.js",
@@ -611,8 +644,8 @@
       "file": "test/install.test.js",
       "baselineBlob": "6798a5029c0cefb873408d339c01efe55dab8daf",
       "disposition": "adapt-entry",
-      "reason": "Replace standalone CLI/config/install/package routing with jmake ctest command, top-level ctest domain and private-module installation; preserve underlying selection, diagnostics and report assertions.",
-      "status": "pending",
+      "reason": "Replace standalone CLI/config/install/package routing with jmake ctest command, top-level ctest domain and private-module installation; preserve underlying selection, diagnostics and report assertions. Exact old delivery/DSL test source is retained as historical text; current verification is tracked per assertion below.",
+      "status": "mapped-replacement",
       "cases": [
         {
           "line": 19,
@@ -624,14 +657,15 @@
           "title": "安装器拒绝非空目录且不覆盖内容",
           "entry": "test"
         }
-      ]
+      ],
+      "archive": "docs/development/history/baseline-tests/test__install.test.js.txt"
     },
     {
       "file": "test/integration-entry.test.js",
       "baselineBlob": "ea31f9b1a521a9e09fd13a6011e6ee56c254ce9d",
       "disposition": "adapt-entry",
       "reason": "Replace standalone CLI/config/install/package routing with jmake ctest command, top-level ctest domain and private-module installation; preserve underlying selection, diagnostics and report assertions.",
-      "status": "pending",
+      "status": "passed-adapted",
       "cases": [
         {
           "line": 15,
@@ -648,7 +682,8 @@
           "title": "真实入口展开 Kernel 与 Driver/Probe/Guest ABI UML Workflow",
           "entry": "test"
         }
-      ]
+      ],
+      "evidence": "evidence/jmake/ported-runtime.log; evidence/jmake/boundary-regression.log; evidence/jmake/delivery.log; evidence/jmake/types.log"
     },
     {
       "file": "test/integration/uml-configs.mjs",
@@ -694,25 +729,28 @@
       "file": "test/integration/xmake-uml-matrix.mjs",
       "baselineBlob": "2afd0658707cef6418af8f291693ead4cd125e00",
       "disposition": "port-provider",
-      "reason": "Retain each provider/ownership/ABI/coverage/resource/cancellation assertion; replace Xmake manifest/child-CLI fixtures with public Jmake Context/provider fixtures.",
-      "status": "pending",
-      "cases": []
+      "reason": "Retain each provider/ownership/ABI/coverage/resource/cancellation assertion; replace Xmake manifest/child-CLI fixtures with public Jmake Context/provider fixtures. Exact old delivery/DSL test source is retained as historical text; current verification is tracked per assertion below.",
+      "status": "mapped-replacement",
+      "cases": [],
+      "archive": "docs/development/history/baseline-tests/test__integration__xmake-uml-matrix.mjs.txt"
     },
     {
       "file": "test/integration/xmake-uml-parity.mjs",
       "baselineBlob": "79e42eaedd20220750dc838b4d557c8dd435792a",
       "disposition": "port-provider",
-      "reason": "Retain each provider/ownership/ABI/coverage/resource/cancellation assertion; replace Xmake manifest/child-CLI fixtures with public Jmake Context/provider fixtures.",
-      "status": "pending",
-      "cases": []
+      "reason": "Retain each provider/ownership/ABI/coverage/resource/cancellation assertion; replace Xmake manifest/child-CLI fixtures with public Jmake Context/provider fixtures. Exact old delivery/DSL test source is retained as historical text; current verification is tracked per assertion below.",
+      "status": "mapped-replacement",
+      "cases": [],
+      "archive": "docs/development/history/baseline-tests/test__integration__xmake-uml-parity.mjs.txt"
     },
     {
       "file": "test/integration/xmake-uml-smoke.mjs",
       "baselineBlob": "8d6f3b200ec777ed0533665af33e485585b81996",
       "disposition": "port-provider",
-      "reason": "Retain each provider/ownership/ABI/coverage/resource/cancellation assertion; replace Xmake manifest/child-CLI fixtures with public Jmake Context/provider fixtures.",
-      "status": "pending",
-      "cases": []
+      "reason": "Retain each provider/ownership/ABI/coverage/resource/cancellation assertion; replace Xmake manifest/child-CLI fixtures with public Jmake Context/provider fixtures. Exact old delivery/DSL test source is retained as historical text; current verification is tracked per assertion below.",
+      "status": "mapped-replacement",
+      "cases": [],
+      "archive": "docs/development/history/baseline-tests/test__integration__xmake-uml-smoke.mjs.txt"
     },
     {
       "file": "test/interrupt.test.js",
@@ -735,7 +773,7 @@
       "baselineBlob": "d34b953ae9b625dd01af8830e75547e3d9b406c4",
       "disposition": "retain-runtime",
       "reason": "Keep unchanged behavior and migrate only package/config import sites if needed.",
-      "status": "passed-retained",
+      "status": "passed-adapted",
       "cases": [
         {
           "line": 31,
@@ -763,7 +801,7 @@
           "entry": "test"
         }
       ],
-      "evidence": "evidence/jmake/baseline-runtime.log",
+      "evidence": "evidence/jmake/ported-runtime.log; evidence/jmake/boundary-regression.log; evidence/jmake/delivery.log; evidence/jmake/types.log",
       "command": "node --test --test-concurrency=2 test/kernel-artifact.test.js"
     },
     {
@@ -824,14 +862,15 @@
       "baselineBlob": "62156adb60dd3c04a992ce28e32f45f399fbb7f7",
       "disposition": "retain-runtime",
       "reason": "Keep unchanged behavior and migrate only package/config import sites if needed.",
-      "status": "pending",
+      "status": "passed-adapted",
       "cases": [
         {
           "line": 5,
           "title": "MCU owned/borrowed flash/reset/open failures and timeouts preserve cleanup and close late transports",
           "entry": "test"
         }
-      ]
+      ],
+      "evidence": "evidence/jmake/ported-runtime.log; evidence/jmake/boundary-regression.log; evidence/jmake/delivery.log; evidence/jmake/types.log"
     },
     {
       "file": "test/mcu.test.js",
@@ -939,8 +978,8 @@
       "file": "test/npm.test.js",
       "baselineBlob": "5134a9f77722687c8959e8b7dadd87e1ceba176e",
       "disposition": "adapt-entry",
-      "reason": "Replace standalone CLI/config/install/package routing with jmake ctest command, top-level ctest domain and private-module installation; preserve underlying selection, diagnostics and report assertions.",
-      "status": "pending",
+      "reason": "Replace standalone CLI/config/install/package routing with jmake ctest command, top-level ctest domain and private-module installation; preserve underlying selection, diagnostics and report assertions. Exact old delivery/DSL test source is retained as historical text; current verification is tracked per assertion below.",
+      "status": "mapped-replacement",
       "cases": [
         {
           "line": 13,
@@ -952,7 +991,8 @@
           "title": "npm tarball installs and runs in an empty consumer offline without dev dependencies",
           "entry": "test"
         }
-      ]
+      ],
+      "archive": "docs/development/history/baseline-tests/test__npm.test.js.txt"
     },
     {
       "file": "test/process.test.js",
@@ -1072,7 +1112,7 @@
       "baselineBlob": "b99f4b4cf675280a90b16184bdd3c9f71a787864",
       "disposition": "port-provider",
       "reason": "Retain each provider/ownership/ABI/coverage/resource/cancellation assertion; replace Xmake manifest/child-CLI fixtures with public Jmake Context/provider fixtures.",
-      "status": "pending",
+      "status": "passed-adapted",
       "cases": [
         {
           "line": 11,
@@ -1084,7 +1124,8 @@
           "title": "lazy Board snapshot includes transitive ESM and explicit dynamic data; source files are provenance only; Board factories remain lazy",
           "entry": "test"
         }
-      ]
+      ],
+      "evidence": "evidence/jmake/ported-runtime.log; evidence/jmake/boundary-regression.log; evidence/jmake/delivery.log; evidence/jmake/types.log"
     },
     {
       "file": "test/reporters.test.js",
@@ -1116,8 +1157,8 @@
       "file": "test/repository-entry.test.js",
       "baselineBlob": "b7daf311a566ba0f069e39ffbe7c87bc44cb8122",
       "disposition": "adapt-entry",
-      "reason": "Replace standalone CLI/config/install/package routing with jmake ctest command, top-level ctest domain and private-module installation; preserve underlying selection, diagnostics and report assertions.",
-      "status": "pending",
+      "reason": "Replace standalone CLI/config/install/package routing with jmake ctest command, top-level ctest domain and private-module installation; preserve underlying selection, diagnostics and report assertions. Exact old delivery/DSL test source is retained as historical text; current verification is tracked per assertion below.",
+      "status": "mapped-replacement",
       "cases": [
         {
           "line": 20,
@@ -1139,7 +1180,8 @@
           "title": "source entry SIGINT returns 130 after executing registered cleanup",
           "entry": "test"
         }
-      ]
+      ],
+      "archive": "docs/development/history/baseline-tests/test__repository-entry.test.js.txt"
     },
     {
       "file": "test/resource-lock.test.js",
@@ -1466,8 +1508,9 @@
       "baselineBlob": "a36b800c620b59fd8e0efabc6a48630a92bae362",
       "disposition": "adapt-entry",
       "reason": "Replace standalone CLI/config/install/package routing with jmake ctest command, top-level ctest domain and private-module installation; preserve underlying selection, diagnostics and report assertions.",
-      "status": "pending",
-      "cases": []
+      "status": "passed-adapted",
+      "cases": [],
+      "evidence": "evidence/jmake/ported-runtime.log; evidence/jmake/boundary-regression.log; evidence/jmake/delivery.log; evidence/jmake/types.log"
     },
     {
       "file": "test/uml-cache.test.js",
@@ -1588,14 +1631,15 @@
       "baselineBlob": "e43ce5b8a8f3a93e5f89f526796d39f709be8301",
       "disposition": "adapt-entry",
       "reason": "Replace standalone CLI/config/install/package routing with jmake ctest command, top-level ctest domain and private-module installation; preserve underlying selection, diagnostics and report assertions.",
-      "status": "pending",
+      "status": "passed-adapted",
       "cases": [
         {
           "line": 12,
           "title": "版本表统一约束 Package、TypeScript、C Header 和 Build Info",
           "entry": "test"
         }
-      ]
+      ],
+      "evidence": "evidence/jmake/ported-runtime.log; evidence/jmake/boundary-regression.log; evidence/jmake/delivery.log; evidence/jmake/types.log"
     },
     {
       "file": "test/workflow.test.js",
@@ -1652,8 +1696,8 @@
       "file": "test/xmake-adapter.test.js",
       "baselineBlob": "5a0bc4dfa4c13d4aaec1fa116456adf775c78bf8",
       "disposition": "port-provider",
-      "reason": "Retain each provider/ownership/ABI/coverage/resource/cancellation assertion; replace Xmake manifest/child-CLI fixtures with public Jmake Context/provider fixtures.",
-      "status": "pending",
+      "reason": "Retain each provider/ownership/ABI/coverage/resource/cancellation assertion; replace Xmake manifest/child-CLI fixtures with public Jmake Context/provider fixtures. Exact old delivery/DSL test source is retained as historical text; current verification is tracked per assertion below.",
+      "status": "mapped-replacement",
       "cases": [
         {
           "line": 16,
@@ -1695,28 +1739,31 @@
           "title": "real workflow module provider receives explicit artifact, reuses old engine, tracks source and rejects env sharing",
           "entry": "test"
         }
-      ]
+      ],
+      "archive": "docs/development/history/baseline-tests/test__xmake-adapter.test.js.txt"
     },
     {
       "file": "test/xmake-board-lifecycle.test.js",
       "baselineBlob": "87bf192f905077b69a519e20c05bd90f63bad3c6",
       "disposition": "port-provider",
       "reason": "Retain each provider/ownership/ABI/coverage/resource/cancellation assertion; replace Xmake manifest/child-CLI fixtures with public Jmake Context/provider fixtures.",
-      "status": "pending",
+      "status": "passed-adapted",
       "cases": [
         {
           "line": 12,
           "title": "late owned Board factory cannot flash after timeout and closes exactly once; borrowed remains borrowed",
           "entry": "test"
         }
-      ]
+      ],
+      "evidence": "evidence/jmake/ported-runtime.log; evidence/jmake/boundary-regression.log; evidence/jmake/delivery.log; evidence/jmake/types.log",
+      "replacement": "test/mcu-board-lifecycle.test.js"
     },
     {
       "file": "test/xmake-build-matrix.test.js",
       "baselineBlob": "fbcb2543ff2f8e41132ea8a8b74c7ed2f73ed5cd",
       "disposition": "port-provider",
-      "reason": "Retain each provider/ownership/ABI/coverage/resource/cancellation assertion; replace Xmake manifest/child-CLI fixtures with public Jmake Context/provider fixtures.",
-      "status": "pending",
+      "reason": "Retain each provider/ownership/ABI/coverage/resource/cancellation assertion; replace Xmake manifest/child-CLI fixtures with public Jmake Context/provider fixtures. Exact old delivery/DSL test source is retained as historical text; current verification is tracked per assertion below.",
+      "status": "mapped-replacement",
       "cases": [
         {
           "line": 13,
@@ -1738,14 +1785,15 @@
           "title": "real 1024 C cases across 16 suites reuse one product artifact and preserve selected runtime counts",
           "entry": "test"
         }
-      ]
+      ],
+      "archive": "docs/development/history/baseline-tests/test__xmake-build-matrix.test.js.txt"
     },
     {
       "file": "test/xmake-concurrency.test.js",
       "baselineBlob": "ca99e0ce93d1921f14252c7036e811e2bb70a724",
       "disposition": "port-provider",
-      "reason": "Retain each provider/ownership/ABI/coverage/resource/cancellation assertion; replace Xmake manifest/child-CLI fixtures with public Jmake Context/provider fixtures.",
-      "status": "pending",
+      "reason": "Retain each provider/ownership/ABI/coverage/resource/cancellation assertion; replace Xmake manifest/child-CLI fixtures with public Jmake Context/provider fixtures. Exact old delivery/DSL test source is retained as historical text; current verification is tracked per assertion below.",
+      "status": "mapped-replacement",
       "cases": [
         {
           "line": 22,
@@ -1767,14 +1815,15 @@
           "title": "配置文件仅序列化文本变化时，真实 Xmake 构建与查询仍可进入 CTP",
           "entry": "test"
         }
-      ]
+      ],
+      "archive": "docs/development/history/baseline-tests/test__xmake-concurrency.test.js.txt"
     },
     {
       "file": "test/xmake-config.test.js",
       "baselineBlob": "ac83c83cdcaf91083081426c448b4a0892926b42",
       "disposition": "port-provider",
-      "reason": "Retain each provider/ownership/ABI/coverage/resource/cancellation assertion; replace Xmake manifest/child-CLI fixtures with public Jmake Context/provider fixtures.",
-      "status": "pending",
+      "reason": "Retain each provider/ownership/ABI/coverage/resource/cancellation assertion; replace Xmake manifest/child-CLI fixtures with public Jmake Context/provider fixtures. Exact old delivery/DSL test source is retained as historical text; current verification is tracked per assertion below.",
+      "status": "approved-interface-replaced",
       "cases": [
         {
           "line": 77,
@@ -1816,14 +1865,15 @@
           "title": "工具缺失时 os.files 不读取 ctest.lua，不阻止 init；工具可用后自动加载",
           "entry": "test"
         }
-      ]
+      ],
+      "archive": "docs/development/history/baseline-tests/test__xmake-config.test.js.txt"
     },
     {
       "file": "test/xmake-coverage.test.js",
       "baselineBlob": "0cccc2570a8535c76d5d359751ee07837581a9ad",
       "disposition": "port-provider",
-      "reason": "Retain each provider/ownership/ABI/coverage/resource/cancellation assertion; replace Xmake manifest/child-CLI fixtures with public Jmake Context/provider fixtures.",
-      "status": "pending",
+      "reason": "Retain each provider/ownership/ABI/coverage/resource/cancellation assertion; replace Xmake manifest/child-CLI fixtures with public Jmake Context/provider fixtures. Exact old delivery/DSL test source is retained as historical text; current verification is tracked per assertion below.",
+      "status": "mapped-replacement",
       "cases": [
         {
           "line": 57,
@@ -1845,14 +1895,15 @@
           "title": "real Xmake gcov: missing instrumentation/tool and invalid declarations fail explicitly",
           "entry": "test"
         }
-      ]
+      ],
+      "archive": "docs/development/history/baseline-tests/test__xmake-coverage.test.js.txt"
     },
     {
       "file": "test/xmake-delivery.test.js",
       "baselineBlob": "150a03a99f85c2b1173a9dabd83c65158452f022",
       "disposition": "port-provider",
-      "reason": "Retain each provider/ownership/ABI/coverage/resource/cancellation assertion; replace Xmake manifest/child-CLI fixtures with public Jmake Context/provider fixtures.",
-      "status": "pending",
+      "reason": "Retain each provider/ownership/ABI/coverage/resource/cancellation assertion; replace Xmake manifest/child-CLI fixtures with public Jmake Context/provider fixtures. Exact old delivery/DSL test source is retained as historical text; current verification is tracked per assertion below.",
+      "status": "mapped-replacement",
       "cases": [
         {
           "line": 6,
@@ -1864,70 +1915,75 @@
           "title": "portable Kernel/Driver factory plans and static Guest builds without source dist or dependencies (NO UML boot)",
           "entry": "test"
         }
-      ]
+      ],
+      "archive": "docs/development/history/baseline-tests/test__xmake-delivery.test.js.txt"
     },
     {
       "file": "test/xmake-embedded-build.test.js",
       "baselineBlob": "59290b90723480b2b640875520cce206b6cf9498",
       "disposition": "port-provider",
-      "reason": "Retain each provider/ownership/ABI/coverage/resource/cancellation assertion; replace Xmake manifest/child-CLI fixtures with public Jmake Context/provider fixtures.",
-      "status": "pending",
+      "reason": "Retain each provider/ownership/ABI/coverage/resource/cancellation assertion; replace Xmake manifest/child-CLI fixtures with public Jmake Context/provider fixtures. Exact old delivery/DSL test source is retained as historical text; current verification is tracked per assertion below.",
+      "status": "mapped-replacement",
       "cases": [
         {
           "line": 30,
           "title": "real Cortex-M ELF/BIN build preserves explicit startup/linker files and per-consumer product macros (not hardware execution)",
           "entry": "test"
         }
-      ]
+      ],
+      "archive": "docs/development/history/baseline-tests/test__xmake-embedded-build.test.js.txt"
     },
     {
       "file": "test/xmake-kbuild.test.js",
       "baselineBlob": "f42ae5e6fdf6d50f32045e93279ff808a2674422",
       "disposition": "port-provider",
-      "reason": "Retain each provider/ownership/ABI/coverage/resource/cancellation assertion; replace Xmake manifest/child-CLI fixtures with public Jmake Context/provider fixtures.",
-      "status": "pending",
+      "reason": "Retain each provider/ownership/ABI/coverage/resource/cancellation assertion; replace Xmake manifest/child-CLI fixtures with public Jmake Context/provider fixtures. Exact old delivery/DSL test source is retained as historical text; current verification is tracked per assertion below.",
+      "status": "mapped-replacement",
       "cases": [
         {
           "line": 7,
           "title": "real product Kbuild phony target exports role-checked ELF, symbols and Kernel identity without source pollution",
           "entry": "test"
         }
-      ]
+      ],
+      "archive": "docs/development/history/baseline-tests/test__xmake-kbuild.test.js.txt"
     },
     {
       "file": "test/xmake-kernel-components.test.js",
       "baselineBlob": "e1f4341d29c26606979bd19a5936951c04e7d787",
       "disposition": "port-provider",
-      "reason": "Retain each provider/ownership/ABI/coverage/resource/cancellation assertion; replace Xmake manifest/child-CLI fixtures with public Jmake Context/provider fixtures.",
-      "status": "pending",
+      "reason": "Retain each provider/ownership/ABI/coverage/resource/cancellation assertion; replace Xmake manifest/child-CLI fixtures with public Jmake Context/provider fixtures. Exact old delivery/DSL test source is retained as historical text; current verification is tracked per assertion below.",
+      "status": "mapped-replacement",
       "cases": [
         {
           "line": 13,
           "title": "real Kernel Runtime and product/Test modules build through Xmake against explicit host headers (NO UML boot or module load)",
           "entry": "test"
         }
-      ]
+      ],
+      "archive": "docs/development/history/baseline-tests/test__xmake-kernel-components.test.js.txt"
     },
     {
       "file": "test/xmake-kernel.test.js",
       "baselineBlob": "dd3e705c9be5597084c93b8e9736a8cab2821c5d",
       "disposition": "port-provider",
-      "reason": "Retain each provider/ownership/ABI/coverage/resource/cancellation assertion; replace Xmake manifest/child-CLI fixtures with public Jmake Context/provider fixtures.",
-      "status": "pending",
+      "reason": "Retain each provider/ownership/ABI/coverage/resource/cancellation assertion; replace Xmake manifest/child-CLI fixtures with public Jmake Context/provider fixtures. Exact old delivery/DSL test source is retained as historical text; current verification is tracked per assertion below.",
+      "status": "mapped-replacement",
       "cases": [
         {
           "line": 14,
           "title": "real Xmake Kernel/Driver declarations are side-effect-free and the independent static guest rule builds and speaks CTP",
           "entry": "test"
         }
-      ]
+      ],
+      "archive": "docs/development/history/baseline-tests/test__xmake-kernel.test.js.txt"
     },
     {
       "file": "test/xmake-manifest.test.js",
       "baselineBlob": "589ab0992287da47f4e743953c8168c952fdfae8",
       "disposition": "port-provider",
-      "reason": "Retain each provider/ownership/ABI/coverage/resource/cancellation assertion; replace Xmake manifest/child-CLI fixtures with public Jmake Context/provider fixtures.",
-      "status": "pending",
+      "reason": "Retain each provider/ownership/ABI/coverage/resource/cancellation assertion; replace Xmake manifest/child-CLI fixtures with public Jmake Context/provider fixtures. Exact old delivery/DSL test source is retained as historical text; current verification is tracked per assertion below.",
+      "status": "approved-interface-replaced",
       "cases": [
         {
           "line": 11,
@@ -1964,28 +2020,30 @@
           "title": "MCU board factories stay lazy for list/plan and validate named resources",
           "entry": "test"
         }
-      ]
+      ],
+      "archive": "docs/development/history/baseline-tests/test__xmake-manifest.test.js.txt"
     },
     {
       "file": "test/xmake-mcu-runtime.test.js",
       "baselineBlob": "0a878d47ba3b724dbf5a6e49c6cad84ea562abc7",
       "disposition": "port-provider",
-      "reason": "Retain each provider/ownership/ABI/coverage/resource/cancellation assertion; replace Xmake manifest/child-CLI fixtures with public Jmake Context/provider fixtures.",
-      "status": "pending",
+      "reason": "Retain each provider/ownership/ABI/coverage/resource/cancellation assertion; replace Xmake manifest/child-CLI fixtures with public Jmake Context/provider fixtures. Exact old delivery/DSL test source is retained as historical text; current verification is tracked per assertion below.",
+      "status": "mapped-replacement",
       "cases": [
         {
           "line": 14,
           "title": "MCU 规则交叉构建公共运行时、保留应用入口及稳定生成目录",
           "entry": "test"
         }
-      ]
+      ],
+      "archive": "docs/development/history/baseline-tests/test__xmake-mcu-runtime.test.js.txt"
     },
     {
       "file": "test/xmake-mcu.test.js",
       "baselineBlob": "e78dd19b356e9573a64a551c7af63c097750efa2",
       "disposition": "port-provider",
-      "reason": "Retain each provider/ownership/ABI/coverage/resource/cancellation assertion; replace Xmake manifest/child-CLI fixtures with public Jmake Context/provider fixtures.",
-      "status": "pending",
+      "reason": "Retain each provider/ownership/ABI/coverage/resource/cancellation assertion; replace Xmake manifest/child-CLI fixtures with public Jmake Context/provider fixtures. Exact old delivery/DSL test source is retained as historical text; current verification is tracked per assertion below.",
+      "status": "mapped-replacement",
       "cases": [
         {
           "line": 10,
@@ -1997,42 +2055,45 @@
           "title": "MCU factories are lazy, owned/borrowed failure cleanup is respected, wrong HELLO build identity fails",
           "entry": "test"
         }
-      ]
+      ],
+      "archive": "docs/development/history/baseline-tests/test__xmake-mcu.test.js.txt"
     },
     {
       "file": "test/xmake-native-addon.test.js",
       "baselineBlob": "367fcbc112c9285ddf924fe8cd6bc7c2ac9c0d2b",
       "disposition": "port-provider",
-      "reason": "Retain each provider/ownership/ABI/coverage/resource/cancellation assertion; replace Xmake manifest/child-CLI fixtures with public Jmake Context/provider fixtures.",
-      "status": "pending",
+      "reason": "Retain each provider/ownership/ABI/coverage/resource/cancellation assertion; replace Xmake manifest/child-CLI fixtures with public Jmake Context/provider fixtures. Exact old delivery/DSL test source is retained as historical text; current verification is tracked per assertion below.",
+      "status": "mapped-replacement",
       "cases": [
         {
           "line": 17,
           "title": "source and relocated portable Board providers resolve a project npm package and a real N-API native addon lazily",
           "entry": "test"
         }
-      ]
+      ],
+      "archive": "docs/development/history/baseline-tests/test__xmake-native-addon.test.js.txt"
     },
     {
       "file": "test/xmake-poc.test.js",
       "baselineBlob": "a2252085a36012eec2c0d153bcaece95711ae934",
       "disposition": "port-provider",
-      "reason": "Retain each provider/ownership/ABI/coverage/resource/cancellation assertion; replace Xmake manifest/child-CLI fixtures with public Jmake Context/provider fixtures.",
-      "status": "pending",
+      "reason": "Retain each provider/ownership/ABI/coverage/resource/cancellation assertion; replace Xmake manifest/child-CLI fixtures with public Jmake Context/provider fixtures. Exact old delivery/DSL test source is retained as historical text; current verification is tracked per assertion below.",
+      "status": "mapped-replacement",
       "cases": [
         {
           "line": 8,
           "title": "real Xmake 3.1.1: exported table DSL, Node → nested build, options, failure, ordinary build",
           "entry": "test"
         }
-      ]
+      ],
+      "archive": "docs/development/history/baseline-tests/test__xmake-poc.test.js.txt"
     },
     {
       "file": "test/xmake-robustness.test.js",
       "baselineBlob": "25c497c4afae2ae10cbd5407e5b42e73539e0264",
       "disposition": "port-provider",
-      "reason": "Retain each provider/ownership/ABI/coverage/resource/cancellation assertion; replace Xmake manifest/child-CLI fixtures with public Jmake Context/provider fixtures.",
-      "status": "pending",
+      "reason": "Retain each provider/ownership/ABI/coverage/resource/cancellation assertion; replace Xmake manifest/child-CLI fixtures with public Jmake Context/provider fixtures. Exact old delivery/DSL test source is retained as historical text; current verification is tracked per assertion below.",
+      "status": "mapped-replacement",
       "cases": [
         {
           "line": 17,
@@ -2059,35 +2120,38 @@
           "title": "real Native richer fixtures retain PASS/FAIL/ERROR/SKIP and parameterized results",
           "entry": "test"
         }
-      ]
+      ],
+      "archive": "docs/development/history/baseline-tests/test__xmake-robustness.test.js.txt"
     },
     {
       "file": "test/xmake-spi-simulated.test.js",
       "baselineBlob": "f4d968aa6ad21ac34f5cb1bd0996c37219f76858",
       "disposition": "port-provider",
-      "reason": "Retain each provider/ownership/ABI/coverage/resource/cancellation assertion; replace Xmake manifest/child-CLI fixtures with public Jmake Context/provider fixtures.",
-      "status": "pending",
+      "reason": "Retain each provider/ownership/ABI/coverage/resource/cancellation assertion; replace Xmake manifest/child-CLI fixtures with public Jmake Context/provider fixtures. Exact old delivery/DSL test source is retained as historical text; current verification is tracked per assertion below.",
+      "status": "mapped-replacement",
       "cases": [
         {
           "line": 8,
           "title": "SPI behavioral model runs real Xmake firmware/CTP and detects a known receive fault as FAIL, then recovers",
           "entry": "test"
         }
-      ]
+      ],
+      "archive": "docs/development/history/baseline-tests/test__xmake-spi-simulated.test.js.txt"
     },
     {
       "file": "test/xspm-install.test.js",
       "baselineBlob": "c0be030118ba16585075306f9894325c5bef7c31",
       "disposition": "adapt-entry",
-      "reason": "Replace standalone CLI/config/install/package routing with jmake ctest command, top-level ctest domain and private-module installation; preserve underlying selection, diagnostics and report assertions.",
-      "status": "pending",
+      "reason": "Replace standalone CLI/config/install/package routing with jmake ctest command, top-level ctest domain and private-module installation; preserve underlying selection, diagnostics and report assertions. Exact old delivery/DSL test source is retained as historical text; current verification is tracked per assertion below.",
+      "status": "mapped-replacement",
       "cases": [
         {
           "line": 20,
           "title": "xspm 安装钩子在工具包内构建 JS，失败后可重新安装，宿主目录不需要 npm",
           "entry": "test"
         }
-      ]
+      ],
+      "archive": "docs/development/history/baseline-tests/test__xspm-install.test.js.txt"
     }
   ]
 }

@@ -1,36 +1,35 @@
-# cautest 0.9.0
+# jmake-ctest
 
-面向 Native C、Linux Kernel/Driver、MCU 和系统脚本的测试工具，统一组织 TestJob、Workflow 和 Result。
+Jmake 的 CTest 插件，保留 Cautest 的 Native C、Kernel/UML、Driver、MCU、System、Workflow、CTP3、GCOV 和报告能力。包版本为 0.1.0，独立 Git 与版本管理；C 运行时及协议许可证见 [LICENSE](LICENSE) 和 [导入记录](COPY-BASELINE.md)。需要 Node.js 24、Jmake 和相应目标工具链。
 
-正式文档从[文档首页](docs/index.mdoc)进入；[使用文档](docs/usage/index.md)按任务组织，[查询参考](docs/usage/reference/index.mdoc)保存精确规则，[开发文档](docs/development/index.mdoc)说明实现与验证。
+在 `jmake.js` 中声明模块安装来源和测试：
 
-## 首次使用
-
-在支持 Addon 的 Xmake 工程中声明：
-
-```lua
-add_repositories("kunyi git@github.com:wmem/xmake-addons.git")
-add_addons("cautest 0.9.0")
+```js
+export const install = {
+  modules: {'jmake-ctest': '/absolute/path/jmake-ctest-0.1.0.tgz'}
+}
+export const ctest = {
+  jobs: f => [f.native({id: 'math', tests: ['math_test.c'], suites: ['math']})]
+}
+export default () => {}
 ```
 
-执行 xmake f -y 后，按[快速开始](docs/usage/quickstart.mdoc)准备配置并运行。
+`math_test.c`：
 
-## 本地文档
-
-已全局安装 edoc 时，在本仓库根目录执行：
+```c
+#include <cautest/cautest.h>
+CAUTEST_CASE(add) { CAUTEST_EXPECT_EQ_INT(4, 2 + 2); }
+CAUTEST_SUITE(math, CAUTEST_CASE_ENTRY(add));
+```
 
 ```sh
-edoc validate
-edoc
+jmake install
+jmake ctest --list
+jmake ctest math --reporter json --reporter junit --reporter html
 ```
 
-打开 output/index.html 阅读离线文档。正文与配置位于 docs/，各层 index 维护顺序；修改源文后重新生成。
+`jobs(f)` 延迟取得已安装模块 API。列举和计划只构造描述；执行时完整 Core 构建请求确认产物与生命周期，再运行 CTP 会话。默认结果位于 `build/.ctest/results/<run-id>/`。
 
-## 开发与验证
+[使用与全部能力](docs/usage/index.md) · [构建与角色交接](docs/usage/build-provider.md) · [命令和退出码](docs/usage/commands.md) · [迁移与原测试映射](docs/development/jmake-migration.md)
 
-```sh
-npm ci
-npm test
-```
-
-上述命令在仓库根执行。完整依赖、测试入口及验证范围见[开发文档](docs/development/index.mdoc)。
+本地开发：`npm ci && npm test`。真实 UML 验证：`npm run test:uml`，环境准备与命令见使用文档。MCU 模拟会明确标为模拟；真实编程和通信需要授权设备。

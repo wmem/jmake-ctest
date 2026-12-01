@@ -1,13 +1,16 @@
-import { kernelCTestJob, testConfig, umlKernelEnvironment } from "@cautest/config.js";
 
-export function kernelCounterJob(baseDir = ".") {
+
+export function kernelCounterJob(f, baseDir = ".") {
+  const {kernelCTestJob, testConfig, umlKernelEnvironment}=f;
   const fromExample = (relative) => baseDir === "." ? relative : `${baseDir}/${relative}`;
   const environment = umlKernelEnvironment({
     kernel: {
+      preparedOutput: process.env.KERNEL_OUTPUT,
       sourceDir: process.env.KERNEL_SRC ?? fromExample("vendor/linux"),
       timeoutMs: 20 * 60_000,
     },
     busybox: {
+      preparedBinary: process.env.BUSYBOX_BINARY,
       sourceDir: process.env.BUSYBOX_SRC ?? fromExample("vendor/busybox"),
       timeoutMs: 10 * 60_000,
     },
@@ -28,4 +31,3 @@ export function kernelCounterJob(baseDir = ".") {
   });
 }
 
-export default testConfig({ jobs: [kernelCounterJob()] });

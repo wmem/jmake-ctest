@@ -1,13 +1,16 @@
-import { driverAbiCTestJob, testConfig, umlKernelEnvironment } from "@cautest/config.js";
 
-export function driverAbiJob(baseDir = ".") {
+
+export function driverAbiJob(f, baseDir = ".") {
+  const {driverAbiCTestJob, testConfig, umlKernelEnvironment}=f;
   const fromExample = (relative) => baseDir === "." ? relative : `${baseDir}/${relative}`;
   const environment = umlKernelEnvironment({
     kernel: {
+      preparedOutput: process.env.KERNEL_OUTPUT,
       sourceDir: process.env.KERNEL_SRC ?? fromExample("vendor/linux"),
       timeoutMs: 20 * 60_000,
     },
     busybox: {
+      preparedBinary: process.env.BUSYBOX_BINARY,
       sourceDir: process.env.BUSYBOX_SRC ?? fromExample("vendor/busybox"),
       timeoutMs: 10 * 60_000,
     },
@@ -26,4 +29,3 @@ export function driverAbiJob(baseDir = ".") {
   });
 }
 
-export default testConfig({ jobs: [driverAbiJob()] });

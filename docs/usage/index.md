@@ -1,89 +1,51 @@
-{% section id="cautest:use:index" title="使用 Cautest" %}
+# jmake-ctest 使用
 
-{% directory-order items=["overview.md","quickstart.mdoc","installation.mdoc","writing/","scenarios/","integration/","reference/","troubleshooting.md"] /%}
+在 `jmake.js` 静态导出普通 `ctest` 对象，以 `jobs(factory)` 延迟构造原 TestJob/Workflow。模块由 `install.modules` 安装，命令为 `jmake ctest`。本地分发先在包源码运行 `npm run build && npm pack`，将生成 tarball 的绝对路径写入安装声明；Git 分发使用明确 Git URL/commit 的 npm 安装来源。Core 把模块安装到工程私有 `.jmake/modules`，工程无需偶然从 Node 的父目录找到 Jmake 或本包。
 
-Cautest 把不同目标环境的测试都表示成 Test Job。第一次接入可先读[整体模型](overview.md)与[快速开始](quickstart.mdoc)，再选择最接近的场景教程；项目扩大、需要自动化或遇到问题时，再从本页进入对应参考，不需要按顺序读完全部 Usage。
+可复制的 Native 示例见 [README](../../README.md) 和 [完整示例](../../examples/c-lib/jmake.js)。先执行 `jmake install`；`jmake ctest --list` 和 `--plan` 不构建或启动资源。API 与结果语义保留在生成的 TypeScript 声明和 [完整基线映射](../development/jmake-migration.md) 中。
 
-以下命令假设安装目录为 `./tools/cautest`；如果安装在其他位置，只需修改 `CAUTEST`：
+## 五类 Job
 
-```bash {% process=false %}
-CAUTEST=./tools/cautest/cautest.js
-"$CAUTEST" doctor
-"$CAUTEST" list
-"$CAUTEST" plan
-"$CAUTEST" run
+`factory` 包含完整原普通 API：`testJob`、`defineStep`、`defineFragment`、`composeJobWorkflows`、`standardJobFragment`、`withJobDefaults`、`jobNamespace`、`runCollector`、全部五类构造函数、资源/协议/报告函数。`native/kernel/driver/mcu/system` 是方便入口。直接导入的标准构造器及其 Factory、组合后的标准 build Step 也会在 Jmake 命令执行时绑定完整 Core 构建。
+
+```js
+export const ctest = {
+  profiles: [{id: 'ci', reporters: ['json', 'junit'], env: {MODE: 'ci'}}],
+  jobs(f) {
+    const environment = f.umlKernelEnvironment({
+      kernel: {sourceDir: process.env.KERNEL_SRC, preparedOutput: process.env.KERNEL_OUTPUT, arch: 'um'},
+      busybox: {sourceDir: process.env.BUSYBOX_SRC, preparedBinary: process.env.BUSYBOX_BINARY},
+      moduleDefaults: {jobs: 1}
+    })
+    return [
+      f.native({id: 'math', tests: ['tests/math.c'], sources: ['src/math.c'], suites: ['math'], coverage: {}}),
+      f.kernel({id: 'kernel', environment, tests: ['tests/kernel.c'], suites: ['kernel']}),
+      f.driver({id: 'driver', environment, probe: {},
+        drivers: [{name: 'product', sourceDir: 'driver', output: 'product.ko'}],
+        guest: {tests: ['tests/driver.c'], suites: ['driver_api']}}),
+      f.mcu({id: 'mcu-model', firmware: {kind: 'host-simulated', output: 'build/firmware', sources: ['tests/firmware.c']}}),
+      f.system({id: 'check', steps: [{program: 'node', args: ['check.mjs']}]})
+    ]
+  }
+}
 ```
 
-`doctor` 在构建前检查配置、工具和输入文件；`list` 给出最终 Job；`plan` 展开实际 Workflow；`run` 执行并把结果写入 `.cautest/results/<run-id>/`。命令参数、输出约定和退出码见 [cautest.js 命令参考](reference/cli.md)。
+Kernel 使用实际 `ARCH=um` 的 Linux、静态 BusyBox、原 guestagent/rootfs/CTP3 算法。preparedOutput 必须是已真实构建的 O= 输出树，preparedBinary 必须是静态 ELF；两者作为输入复制到当前请求受管角色。prepared 输入与 configFragments 不同时配置，应先准备匹配的输入或使用原源码构建分支。完整原源码构建、Kconfig fragments、额外模块符号、覆盖率与日志算法仍可使用。固定内层 make 并行度由 Job 明确指定。客体 `.ko` ABI 需匹配真实 kernel.release/config/symbols，不能将 UML 6.8.12 称为发行版另一 ABI。
 
-## 先判断当前环境能运行什么
+Driver 保留多个模块/extraModules 符号依赖、可选 probe 和静态用户态 guest 程序。实际 read/ioctl Case 在客体内执行。普通 `@jmake/linux` Target 的 `ko/symvers/abi` 也可由 artifact Driver Job 消费；`drivers:[{target:'probe',role:'ko'},{target:'driver',role:'ko'}]` 和 `guest:{target:'guest',role:'executable'}` 显式给出加载顺序，Core 的 symbolDeps 仍须在生产目标声明。legacy 普通 BuildProvider 的严格 kernel-context/symbols/order 合同也保留。
 
-所有场景都需要 Node.js 20.6 或更新版本。其他主要成本如下；具体产品测试还可能需要自己的构建工具和外部服务：
+MCU firmware 保留 `existing`、`command`、`host-simulated` 三种来源；生产目标可使用 `mcuTarget` 或 [mcuRuntime Rule 片段](build-provider.md)。Host-simulated 固件自己声明 `cautest_mcu_registry`；`mcuRuntime` 可为真实应用生成 Registry/config，应用保持自己的启动和 RTOS 入口。原拆帧、读写分片、断线重连、超时恢复、build/boot identity、日志和 owned/borrowed adapter 规则保持。`mcuProvider` 延迟加载 Board 模块、在 provision 取得物理资源锁，并向 `create({projectRoot,options,signal,api})` 传入普通 API；列举不会 import Board 模块或打开探针/串口。真实设备操作需单独授权；现有证据只有 host 模型及 Cortex-M 编译，实机为 E BLOCKED。
 
-| 类型 | 本机 C Compiler | Kernel/BusyBox 源码 | 外部硬件 | 首次运行成本 |
-| --- | --- | --- | --- | --- |
-| Native C | 需要 | 不需要 | 不需要 | 低 |
-| Kernel UML | 需要 | 需要 | 不需要 | 高 |
-| Linux Driver | 需要 | 需要 | 不需要 | 高 |
-| MCU 主机模拟 | 需要 | 不需要 | 不需要 | 低 |
-| System Script | 不一定 | 不需要 | 不需要 | 低 |
+System 可使用 `scriptSystemTestJob({file:'api.test.mjs'})`，脚本默认导出 `async ({test,exec,signal,env}) => { ... }`，也支持原 `defineScriptTest` 对象和 legacy cases 数组。`test.case` 保留 EXPECT/ASSERT/SKIP、附件、日志、Case timeout、exec。Workflow 可组合原 processStart/processAttach、file/TCP/HTTP/custom ready、externalTest 的 JSON/JUnit 结果、collectLogs、自定义 Step 和 Run Collector。清理按 LIFO 运行，主失败与 cleanup 故障同时进入结果。
 
-## 选择测试类型
+## 选择、协议和报告
 
-如果测试普通用户态 C 代码，阅读 [Native C](scenarios/native-c.md)。同一个 Job 可以用 `level: "unit"` 表示单元测试，或用 `level: "component"` 表示由多份产品源码组成的组件测试。
+Job ID glob/level/tag/collection/environment 与 C Suite/Case/parameter 选择分别保留。Job 维度组合采用 AND，重复 selector 是 OR，重复 tag 是 AND。disabled Job 可枚举，执行时不启动。`--profile` 选择测试运行/报告配置；产物 Profile 写在 artifact.target/profile。详见 [命令](commands.md)。
 
-如果测试在 Linux Kernel 上下文中运行的代码，根据边界选择：
+CTP3 使用原 C Runtime、HELLO build/boot identity、catalog 和 suiteId/caseId/paramId/executionId。启动零退出不能代替协议握手。Native 保留参数化、Suite/Case Fixture、崩溃隔离和 Case timeout；协议/target 错误保留阶段分类。
 
-- 产品源码与测试一起编入自动生成的 Test Module：阅读 [Kernel UML](scenarios/kernel-uml.md)；
-- 对 Driver 内部算法或源码做关联单元测试：阅读 [Linux Driver Unit](scenarios/linux-driver-unit.md)；
-- 通过设备节点和可选 Probe 验证真实 Driver ABI：阅读 [Linux Driver ABI/Probe](scenarios/linux-driver-abi.md)。
+JSON 结果、`events.jsonl`、失败索引、各 Job/Step 快照、raw logs、receipt 和 artifacts 持久化到结果目录。JSON/JUnit/HTML/console 使用相同 Result；GCOV 保留 `.gcno/.gcda` 配对、源映射及失败后收集。人可从 Case/Step artifact 回到生产者协议身份和具体 Core request receipt。用 `clean` 的 results/cache/work/generated 范围清理测试目录；Core 已登记产物用普通 `jmake clean` 清理。
 
-如果测试 Firmware 的 C Test 生命周期但暂时不接真实硬件，阅读 [MCU 主机模拟](scenarios/mcu-simulated.md)；接入物理板及移植公共 C 接口，阅读[真实 MCU 接入](scenarios/mcu-real.md)。如果需要启动服务并用 JavaScript 验证外部行为，阅读 [System Script](scenarios/system-script.md)。只有需要把多个标准 Workflow 合并为一个 Job 时，才阅读 [Workflow 组合](writing/workflow.md)。
+## 验证
 
-编写普通 C Case 只需看对应场景教程；需要参数化、Fixture、日志或状态控制时，再读[编写 C 测试](writing/c-tests.md)。
-
-一个项目通常把多个独立 Job 放入同一个 `jobs` 数组，再由 ID、Level 或 Tag 选择；它们不需要合并 Workflow。可运行结构见 [`examples/all-in-one.config.mjs`](reference/sources.mdoc#cautest:source:examples:all-in-one:config:mjs)。
-
-便携示例导出的 `*Job(baseDir)` Factory 只是为了让这个聚合配置在构造 Job 前补全子目录；复制到普通项目时可以保留 Factory，也可以直接内联 Job 声明。
-
-## 按需深入
-
-- 项目不止一个产品源码或测试文件：阅读[组织典型项目](writing/project-organization.md)，了解 File、Suite、Job 的边界、Glob 和多 Job 配置拆分；
-- 需要理解整体结构或选择 Job Factory：阅读[测试组织模型](overview.md)；
-- 需要查询函数、Interface 和声明文件：阅读[配置 API 索引](reference/config.md)；
-- 需要筛选 Job/Case、配置 CI 或判断退出状态：阅读 [cautest.js 命令参考](reference/cli.md)；
-- 需要消费 JSON、JUnit、HTML、日志或 Artifact：阅读[结果目录与 Reporter](reference/results.md)；
-- 运行或构建失败：从[故障排查](troubleshooting.md)开始。
-
-## 迁入现有项目
-
-选定最接近的教程后，按同一条路径迁移，不需要复制示例目录布局：
-
-1. 在项目根目录创建或合并 `cautest.config.mjs`；
-2. 添加测试源码，并保留产品自己的构建和目录边界；
-3. 把示例中的 `tests`、`sources`、`headers`、`suites` 和环境路径改为项目实际位置；
-4. 从项目根目录依次执行 `doctor`、`list`、`plan <job-id>` 和 `run <job-id>`。
-
-## 精确接口在哪里
-
-Usage 负责解释模型、常用路径和字段关系；安装目录中的 `.d.ts` 与公共 C Header 保存精确签名。不要从 `lib/` 目录结构猜测公开 API，统一从 `@cautest/config.js` 导入。函数到 Interface、`.d.ts` 和 C Header 的完整映射见[配置 API 索引](reference/config.md)。
-
-安装目录同时携带本指南和 `examples/`。可以先直接运行最接近目标场景的示例，再按上面的迁移路径接入自己的项目。Kernel 和 Driver 示例必须设置 `KERNEL_SRC`、`BUSYBOX_SRC`；Native、MCU 模拟和 Workflow 示例需要本机 C Compiler，纯 System Script 示例不要求 C Compiler。
-
-## 结果从哪里看
-
-每次运行都有独立结果目录。先读 `summary.json` 判断整体状态；失败时读 `failures.jsonl`；需要完整 Job、Step、Case、日志和 Artifact 时再读 `result.json`。在 CI 中可使用：
-
-```bash {% process=false %}
-"$CAUTEST" run --json
-```
-
-这时 stdout 只输出紧凑摘要，实时进度和 `--verbose` 构建日志写入 stderr。标准文件、Reporter 和 CI 消费方式见[结果目录与 Reporter](reference/results.md)。
-
-## 安装与工程集成
-
-安装方式和依赖准备见[安装与首次接入](installation.mdoc)。
-
-[将 Cautest clone 到 tools/cautest 并使用 xmake ct](integration/xmake.md)。
-
-{% /section %}
+`npm test` 运行保留和移植的 JS/TS/C 回归与实际安装 CLI 测试。`npm run test:uml` 使用 `JMAKE_GUEST_AREA`（默认主仓 `.cache/guest`）下的 kernel-src/kernel、busybox-src/busybox；`JMAKE_ROOT` 可指定 Core 仓根。它真启动 UML、执行 Kernel/Driver ABI Case、错误 ID/符号/endpoint/ABI、失败复跑并检查关闭资源。证据目录为 `evidence/jmake`。旧 Cautest 配置和 Xmake 语法仅在开发历史资料中保留，当前分发入口以本文和 TypeScript 声明为准。

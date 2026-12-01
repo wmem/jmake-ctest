@@ -1,3 +1,4 @@
+import {assertCurrentProduct} from '../jmake/scope.js';
 import {markBuiltin} from "../jmake/descriptors.js";
 import {noteWriteRoot} from "../jmake/transaction.js";
 import {withBuildLock} from "../cache/build-lock.js";
@@ -102,6 +103,7 @@ export function nativeRuntimeStep(options: {
       const effectiveRun = effectiveWorkflowCTestRun(context, run, artifactName);
       const artifact = options.artifact(context);
       if (artifact === undefined) throw new CautestError(`Native Artifact 不存在: ${artifactName}`, { code: "build_error" });
+      assertCurrentProduct(artifact.path);
       const info = await readCTestInformation(artifact.sourceFiles ?? [], context.project.configDir);
       const coverageRaw = path.join(context.project.resultDir, "coverage", artifactName, "raw");
       if (artifact.coverage) await mkdir(coverageRaw, { recursive: true });

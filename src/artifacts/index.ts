@@ -1,4 +1,4 @@
-import {jmakeScope} from "../jmake/scope.js";
+import {isCurrentReceipt,jmakeScope} from "../jmake/scope.js";
 import path from "node:path";
 import { stat } from "node:fs/promises";
 import type { StepExecutionContext, WorkflowStep } from "../config/schema/common.js";
@@ -97,7 +97,7 @@ export function artifactBuildStep(input: { readonly name: string; readonly ref: 
     details: { provider: "build-provider", artifact: input.ref, ...(input.context === undefined ? {} : { context: input.context }) },
     async execute(context) {
       const receipt = await input.provider.build(input.ref, context);
-      if(jmakeScope()&&(!receipt.requestId||!receipt.instanceKey||receipt.requestStatus!=="success"||receipt.files!=="success"||receipt.lifecycle!=="success"))fail("Jmake execution requires a current complete request receipt");
+      if(jmakeScope()&&(!isCurrentReceipt(receipt)||!receipt.requestId||!receipt.instanceKey||receipt.requestStatus!=="success"||receipt.files!=="success"||receipt.lifecycle!=="success"))fail("Jmake execution requires a current complete request receipt");
       const artifact = await resolveArtifact(receipt, input.ref, input.context, input.protocolRequired ?? true);
       context.state.set(slot(input.name), artifact);
       context.artifacts.publish({ kind: "build-artifact", name: input.name, path: artifact.path, ...(artifact.buildId ? { buildId: artifact.buildId } : {}), metadata: { receipt } });

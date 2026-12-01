@@ -22,7 +22,7 @@ import {execStep} from '../steps/system.js';
 import {CautestError} from '../model/error.js';
 import {staticProviderSources} from '../config/static-sources.js';
 import {expandFilePatterns} from '../config/file-pattern.js';
-import {receiptFor,JmakeBuildProvider} from './provider.js';
+import {JmakeBuildProvider} from './provider.js';
 import type {JmakeContext} from './types.js';
 export interface CtestDomain extends Omit<TestConfigInput,'jobs'> {jobs:readonly TestJob[]|((factory:ReturnType<typeof jobFactory>)=>readonly TestJob[]|Promise<readonly TestJob[]>)}
 export function jobFactory(context:JmakeContext){
@@ -60,9 +60,11 @@ export async function runCtest(context:JmakeContext,domain:unknown):Promise<{cod
  const args=[...context.args],operation=flags[0]??(operations.has(args[0]??'')?args.shift()!:'run');
  const loaded=await loadCtestDomain(context,domain??(['session','help'].includes(operation)?{jobs:[]}:undefined));const argv=[operation,...args];
  for(const [name,value] of Object.entries(context.options)){if(name==='role'||actionFlags.includes(name)||value===undefined||value===false)continue;if(value===true)argv.push('--'+name);else for(const item of Array.isArray(value)?value:[value])argv.push('--'+name,String(item));}
- if(operation==='session'){if(!context.options['output-dir'])argv.push('--output-dir',path.join(context.paths.buildRoot,'.ctest','results'));if(args[0]==='process'){const target=context.options.target;if(typeof target!=='string')throw new CautestError('session process requires --target with a Jmake target ref',{code:'config_error'});const receipt=await context.withProjectLock(async()=>receiptFor(await context.build([target],{signal:context.signal}),{target,role:String(context.options.role??'exe')},context));if(!receipt.protocolBuildId)throw new CautestError('Process target has no confirmed CTP identity',{code:'build_error'});const selected=receipt.outputs.find(output=>output.role===String(context.options.role??'exe'));if(!selected)throw new CautestError('Process target role is missing',{code:'build_error'});const targetIndex=argv.indexOf('--target');argv[targetIndex+1]=selected.path;const idIndex=argv.indexOf('--build-id');if(idIndex>=0&&argv[idIndex+1]!==receipt.protocolBuildId)throw new CautestError('Process build ID conflicts with current receipt',{code:'config_error'});if(idIndex<0)argv.push('--build-id',receipt.protocolBuildId);}}
+ if(operation==='session'&&!context.options['output-dir'])argv.push('--output-dir',path.join(context.paths.buildRoot,'.ctest','results'));
+ const provider=new JmakeBuildProvider(context);
+ const prepareProcess=operation==='session'&&args[0]==='process'?async(step:any)=>{const target=context.options.target;if(typeof target!=='string')throw new CautestError('session process requires --target with a Jmake target ref',{code:'config_error'});const role=String(context.options.role??'executable'),receipt=await provider.build({target,role},step),selected=receipt.outputs.find(output=>output.role===role);if(!selected||!receipt.protocolBuildId)throw new CautestError('Process target lacks a confirmed role or CTP identity',{code:'build_error'});if(context.options['build-id']&&context.options['build-id']!==receipt.protocolBuildId)throw new CautestError('Process build ID conflicts with current receipt',{code:'build_error'});step.artifacts.publish({kind:'build-artifact',name:'process',path:selected.path,buildId:receipt.protocolBuildId,metadata:{receipt}});return {target:selected.path,buildId:receipt.protocolBuildId};}:undefined;
  let stdout='';const streams={stdout:{write(text:string){stdout+=text;if(!context.options.json)process.stdout.write(text);return true;}},stderr:process.stderr};
- const execute=()=>withJmakeScope(context,()=>runCli(argv,streams,{loadedConfig:loaded,signal:context.signal}));const code=operation==='clean'?await context.withProjectLock(execute):await execute();
+ const execute=()=>withJmakeScope(context,()=>runCli(argv,streams,{loadedConfig:loaded,signal:context.signal,...(prepareProcess?{prepareProcess}:{})}));const code=operation==='clean'?await context.withProjectLock(execute):await execute();
  let data:unknown={status:code===0?'success':context.signal.aborted?'cancelled':'failed',code};if(context.options.json&&stdout.trim())try{data=JSON.parse(stdout);}catch{throw new CautestError('CTest produced invalid JSON output',{code:'collect_error'});}
  return {code,data,stdout};
 }

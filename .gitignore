@@ -7,3 +7,5 @@ release/
 # edoc 生成产物
 /output/
 /.edoc-build/
+
+/node_modules

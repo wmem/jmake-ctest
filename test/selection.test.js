@@ -5,7 +5,7 @@ import path from "node:path";
 import test from "node:test";
 import { defineStep, selectJobs, testJob } from "../dist/config/index.js";
 import { globMatcher } from "../dist/pattern/glob.js";
-import { runCli } from "../dist/runtime/cli.js";
+import { runCli } from "./support/engine.js";
 
 let executed = 0;
 const step = defineStep({ kind: "selectionFixture", phase: "run", execute() { executed += 1; } });

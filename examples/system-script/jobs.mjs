@@ -1,6 +1,7 @@
-import { collectLogs, processStart, scriptSystemTestJob, testConfig, testJob } from "@cautest/config.js";
 
-export function systemExampleJob(baseDir = ".") {
+
+export function systemExampleJob(f, baseDir = ".") {
+  const {collectLogs, processStart, scriptSystemTestJob, testConfig, testJob}=f;
   const fromExample = (relative) => baseDir === "." ? relative : `${baseDir}/${relative}`;
   const port = Number(process.env.CAUTEST_EXAMPLE_PORT ?? 18765);
   const url = `http://127.0.0.1:${port}`;
@@ -26,4 +27,3 @@ export function systemExampleJob(baseDir = ".") {
   });
 }
 
-export default testConfig({ jobs: [systemExampleJob()] });

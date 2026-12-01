@@ -1,17 +1,3 @@
-{% section id="cautest:home" title="cautest 文档" %}
+# jmake-ctest
 
-{% directory-order items=["usage/", "development/"] /%}
-
-面向 Native C、Linux Kernel/Driver、MCU 和系统脚本的测试工具，统一组织 TestJob、Workflow 和 Result。
-
-| 阅读任务 | 入口 |
-| --- | --- |
-| 建立整体认识 | [认识工具](usage/overview.md) |
-| 完成第一次操作 | [快速开始](usage/quickstart.mdoc) |
-| 按任务选择用法 | [使用文档](usage/index.md) |
-| 查询字段、接口与规则 | [查询参考](usage/reference/index.mdoc) |
-| 修改实现或核对验证范围 | [开发文档](development/index.mdoc) |
-
-Agent 可先运行 edoc outline --depth 1 定位章节，再按稳定 section ID 使用 edoc read 读取所需内容。
-
-{% /section %}
+当前入口：[使用文档](usage/index.md)、[构建与角色](usage/build-provider.md)、[命令](usage/commands.md)。[迁移映射](development/jmake-migration.md)列出保留的全部能力、原测试与当前证据；development/history 保留只读旧接口历史，不能用作当前配置规范。

@@ -1,12 +1,12 @@
 import path from "node:path";
-import { fileURLToPath } from "node:url";
-import { mcuCTestJob, testConfig } from "@cautest/config.js";
-import { gd32Board } from "./host/board.mjs";
-
+import {fileURLToPath} from "node:url";
+import {gd32Board} from "./host/board.mjs";
+export function createConfiguration(f){
+const {mcuCTestJob,testConfig}=f;
 const directory = fileURLToPath(new URL(".", import.meta.url));
 const msp = path.resolve(directory, process.env.MSP_DIR ?? "../../../../gd32-template/src/components/gd32f4xx");
 
-export default testConfig({ jobs: [mcuCTestJob({
+return testConfig({ jobs: [mcuCTestJob({
   id: "gd32.real",
   description: "GD32F427 真实 MCU：C Runtime、CTP3、时钟及 UART 基础检查",
   firmware: {
@@ -22,3 +22,5 @@ export default testConfig({ jobs: [mcuCTestJob({
       board_control: { dtr: true, rts: false } },
   }) },
 })] });
+
+}

@@ -1,6 +1,7 @@
-import { nativeCTestJob, testConfig } from "@cautest/config.js";
 
-export function exampleMathJob(baseDir = ".") {
+
+export function exampleMathJob(f, baseDir = ".") {
+  const {nativeCTestJob, testConfig}=f;
   const fromExample = (relative) => baseDir === "." ? relative : `${baseDir}/${relative}`;
   return nativeCTestJob({
     id: "unit.example-math",
@@ -12,4 +13,3 @@ export function exampleMathJob(baseDir = ".") {
   });
 }
 
-export default testConfig({ jobs: [exampleMathJob()] });

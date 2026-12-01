@@ -188,7 +188,7 @@ export default testConfig({ defaults: { resultDir: '.managed/results', cacheDir:
 test("run 子命令提供独立帮助", async () => {
   const io = streams();
   assert.equal(await runCli(["run", "--help"], io.streams), 0);
-  assert.match(io.value.stdout, /^用法: cautest .* run/u);
+  assert.match(io.value.stdout, /^用法: jmake ctest run/u);
 });
 
 test("--version 和 -V 无需配置即可显示 Release 与 Commit", async () => {

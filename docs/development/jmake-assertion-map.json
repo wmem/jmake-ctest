@@ -1,0 +1,2548 @@
+{
+  "baseline": {
+    "importCommit": "106f3f2",
+    "cautestCommit": "b9cce34"
+  },
+  "assertions": [
+    {
+      "baselineFile": "test/archive.test.js",
+      "baselineLine": 15,
+      "title": "npm 发布包包含安装器运行时输入",
+      "status": "adapted",
+      "verification": [
+        "test/jmake-delivery.test.js",
+        "test/jmake-command.test.js"
+      ],
+      "note": "Standalone/npx/Xspm executable installation is replaced by private npm plugin/tarball delivery. Original C/assets/declarations/relocation/cleanup behavior remains. Git-source preparation is recorded separately."
+    },
+    {
+      "baselineFile": "test/archive.test.js",
+      "baselineLine": 21,
+      "title": "便携包可解压、校验并直接运行",
+      "status": "adapted",
+      "verification": [
+        "test/jmake-delivery.test.js",
+        "test/jmake-command.test.js"
+      ],
+      "note": "Standalone/npx/Xspm executable installation is replaced by private npm plugin/tarball delivery. Original C/assets/declarations/relocation/cleanup behavior remains. Git-source preparation is recorded separately."
+    },
+    {
+      "baselineFile": "test/artifact.test.js",
+      "baselineLine": 13,
+      "title": "receipt strictly validates version/target/output/context/existence and separates protocol identity",
+      "status": "retained",
+      "verification": [
+        "test/artifact.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/artifact.test.js",
+      "baselineLine": 25,
+      "title": "Native artifact provider and legacy compiler use identical real CTP runtime and case results",
+      "status": "retained",
+      "verification": [
+        "test/artifact.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/artifact.test.js",
+      "baselineLine": 38,
+      "title": "provider errors and missing CTP identities block every downstream Native run",
+      "status": "retained",
+      "verification": [
+        "test/artifact.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/artifact.test.js",
+      "baselineLine": 48,
+      "title": "MCU registers owned cleanup before flash/reset; borrowed boards remain untouched",
+      "status": "retained",
+      "verification": [
+        "test/artifact.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/artifact.test.js",
+      "baselineLine": 60,
+      "title": "MCU artifact provider consumes the same real simulated firmware and runtime as legacy builder",
+      "status": "retained",
+      "verification": [
+        "test/artifact.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/build-incremental.test.js",
+      "baselineLine": 18,
+      "title": "真实 Make/depfile：空白及特殊路径、隐式头文件依赖、无变化增量、失败拒用旧产物",
+      "status": "retained",
+      "verification": [
+        "test/build-incremental.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/build-incremental.test.js",
+      "baselineLine": 40,
+      "title": "元数据指纹不读取文件内容；源码树定位不遍历目录",
+      "status": "retained",
+      "verification": [
+        "test/build-incremental.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/build-incremental.test.js",
+      "baselineLine": 56,
+      "title": "真实 Native workflow 由编译器发现未显式列出的头文件，并在失败后停止执行",
+      "status": "retained",
+      "verification": [
+        "test/build-incremental.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/build-incremental.test.js",
+      "baselineLine": 79,
+      "title": "真实 Native 并发复用同一构建目录，协议身份和完整 Case 结果一致",
+      "status": "retained",
+      "verification": [
+        "test/build-incremental.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/cache-concurrency.test.js",
+      "baselineLine": 26,
+      "title": "same-key real Guest compilation serializes six independent processes and validates one publication",
+      "status": "retained",
+      "verification": [
+        "test/cache-concurrency.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/cache-concurrency.test.js",
+      "baselineLine": 38,
+      "title": "cache locks survive aliases, release on exception and owner death, and do not release another owner after waiter cancellation",
+      "status": "retained",
+      "verification": [
+        "test/cache-concurrency.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/cache-concurrency.test.js",
+      "baselineLine": 52,
+      "title": "Guest names are part of cache identity and parallel different-name builds cannot delete each other",
+      "status": "retained",
+      "verification": [
+        "test/cache-concurrency.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/cache.test.js",
+      "baselineLine": 10,
+      "title": "Fingerprint 对键和文件顺序稳定并感知内容变化",
+      "status": "retained",
+      "verification": [
+        "test/cache.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/cache.test.js",
+      "baselineLine": 18,
+      "title": "Cache 覆盖 Miss/Hit、缺失输出、损坏和 Disable",
+      "status": "retained",
+      "verification": [
+        "test/cache.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/cache.test.js",
+      "baselineLine": 26,
+      "title": "Cache 原子发布并接受并发同内容 Writer",
+      "status": "retained",
+      "verification": [
+        "test/cache.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/cache.test.js",
+      "baselineLine": 32,
+      "title": "resolveCautestC 返回同版本只读平台资产",
+      "status": "retained",
+      "verification": [
+        "test/cache.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/cli.test.js",
+      "baselineLine": 20,
+      "title": "final terminal output is one self-contained summary in normal and verbose mode",
+      "status": "retained",
+      "verification": [
+        "test/cli.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/cli.test.js",
+      "baselineLine": 48,
+      "title": "run --json 保持 stdout 结构化并实时写 stderr",
+      "status": "retained",
+      "verification": [
+        "test/cli.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/cli.test.js",
+      "baselineLine": 79,
+      "title": "doctor 和 run 预检失败使用基础设施错误码且不创建 Run 结果目录",
+      "status": "retained",
+      "verification": [
+        "test/cli.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/cli.test.js",
+      "baselineLine": 101,
+      "title": "doctor 警告 Kernel 和 BusyBox Build 继承通用 60 秒超时",
+      "status": "retained",
+      "verification": [
+        "test/cli.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/cli.test.js",
+      "baselineLine": 132,
+      "title": "doctor 检查 Toolchain、静态链接、UML ptrace、受管目录和 Kernel 污染",
+      "status": "retained",
+      "verification": [
+        "test/cli.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/cli.test.js",
+      "baselineLine": 157,
+      "title": "clean --all 只删除配置声明的受管目录",
+      "status": "retained",
+      "verification": [
+        "test/cli.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/cli.test.js",
+      "baselineLine": 172,
+      "title": "clean 支持选择性范围且不删除未选择目录",
+      "status": "retained",
+      "verification": [
+        "test/cli.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/cli.test.js",
+      "baselineLine": 188,
+      "title": "run 子命令提供独立帮助",
+      "status": "retained",
+      "verification": [
+        "test/cli.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/cli.test.js",
+      "baselineLine": 194,
+      "title": "--version 和 -V 无需配置即可显示 Release 与 Commit",
+      "status": "retained",
+      "verification": [
+        "test/cli.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/cli.test.js",
+      "baselineLine": 202,
+      "title": "CLI Profile 生成 Reporter，并支持 level/tag/Glob 筛选",
+      "status": "retained",
+      "verification": [
+        "test/cli.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/cli.test.js",
+      "baselineLine": 226,
+      "title": "CLI Profile Env 实际覆盖标准 Native Job 的构建期闭包环境",
+      "status": "retained",
+      "verification": [
+        "test/cli.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/cli.test.js",
+      "baselineLine": 242,
+      "title": "CLI C Test 覆盖、显式 Reporter、输出目录和 Direct Process Session",
+      "status": "retained",
+      "verification": [
+        "test/cli.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/cli.test.js",
+      "baselineLine": 267,
+      "title": "describe 支持公开 Job Factory/Preset 概要",
+      "status": "retained",
+      "verification": [
+        "test/cli.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/cli.test.js",
+      "baselineLine": 278,
+      "title": "describe.sources 覆盖中间汇总和公共 Factory 模块",
+      "status": "retained",
+      "verification": [
+        "test/cli.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/cli.test.js",
+      "baselineLine": 305,
+      "title": "CLI 稳定区分 FAIL、ERROR、参数错误和显式空选择",
+      "status": "retained",
+      "verification": [
+        "test/cli.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/cli.test.js",
+      "baselineLine": 326,
+      "title": "doctor reports missing Linux Kconfig tools before attempting an actual source build",
+      "status": "retained",
+      "verification": [
+        "test/cli.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/config.test.js",
+      "baselineLine": 9,
+      "title": "testConfig 只接受 TestJob 数组并生成稳定线性计划",
+      "status": "retained",
+      "verification": [
+        "test/config.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/config.test.js",
+      "baselineLine": 25,
+      "title": "testConfig 拒绝普通对象、重复 ID 和未知字段",
+      "status": "retained",
+      "verification": [
+        "test/config.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/config.test.js",
+      "baselineLine": 32,
+      "title": "Workflow 拒绝 Phase 逆序和非 collect 失败路径",
+      "status": "retained",
+      "verification": [
+        "test/config.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/config.test.js",
+      "baselineLine": 37,
+      "title": "plan 按 ID 选择并拒绝不存在的 Job",
+      "status": "retained",
+      "verification": [
+        "test/config.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/docs.test.js",
+      "baselineLine": 51,
+      "title": "Markdown link checks ignore fenced excerpts but retain surrounding prose",
+      "status": "retained",
+      "verification": [
+        "test/docs.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/docs.test.js",
+      "baselineLine": 63,
+      "title": "除根 README 外所有 Markdown 都在 docs 下且本地链接有效",
+      "status": "retained",
+      "verification": [
+        "test/docs.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/docs.test.js",
+      "baselineLine": 72,
+      "title": "Usage 提供按需入口并绑定完整可执行示例",
+      "status": "retained",
+      "verification": [
+        "test/docs.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/docs.test.js",
+      "baselineLine": 125,
+      "title": "正式入口区分使用与开发路线，开发入口保留实现和验证资料",
+      "status": "retained",
+      "verification": [
+        "test/docs.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/docs.test.js",
+      "baselineLine": 133,
+      "title": "安装 Usage 覆盖典型项目、测试模型、公开配置、CLI 和结果契约",
+      "status": "retained",
+      "verification": [
+        "test/docs.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/driver.test.js",
+      "baselineLine": 11,
+      "title": "Driver ABI Job 使用唯一 Schema 展开 Driver、Guest 和 UML Workflow",
+      "status": "retained",
+      "verification": [
+        "test/driver.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/driver.test.js",
+      "baselineLine": 23,
+      "title": "Linux Driver 示例同时引入公共版本与 Kernel Probe Header",
+      "status": "retained",
+      "verification": [
+        "test/driver.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/driver.test.js",
+      "baselineLine": 31,
+      "title": "Driver Guest C Test 自动生成 Registry 和入口并可执行 CTP3",
+      "status": "retained",
+      "verification": [
+        "test/driver.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/driver.test.js",
+      "baselineLine": 44,
+      "title": "Linux Driver 典型示例的多个 Guest 测试文件可以共同构建",
+      "status": "retained",
+      "verification": [
+        "test/driver.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/driver.test.js",
+      "baselineLine": 58,
+      "title": "Driver Guest 构建兑现自定义缓存目录、禁用缓存和 fingerprintEnv",
+      "status": "retained",
+      "verification": [
+        "test/driver.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/factory.test.js",
+      "baselineLine": 28,
+      "title": "公共默认项与命名空间只展开为普通 Test Job",
+      "status": "retained",
+      "verification": [
+        "test/factory.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/factory.test.js",
+      "baselineLine": 46,
+      "title": "Fragment 可嵌套，并能按 Phase 合并标准 Job Workflow",
+      "status": "retained",
+      "verification": [
+        "test/factory.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/factory.test.js",
+      "baselineLine": 63,
+      "title": "标准 Job Fragment 暴露 Native/Kernel/BusyBox/Module/Guest/Rootfs/UML/MCU 能力",
+      "status": "retained",
+      "verification": [
+        "test/factory.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/factory.test.js",
+      "baselineLine": 77,
+      "title": "文件 Pattern 支持 Glob、排除、排序和逐项空匹配检查",
+      "status": "retained",
+      "verification": [
+        "test/factory.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/factory.test.js",
+      "baselineLine": 122,
+      "title": "configHash 描述最终配置，忽略源码注释与检出位置",
+      "status": "retained",
+      "verification": [
+        "test/factory.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/factory.test.js",
+      "baselineLine": 142,
+      "title": "XT-001: common defaults remain shallow and explicit tags replace helper defaults",
+      "status": "retained",
+      "verification": [
+        "test/factory.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/factory.test.js",
+      "baselineLine": 160,
+      "title": "XT-001: C registry symbols and runtime Suite patterns are separate contracts",
+      "status": "retained",
+      "verification": [
+        "test/factory.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/generic-job.test.js",
+      "baselineLine": 17,
+      "title": "generic jobs succeed from steps without creating Cases, while default test jobs retain empty-result checks",
+      "status": "retained",
+      "verification": [
+        "test/generic-job.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/generic-job.test.js",
+      "baselineLine": 31,
+      "title": "generic errors skip downstream work, collect and clean up, update step progress and persist accurate reports",
+      "status": "retained",
+      "verification": [
+        "test/generic-job.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/generic-job.test.js",
+      "baselineLine": 65,
+      "title": "generic FAIL outcomes keep diagnostics and failure indexes; mixed Jobs retain Case results",
+      "status": "retained",
+      "verification": [
+        "test/generic-job.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/generic-job.test.js",
+      "baselineLine": 80,
+      "title": "generic job cleanup failures, step timeouts, job timeouts and Case failures cannot become SUCCESS",
+      "status": "retained",
+      "verification": [
+        "test/generic-job.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/git-install.test.js",
+      "baselineLine": 50,
+      "title": "npx 和 npm exec 都可从 Git Commit 编译并安装",
+      "status": "adapted",
+      "verification": [
+        "test/jmake-delivery.test.js",
+        "test/jmake-command.test.js"
+      ],
+      "note": "Standalone/npx/Xspm executable installation is replaced by private npm plugin/tarball delivery. Original C/assets/declarations/relocation/cleanup behavior remains. Git-source preparation is recorded separately."
+    },
+    {
+      "baselineFile": "test/glob.test.js",
+      "baselineLine": 5,
+      "title": "内置 Glob 覆盖路径、Globstar、字符组、花括号和正则特殊字符",
+      "status": "retained",
+      "verification": [
+        "test/glob.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/glob.test.js",
+      "baselineLine": 20,
+      "title": "Glob 静态遍历根不会越过第一个元字符",
+      "status": "retained",
+      "verification": [
+        "test/glob.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/install.test.js",
+      "baselineLine": 19,
+      "title": "安装器生成仅含运行 JS 和公开声明的自包含便携目录",
+      "status": "adapted",
+      "verification": [
+        "test/jmake-delivery.test.js",
+        "test/jmake-command.test.js"
+      ],
+      "note": "Standalone/npx/Xspm executable installation is replaced by private npm plugin/tarball delivery. Original C/assets/declarations/relocation/cleanup behavior remains. Git-source preparation is recorded separately."
+    },
+    {
+      "baselineFile": "test/install.test.js",
+      "baselineLine": 235,
+      "title": "安装器拒绝非空目录且不覆盖内容",
+      "status": "adapted",
+      "verification": [
+        "test/jmake-delivery.test.js",
+        "test/jmake-command.test.js"
+      ],
+      "note": "Standalone/npx/Xspm executable installation is replaced by private npm plugin/tarball delivery. Original C/assets/declarations/relocation/cleanup behavior remains. Git-source preparation is recorded separately."
+    },
+    {
+      "baselineFile": "test/integration-entry.test.js",
+      "baselineLine": 15,
+      "title": "真实 UML 入口缺少源码时以 BLOCKED/77 结束且不回退到私有路径",
+      "status": "retained",
+      "verification": [
+        "test/integration-entry.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/integration-entry.test.js",
+      "baselineLine": 35,
+      "title": "UML 前置检查验证 Kernel UML 与 BusyBox 源码树结构",
+      "status": "retained",
+      "verification": [
+        "test/integration-entry.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/integration-entry.test.js",
+      "baselineLine": 52,
+      "title": "真实入口展开 Kernel 与 Driver/Probe/Guest ABI UML Workflow",
+      "status": "retained",
+      "verification": [
+        "test/integration-entry.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/interrupt.test.js",
+      "baselineLine": 6,
+      "title": "SIGINT 首次触发 Abort，第二次强制退出 130，并可移除监听",
+      "status": "retained",
+      "verification": [
+        "test/interrupt.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/kernel-artifact.test.js",
+      "baselineLine": 31,
+      "title": "Kernel context and explicit module roles reject mismatched configurations, releases and executable masquerades",
+      "status": "retained",
+      "verification": [
+        "test/kernel-artifact.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/kernel-artifact.test.js",
+      "baselineLine": 47,
+      "title": "Driver Guest validation accepts a real static ELF and rejects dynamic executables, modules and malformed headers",
+      "status": "retained",
+      "verification": [
+        "test/kernel-artifact.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/kernel-artifact.test.js",
+      "baselineLine": 57,
+      "title": "Artifact Driver build phases consume separate refs, inject one Kernel context and build real cpio without booting a mock Kernel",
+      "status": "retained",
+      "verification": [
+        "test/kernel-artifact.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/kernel-artifact.test.js",
+      "baselineLine": 72,
+      "title": "Artifact failure stops before rootfs/provision and a conflicting Kernel env cannot override the shared Environment",
+      "status": "retained",
+      "verification": [
+        "test/kernel-artifact.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/kernel-artifact.test.js",
+      "baselineLine": 85,
+      "title": "Named Environment factory is declarative, reused once, source-tracked and validated with Lua provenance",
+      "status": "retained",
+      "verification": [
+        "test/kernel-artifact.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/kernel-build.test.js",
+      "baselineLine": 31,
+      "title": "Kernel 与 BusyBox 并发复用源码时只写各项目的 out-of-tree 目录",
+      "status": "retained",
+      "verification": [
+        "test/kernel-build.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/kernel-module.test.js",
+      "baselineLine": 23,
+      "title": "Kernel Module 只在 Sandbox 构建，按元数据发布 Artifact 并支持并发",
+      "status": "retained",
+      "verification": [
+        "test/kernel-module.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/kernel.test.js",
+      "baselineLine": 6,
+      "title": "Kernel Environment 独立复用并展开自动 Test Module Workflow",
+      "status": "retained",
+      "verification": [
+        "test/kernel.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/kernel.test.js",
+      "baselineLine": 32,
+      "title": "Kernel Job 拒绝手写 Environment",
+      "status": "retained",
+      "verification": [
+        "test/kernel.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/mcu-failure-matrix.test.js",
+      "baselineLine": 5,
+      "title": "MCU owned/borrowed flash/reset/open failures and timeouts preserve cleanup and close late transports",
+      "status": "retained",
+      "verification": [
+        "test/mcu-failure-matrix.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/mcu.test.js",
+      "baselineLine": 9,
+      "title": "真实 MCU Kit 只包含通用 C 源码，不依赖模拟板模型",
+      "status": "retained",
+      "verification": [
+        "test/mcu.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/mcu.test.js",
+      "baselineLine": 17,
+      "title": "Host Simulated MCU 完成 Firmware 构建、Board Reset 和 CTP3 Run",
+      "status": "retained",
+      "verification": [
+        "test/mcu.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/mcu.test.js",
+      "baselineLine": 28,
+      "title": "External MCU Adapter 通过统一 CTP3 Transport 执行",
+      "status": "retained",
+      "verification": [
+        "test/mcu.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/mcu.test.js",
+      "baselineLine": 58,
+      "title": "Host MCU 保留 PASS/FAIL/SKIP/ERROR，并在 Hang 超时后可重新运行",
+      "status": "retained",
+      "verification": [
+        "test/mcu.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/mcu.test.js",
+      "baselineLine": 77,
+      "title": "External MCU 校验 Reset 返回的 Boot ID",
+      "status": "retained",
+      "verification": [
+        "test/mcu.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/mcu.test.js",
+      "baselineLine": 91,
+      "title": "Profile Env 覆盖 MCU Job Env，并进入 Firmware 指纹和模拟 Target",
+      "status": "retained",
+      "verification": [
+        "test/mcu.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/mcu.test.js",
+      "baselineLine": 107,
+      "title": "模拟 MCU 分片 I/O 与一次断线后重连会重新 HELLO/LIST",
+      "status": "retained",
+      "verification": [
+        "test/mcu.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/mcu.test.js",
+      "baselineLine": 129,
+      "title": "模拟 MCU 一次性命令损坏可复现 Protocol/Target 错误",
+      "status": "retained",
+      "verification": [
+        "test/mcu.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/mcu.test.js",
+      "baselineLine": 139,
+      "title": "External MCU 可选择恢复一次 Timeout 并重新发现 Catalog",
+      "status": "retained",
+      "verification": [
+        "test/mcu.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/native.test.js",
+      "baselineLine": 23,
+      "title": "Native Job 展开、真实编译并通过 CTP3 返回结构化结果和缓存命中",
+      "status": "retained",
+      "verification": [
+        "test/native.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/native.test.js",
+      "baselineLine": 67,
+      "title": "Native 发布 Build/Log/Coverage Artifact，缺失输出时由 Make 重建",
+      "status": "retained",
+      "verification": [
+        "test/native.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/native.test.js",
+      "baselineLine": 92,
+      "title": "Native Header 时间戳触发重建，环境参数区分构建目录，Cache 根受边界保护",
+      "status": "retained",
+      "verification": [
+        "test/native.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/native.test.js",
+      "baselineLine": 102,
+      "title": "Profile Env 覆盖 Native Job Env，并进入构建、运行和 Cache 指纹",
+      "status": "retained",
+      "verification": [
+        "test/native.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/native.test.js",
+      "baselineLine": 124,
+      "title": "Native Crash/Timeout 映射 ERROR 且后续 Case 继续",
+      "status": "retained",
+      "verification": [
+        "test/native.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/native.test.js",
+      "baselineLine": 131,
+      "title": "Native 保留 FAIL/SKIP/ERROR，并让 Suite Fixture 使用同一初始快照",
+      "status": "retained",
+      "verification": [
+        "test/native.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/native.test.js",
+      "baselineLine": 140,
+      "title": "Native Suite Setup 错误保留 Session 诊断并映射基础设施 ERROR",
+      "status": "retained",
+      "verification": [
+        "test/native.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/npm.test.js",
+      "baselineLine": 13,
+      "title": "npm scripts and lockfile no longer require a pnpm installation",
+      "status": "adapted",
+      "verification": [
+        "test/jmake-delivery.test.js",
+        "test/jmake-command.test.js"
+      ],
+      "note": "Standalone/npx/Xspm executable installation is replaced by private npm plugin/tarball delivery. Original C/assets/declarations/relocation/cleanup behavior remains. Git-source preparation is recorded separately."
+    },
+    {
+      "baselineFile": "test/npm.test.js",
+      "baselineLine": 31,
+      "title": "npm tarball installs and runs in an empty consumer offline without dev dependencies",
+      "status": "adapted",
+      "verification": [
+        "test/jmake-delivery.test.js",
+        "test/jmake-command.test.js"
+      ],
+      "note": "Standalone/npx/Xspm executable installation is replaced by private npm plugin/tarball delivery. Original C/assets/declarations/relocation/cleanup behavior remains. Git-source preparation is recorded separately."
+    },
+    {
+      "baselineFile": "test/process.test.js",
+      "baselineLine": 6,
+      "title": "command abort kills a POSIX process group, including TERM-resistant grandchildren",
+      "status": "retained",
+      "verification": [
+        "test/process.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/process.test.js",
+      "baselineLine": 20,
+      "title": "already aborted commands never start; spawn failure and nonzero exits are preserved",
+      "status": "retained",
+      "verification": [
+        "test/process.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/progress.test.js",
+      "baselineLine": 22,
+      "title": "progress distinguishes completed count from pass count, prints current Case and failure evidence, deduplicates results",
+      "status": "retained",
+      "verification": [
+        "test/progress.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/progress.test.js",
+      "baselineLine": 39,
+      "title": "dynamic script totals stay unknown; TTY failures stay visible and transient status is cleared",
+      "status": "retained",
+      "verification": [
+        "test/progress.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/progress.test.js",
+      "baselineLine": 53,
+      "title": "many passing cases reuse the TTY status line without flooding durable output",
+      "status": "retained",
+      "verification": [
+        "test/progress.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/progress.test.js",
+      "baselineLine": 67,
+      "title": "generic Steps reconcile Job counts from actual results, summarize passes and preserve skip/fail-fast status",
+      "status": "retained",
+      "verification": [
+        "test/progress.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/progress.test.js",
+      "baselineLine": 92,
+      "title": "TTY overview counts completed Jobs, updates elapsed time during silence and stops on close",
+      "status": "retained",
+      "verification": [
+        "test/progress.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/progress.test.js",
+      "baselineLine": 112,
+      "title": "TTY displays assertion errors immediately and compiler errors with bounded multiline output",
+      "status": "retained",
+      "verification": [
+        "test/progress.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/progress.test.js",
+      "baselineLine": 133,
+      "title": "script error diagnostics are visible in TTY without verbose logging",
+      "status": "retained",
+      "verification": [
+        "test/progress.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/progress.test.js",
+      "baselineLine": 141,
+      "title": "TTY without reported dimensions still shows readable progress and current test",
+      "status": "retained",
+      "verification": [
+        "test/progress.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/progress.test.js",
+      "baselineLine": 153,
+      "title": "dashboard aligns labels and progress columns, keeps counters visible at 80 columns and clips long CJK names",
+      "status": "retained",
+      "verification": [
+        "test/progress.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/progress.test.js",
+      "baselineLine": 180,
+      "title": "NO_COLOR disables decorative styling without disabling the dynamic dashboard",
+      "status": "retained",
+      "verification": [
+        "test/progress.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/protocol.test.js",
+      "baselineLine": 6,
+      "title": "CTP3 Command 使用 LF 且受 64 B 上限约束",
+      "status": "retained",
+      "verification": [
+        "test/protocol.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/protocol.test.js",
+      "baselineLine": 12,
+      "title": "LineDecoder 支持任意分片、CRLF 及超长行恢复",
+      "status": "retained",
+      "verification": [
+        "test/protocol.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/protocol.test.js",
+      "baselineLine": 23,
+      "title": "字段转义和解析保持逗号、换行和反斜线",
+      "status": "retained",
+      "verification": [
+        "test/protocol.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/protocol.test.js",
+      "baselineLine": 34,
+      "title": "StreamTransport 从任意 Chunk 还原完整协议行",
+      "status": "retained",
+      "verification": [
+        "test/protocol.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/provider-snapshot.test.js",
+      "baselineLine": 11,
+      "title": "static ESM snapshot follows imports/re-exports/cycles without evaluating any top-level provider code",
+      "status": "retained",
+      "verification": [
+        "test/provider-snapshot.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/provider-snapshot.test.js",
+      "baselineLine": 17,
+      "title": "lazy Board snapshot includes transitive ESM and explicit dynamic data; source files are provenance only; Board factories remain lazy",
+      "status": "retained",
+      "verification": [
+        "test/provider-snapshot.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/reporters.test.js",
+      "baselineLine": 18,
+      "title": "Console/JUnit/HTML Reporter 保留 Case、基础设施错误、时间线和 Artifact",
+      "status": "retained",
+      "verification": [
+        "test/reporters.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/reporters.test.js",
+      "baselineLine": 37,
+      "title": "terminal summary groups outcome, counts, failure index and report location without replaying evidence",
+      "status": "retained",
+      "verification": [
+        "test/reporters.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/reporters.test.js",
+      "baselineLine": 49,
+      "title": "terminal summary bounds many failures, distinguishes cancellation and includes collector errors",
+      "status": "retained",
+      "verification": [
+        "test/reporters.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/repository-entry.test.js",
+      "baselineLine": 20,
+      "title": "source checkout CLI provides version/help from another working directory",
+      "status": "adapted",
+      "verification": [
+        "test/jmake-delivery.test.js",
+        "test/jmake-command.test.js"
+      ],
+      "note": "Standalone/npx/Xspm executable installation is replaced by private npm plugin/tarball delivery. Original C/assets/declarations/relocation/cleanup behavior remains. Git-source preparation is recorded separately."
+    },
+    {
+      "baselineFile": "test/repository-entry.test.js",
+      "baselineLine": 29,
+      "title": "tools/cautest checkout works after relocation without node_modules and runs Native CTP",
+      "status": "adapted",
+      "verification": [
+        "test/jmake-delivery.test.js",
+        "test/jmake-command.test.js"
+      ],
+      "note": "Standalone/npx/Xspm executable installation is replaced by private npm plugin/tarball delivery. Original C/assets/declarations/relocation/cleanup behavior remains. Git-source preparation is recorded separately."
+    },
+    {
+      "baselineFile": "test/repository-entry.test.js",
+      "baselineLine": 55,
+      "title": "unbuilt source checkout fails with an actionable npm diagnostic and performs no install",
+      "status": "adapted",
+      "verification": [
+        "test/jmake-delivery.test.js",
+        "test/jmake-command.test.js"
+      ],
+      "note": "Standalone/npx/Xspm executable installation is replaced by private npm plugin/tarball delivery. Original C/assets/declarations/relocation/cleanup behavior remains. Git-source preparation is recorded separately."
+    },
+    {
+      "baselineFile": "test/repository-entry.test.js",
+      "baselineLine": 69,
+      "title": "source entry SIGINT returns 130 after executing registered cleanup",
+      "status": "adapted",
+      "verification": [
+        "test/jmake-delivery.test.js",
+        "test/jmake-command.test.js"
+      ],
+      "note": "Standalone/npx/Xspm executable installation is replaced by private npm plugin/tarball delivery. Original C/assets/declarations/relocation/cleanup behavior remains. Git-source preparation is recorded separately."
+    },
+    {
+      "baselineFile": "test/resource-lock.test.js",
+      "baselineLine": 7,
+      "title": "real flock serializes physical aliases, times out busy, cancels wait and never unlinks a held inode",
+      "status": "retained",
+      "verification": [
+        "test/resource-lock.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/resource-lock.test.js",
+      "baselineLine": 12,
+      "title": "OS lock is released when owner process is killed, without unsafe stale-PID deletion",
+      "status": "retained",
+      "verification": [
+        "test/resource-lock.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/resource-lock.test.js",
+      "baselineLine": 16,
+      "title": "physical lock cleanup is last and survives a failing adapter cleanup",
+      "status": "retained",
+      "verification": [
+        "test/resource-lock.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/run-collector.test.js",
+      "baselineLine": 16,
+      "title": "`Run Collector 在 ${status} 后读取本轮完整报告并保留状态`",
+      "status": "retained",
+      "verification": [
+        "test/run-collector.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/run-collector.test.js",
+      "baselineLine": 36,
+      "title": "收集失败、超时和取消后收集保存诊断，后续收集器仍执行",
+      "status": "retained",
+      "verification": [
+        "test/run-collector.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/run-collector.test.js",
+      "baselineLine": 55,
+      "title": "list、plan、doctor 不执行 Run Collector；失败收集仍提供可解析 JSON 和错误码",
+      "status": "retained",
+      "verification": [
+        "test/run-collector.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/run-collector.test.js",
+      "baselineLine": 74,
+      "title": "Run Collector 声明严格校验",
+      "status": "retained",
+      "verification": [
+        "test/run-collector.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/run-collector.test.js",
+      "baselineLine": 82,
+      "title": "fail-fast 只汇总已执行 Job，不启动后续测试",
+      "status": "retained",
+      "verification": [
+        "test/run-collector.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/schema.test.js",
+      "baselineLine": 5,
+      "title": "TypeScript 声明保留公共 Schema 和 JSDoc",
+      "status": "retained",
+      "verification": [
+        "test/schema.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/script-test.test.js",
+      "baselineLine": 5,
+      "title": "Script Test 聚合 EXPECT、ASSERT、SKIP 和异常",
+      "status": "retained",
+      "verification": [
+        "test/script-test.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/script-test.test.js",
+      "baselineLine": 21,
+      "title": "Script Case Timeout 记为 ERROR",
+      "status": "retained",
+      "verification": [
+        "test/script-test.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/script-test.test.js",
+      "baselineLine": 28,
+      "title": "Script 顶层异常传播且每次执行获得隔离只读 Env",
+      "status": "retained",
+      "verification": [
+        "test/script-test.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/script-test.test.js",
+      "baselineLine": 39,
+      "title": "Script Test 支持 assertEqual/fail/attach、Case 级 timeout 和统一事件",
+      "status": "retained",
+      "verification": [
+        "test/script-test.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/selection.test.js",
+      "baselineLine": 33,
+      "title": "selection matches the baseline truth table across 8192 combinations",
+      "status": "retained",
+      "verification": [
+        "test/selection.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/selection.test.js",
+      "baselineLine": 47,
+      "title": "ID OR / level OR / tag AND and cross-dimension AND are independent",
+      "status": "retained",
+      "verification": [
+        "test/selection.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/selection.test.js",
+      "baselineLine": 56,
+      "title": "explicit IDs never enable disabled jobs, while inspection includes them",
+      "status": "retained",
+      "verification": [
+        "test/selection.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/selection.test.js",
+      "baselineLine": 61,
+      "title": "selector preserves identity/order, does not mutate input, and deduplicates overlapping patterns",
+      "status": "retained",
+      "verification": [
+        "test/selection.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/selection.test.js",
+      "baselineLine": 72,
+      "title": "invalid options and categorical levels fail deterministically even for an empty registry",
+      "status": "retained",
+      "verification": [
+        "test/selection.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/selection.test.js",
+      "baselineLine": 89,
+      "title": "old JS list/plan/doctor remain side-effect free, including disabled jobs; run excludes them",
+      "status": "retained",
+      "verification": [
+        "test/selection.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/session.test.js",
+      "baselineLine": 11,
+      "title": "Host Filter 与执行规划区分 Suite 和 Case 模式",
+      "status": "retained",
+      "verification": [
+        "test/session.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/session.test.js",
+      "baselineLine": 50,
+      "title": "Session 生成 Case 结果并将 Target Log 外置",
+      "status": "retained",
+      "verification": [
+        "test/session.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/session.test.js",
+      "baselineLine": 69,
+      "title": "Execution Timeout 关闭连接且不发送 CANCEL",
+      "status": "retained",
+      "verification": [
+        "test/session.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/session.test.js",
+      "baselineLine": 76,
+      "title": "ASSERT2 保留字符串 expected/actual 结构化类型",
+      "status": "retained",
+      "verification": [
+        "test/session.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/session.test.js",
+      "baselineLine": 85,
+      "title": "Suite Fixture 错误形成执行错误且不伪造 Case",
+      "status": "retained",
+      "verification": [
+        "test/session.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/session.test.js",
+      "baselineLine": 92,
+      "title": "Session 拒绝无法关联到当前 Case 的日志 ID",
+      "status": "retained",
+      "verification": [
+        "test/session.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/session.test.js",
+      "baselineLine": 96,
+      "title": "TARGET Scope 日志可在 HELLO 之前实时到达",
+      "status": "retained",
+      "verification": [
+        "test/session.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/system-steps.test.js",
+      "baselineLine": 13,
+      "title": "Ready Probe 支持 Process、File、TCP 和 HTTP",
+      "status": "retained",
+      "verification": [
+        "test/system-steps.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/system-steps.test.js",
+      "baselineLine": 25,
+      "title": "processStart Ready 后收集日志且 Cleanup 不泄漏进程",
+      "status": "retained",
+      "verification": [
+        "test/system-steps.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/system-steps.test.js",
+      "baselineLine": 42,
+      "title": "Ready 失败仍收集启动日志并立即 Cleanup",
+      "status": "retained",
+      "verification": [
+        "test/system-steps.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/system-steps.test.js",
+      "baselineLine": 54,
+      "title": "Attach Ownership 决定是否清理",
+      "status": "retained",
+      "verification": [
+        "test/system-steps.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/system-steps.test.js",
+      "baselineLine": 63,
+      "title": "External JUnit/JSON Adapter 保持 FAIL 与 ERROR Case 语义",
+      "status": "retained",
+      "verification": [
+        "test/system-steps.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/system.test.js",
+      "baselineLine": 9,
+      "title": "Script System Job 产生结构化 Case 结果",
+      "status": "retained",
+      "verification": [
+        "test/system.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/system.test.js",
+      "baselineLine": 18,
+      "title": "Script System Job 可加载 defineScriptTest 渐进 API",
+      "status": "retained",
+      "verification": [
+        "test/system.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/system.test.js",
+      "baselineLine": 31,
+      "title": "Script System 顶层 exec/env/signal 和 Case Event 进入 Workflow",
+      "status": "retained",
+      "verification": [
+        "test/system.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/test-info.test.js",
+      "baselineLine": 14,
+      "title": "extract annotated registration syntax, ignore strings/comments/preprocessor macros, inherit parameter info",
+      "status": "retained",
+      "verification": [
+        "test/test-info.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/test-info.test.js",
+      "baselineLine": 48,
+      "title": "same Case name stays in its own file and Suite; ambiguous conditional definitions remain empty",
+      "status": "retained",
+      "verification": [
+        "test/test-info.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/test-info.test.js",
+      "baselineLine": 67,
+      "title": "real C results aggregate documentation into Job, persist empty fields, preserve failures and support artifact source lists",
+      "status": "retained",
+      "verification": [
+        "test/test-info.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/test-matrix.test.js",
+      "baselineLine": 17,
+      "title": "默认环境不会因 level 或 collection 选择而隐式取得硬件，显式 ID 可选择硬件",
+      "status": "retained",
+      "verification": [
+        "test/test-matrix.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/test-matrix.test.js",
+      "baselineLine": 25,
+      "title": "集合继承、同维 OR、跨维 AND 与重叠去重",
+      "status": "retained",
+      "verification": [
+        "test/test-matrix.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/test-matrix.test.js",
+      "baselineLine": 34,
+      "title": "无效环境、集合、循环及拼错登记必须报错",
+      "status": "retained",
+      "verification": [
+        "test/test-matrix.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/test-matrix.test.js",
+      "baselineLine": 41,
+      "title": "公共 selector 拒绝错误 policy 的类型与未知字段",
+      "status": "retained",
+      "verification": [
+        "test/test-matrix.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/test-matrix.test.js",
+      "baselineLine": 46,
+      "title": "CLI list/plan 展示环境及集合，不执行 Step；原生 C --suite 不被项目集合接管",
+      "status": "retained",
+      "verification": [
+        "test/test-matrix.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/uml-cache.test.js",
+      "baselineLine": 10,
+      "title": "build-output manifests reject partial builds, changed timestamps, modes, missing outputs and path escapes",
+      "status": "retained",
+      "verification": [
+        "test/uml-cache.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/uml-cache.test.js",
+      "baselineLine": 19,
+      "title": "real Guest ELF uses Make for changed sources and missing outputs",
+      "status": "retained",
+      "verification": [
+        "test/uml-cache.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/uml-cache.test.js",
+      "baselineLine": 25,
+      "title": "real Driver CTP Guest rebuilds when output is missing",
+      "status": "retained",
+      "verification": [
+        "test/uml-cache.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/uml-cache.test.js",
+      "baselineLine": 29,
+      "title": "real cpio and Agent cache: missing output, same-ID payload changes, endpoint and install-path changes cannot reuse an image",
+      "status": "retained",
+      "verification": [
+        "test/uml-cache.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/uml-deps.test.js",
+      "baselineLine": 15,
+      "title": "offline dependency collector requests installed packages through an empty APT status and rejects incomplete bundles",
+      "status": "retained",
+      "verification": [
+        "test/uml-deps.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/uml-deps.test.js",
+      "baselineLine": 53,
+      "title": "Linux doctor probes bc arithmetic rather than a GNU-only version flag and rejects incorrect calculators",
+      "status": "retained",
+      "verification": [
+        "test/uml-deps.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/uml-lifecycle.test.js",
+      "baselineLine": 15,
+      "title": "`UML-owned process lifecycle ${mode}: TERM-resistant descendants are reaped and logs retained`",
+      "status": "retained",
+      "verification": [
+        "test/uml-lifecycle.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/uml-lifecycle.test.js",
+      "baselineLine": 37,
+      "title": "UML spawn errors are collected without unhandled errors; pre-aborted start spawns nothing",
+      "status": "retained",
+      "verification": [
+        "test/uml-lifecycle.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/uml-lifecycle.test.js",
+      "baselineLine": 43,
+      "title": "expired or cancelled control waiters cannot consume a later command response",
+      "status": "retained",
+      "verification": [
+        "test/uml-lifecycle.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/uml-lifecycle.test.js",
+      "baselineLine": 52,
+      "title": "UML early loader failure retains host stderr even if the control pipe closes first",
+      "status": "retained",
+      "verification": [
+        "test/uml-lifecycle.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/uml.test.js",
+      "baselineLine": 30,
+      "title": "UML Control Channel 将 Agent Endpoint 复用为统一 CTP3 Transport",
+      "status": "retained",
+      "verification": [
+        "test/uml.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/uml.test.js",
+      "baselineLine": 51,
+      "title": "Rootfs 真实生成 Agent、Catalog、Module 和 initramfs",
+      "status": "retained",
+      "verification": [
+        "test/uml.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/uml.test.js",
+      "baselineLine": 75,
+      "title": "UML Guest Program 使用独立可关闭的构建缓存",
+      "status": "retained",
+      "verification": [
+        "test/uml.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/uml.test.js",
+      "baselineLine": 88,
+      "title": "UML 启动、日志收集和清理进入统一 Resource/Artifact 生命周期",
+      "status": "retained",
+      "verification": [
+        "test/uml.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/version.test.js",
+      "baselineLine": 12,
+      "title": "版本表统一约束 Package、TypeScript、C Header 和 Build Info",
+      "status": "retained",
+      "verification": [
+        "test/version.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/workflow.test.js",
+      "baselineLine": 9,
+      "title": "Workflow 严格顺序执行并在错误后只运行失败路径 Collect",
+      "status": "retained",
+      "verification": [
+        "test/workflow.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/workflow.test.js",
+      "baselineLine": 28,
+      "title": "Step timeout 产生 ERROR 并向 Executor 发送 Abort",
+      "status": "retained",
+      "verification": [
+        "test/workflow.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/workflow.test.js",
+      "baselineLine": 46,
+      "title": "结构化测试失败保持 FAIL，并执行失败路径 Collect",
+      "status": "retained",
+      "verification": [
+        "test/workflow.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/workflow.test.js",
+      "baselineLine": 57,
+      "title": "Step 返回 ERROR 时保留已取得测试结果和诊断",
+      "status": "retained",
+      "verification": [
+        "test/workflow.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/workflow.test.js",
+      "baselineLine": 73,
+      "title": "Case FAIL 默认不阻断后续 Step，stopOnTestFailure 可显式停止",
+      "status": "retained",
+      "verification": [
+        "test/workflow.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/workflow.test.js",
+      "baselineLine": 86,
+      "title": "Workflow Context 统一管理 Artifact、Resource、Result、Event 和 LIFO Cleanup",
+      "status": "retained",
+      "verification": [
+        "test/workflow.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/workflow.test.js",
+      "baselineLine": 107,
+      "title": "空结果由统一 allowEmpty 策略聚合",
+      "status": "retained",
+      "verification": [
+        "test/workflow.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/workflow.test.js",
+      "baselineLine": 113,
+      "title": "executeRun 和结果目录保留事件、Job 快照及失败索引",
+      "status": "retained",
+      "verification": [
+        "test/workflow.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/xmake-adapter.test.js",
+      "baselineLine": 16,
+      "title": "workflow provider can run a generic Job without Cases and preserve step failures",
+      "status": "adapted",
+      "verification": [
+        "test/jmake-command.test.js",
+        "test/jmake-provider.test.js"
+      ],
+      "note": "The Xmake/standalone delivery grammar is removed as approved; its generic behavior uses the public current-request plugin interface."
+    },
+    {
+      "baselineFile": "test/xmake-adapter.test.js",
+      "baselineLine": 24,
+      "title": "nested project builds and artifact queries retain explicit project selection",
+      "status": "adapted",
+      "verification": [
+        "test/jmake-command.test.js",
+        "test/jmake-provider.test.js"
+      ],
+      "note": "The Xmake/standalone delivery grammar is removed as approved; its generic behavior uses the public current-request plugin interface."
+    },
+    {
+      "baselineFile": "test/xmake-adapter.test.js",
+      "baselineLine": 36,
+      "title": "configured DSL uses saved options before collection without loading target hooks",
+      "status": "adapted",
+      "verification": [
+        "test/jmake-command.test.js",
+        "test/jmake-provider.test.js"
+      ],
+      "note": "The Xmake/standalone delivery grammar is removed as approved; its generic behavior uses the public current-request plugin interface."
+    },
+    {
+      "baselineFile": "test/xmake-adapter.test.js",
+      "baselineLine": 43,
+      "title": "real vendored entry: side-effect-free list/plan, deterministic fragments, old selectors and disabled jobs",
+      "status": "adapted",
+      "verification": [
+        "test/jmake-command.test.js",
+        "test/jmake-provider.test.js"
+      ],
+      "note": "The Xmake/standalone delivery grammar is removed as approved; its generic behavior uses the public current-request plugin interface."
+    },
+    {
+      "baselineFile": "test/xmake-adapter.test.js",
+      "baselineLine": 52,
+      "title": "real Native multi-module/suite CTP, same-build source reuse and product library macro isolation",
+      "status": "adapted",
+      "verification": [
+        "test/jmake-command.test.js",
+        "test/jmake-provider.test.js"
+      ],
+      "note": "The Xmake/standalone delivery grammar is removed as approved; its generic behavior uses the public current-request plugin interface."
+    },
+    {
+      "baselineFile": "test/xmake-adapter.test.js",
+      "baselineLine": 65,
+      "title": "real build session: shared target built once, stable binary, missing output rebuilt, error blocks CTP",
+      "status": "adapted",
+      "verification": [
+        "test/jmake-command.test.js",
+        "test/jmake-provider.test.js"
+      ],
+      "note": "The Xmake/standalone delivery grammar is removed as approved; its generic behavior uses the public current-request plugin interface."
+    },
+    {
+      "baselineFile": "test/xmake-adapter.test.js",
+      "baselineLine": 72,
+      "title": "real collector diagnoses duplicate IDs, empty required patterns, unknown fields, cycles and reserved tasks",
+      "status": "adapted",
+      "verification": [
+        "test/jmake-command.test.js",
+        "test/jmake-provider.test.js"
+      ],
+      "note": "The Xmake/standalone delivery grammar is removed as approved; its generic behavior uses the public current-request plugin interface."
+    },
+    {
+      "baselineFile": "test/xmake-adapter.test.js",
+      "baselineLine": 78,
+      "title": "real workflow module provider receives explicit artifact, reuses old engine, tracks source and rejects env sharing",
+      "status": "adapted",
+      "verification": [
+        "test/jmake-command.test.js",
+        "test/jmake-provider.test.js"
+      ],
+      "note": "The Xmake/standalone delivery grammar is removed as approved; its generic behavior uses the public current-request plugin interface."
+    },
+    {
+      "baselineFile": "test/xmake-board-lifecycle.test.js",
+      "baselineLine": 12,
+      "title": "late owned Board factory cannot flash after timeout and closes exactly once; borrowed remains borrowed",
+      "status": "retained",
+      "verification": [
+        "test/mcu-board-lifecycle.test.js"
+      ],
+      "note": "Original runtime assertion is kept; entry/import changes use the explicit test-only fixture loader when needed."
+    },
+    {
+      "baselineFile": "test/xmake-build-matrix.test.js",
+      "baselineLine": 13,
+      "title": "real Xmake public/interface/private compile configuration and public link dependencies preserve product boundaries",
+      "status": "delegated-core-rule-library",
+      "verification": [
+        "../../tests/acceptance/p2-c.test.mjs",
+        "test/jmake-command.test.js"
+      ],
+      "note": "Compile/link visibility belongs to @jmake/c rather than a testing adapter. Its official real compiler acceptance covers public/private/interface boundaries; CTest consumes only current artifact roles."
+    },
+    {
+      "baselineFile": "test/xmake-build-matrix.test.js",
+      "baselineLine": 22,
+      "title": "real native compiler/config transitions cannot reuse the prior compiler receipt",
+      "status": "adapted",
+      "verification": [
+        "test/jmake-command.test.js",
+        "test/native.test.js"
+      ],
+      "note": "Actual GCC/debug and Clang/release current Profiles have different owned outputs/identities; original environment/cache/native registry validation remains."
+    },
+    {
+      "baselineFile": "test/xmake-build-matrix.test.js",
+      "baselineLine": 32,
+      "title": "real 100/1000/2000-job list/filter measures command-tree peak RSS and emits no build artifacts",
+      "status": "adapted",
+      "verification": [
+        "test/jmake-parity.test.js",
+        "test/jmake-command.test.js"
+      ],
+      "note": "Actual 1024 Case/16 Suite protocol run and 2000 Job discovery retain counts, shared current receipt, exact selection and no-build queries. Old Xmake RSS measurements are historical, not claimed as current measurements."
+    },
+    {
+      "baselineFile": "test/xmake-build-matrix.test.js",
+      "baselineLine": 44,
+      "title": "real 1024 C cases across 16 suites reuse one product artifact and preserve selected runtime counts",
+      "status": "adapted",
+      "verification": [
+        "test/jmake-parity.test.js",
+        "test/jmake-command.test.js"
+      ],
+      "note": "Actual 1024 Case/16 Suite protocol run and 2000 Job discovery retain counts, shared current receipt, exact selection and no-build queries. Old Xmake RSS measurements are historical, not claimed as current measurements."
+    },
+    {
+      "baselineFile": "test/xmake-concurrency.test.js",
+      "baselineLine": 22,
+      "title": "four same-project Xmake sessions and a different project retain complete isolated receipts",
+      "status": "adapted",
+      "verification": [
+        "test/jmake-parity.test.js",
+        "test/jmake-command.test.js",
+        "test/jmake-provider.test.js",
+        "test/factory.test.js"
+      ],
+      "note": "Four actual same-project CLI requests, explicit Profiles, run-scoped sharing, context errors and semantic config hash cover the new request interface. Separate-project simultaneous compiler matrix is tracked as an additional check."
+    },
+    {
+      "baselineFile": "test/xmake-concurrency.test.js",
+      "baselineLine": 35,
+      "title": "real separate projects build GCC/debug and Clang/release concurrently without context or output sharing",
+      "status": "adapted",
+      "verification": [
+        "test/jmake-parity.test.js",
+        "test/jmake-command.test.js",
+        "test/jmake-provider.test.js",
+        "test/factory.test.js"
+      ],
+      "note": "Four actual same-project CLI requests, explicit Profiles, run-scoped sharing, context errors and semantic config hash cover the new request interface. Separate-project simultaneous compiler matrix is tracked as an additional check."
+    },
+    {
+      "baselineFile": "test/xmake-concurrency.test.js",
+      "baselineLine": 47,
+      "title": "real same-project reconfiguration between build and receipt fails closed before CTP and a fresh session recovers",
+      "status": "adapted",
+      "verification": [
+        "test/jmake-parity.test.js",
+        "test/jmake-command.test.js",
+        "test/jmake-provider.test.js",
+        "test/factory.test.js"
+      ],
+      "note": "Four actual same-project CLI requests, explicit Profiles, run-scoped sharing, context errors and semantic config hash cover the new request interface. Separate-project simultaneous compiler matrix is tracked as an additional check."
+    },
+    {
+      "baselineFile": "test/xmake-concurrency.test.js",
+      "baselineLine": 68,
+      "title": "配置文件仅序列化文本变化时，真实 Xmake 构建与查询仍可进入 CTP",
+      "status": "adapted",
+      "verification": [
+        "test/jmake-parity.test.js",
+        "test/jmake-command.test.js",
+        "test/jmake-provider.test.js",
+        "test/factory.test.js"
+      ],
+      "note": "Four actual same-project CLI requests, explicit Profiles, run-scoped sharing, context errors and semantic config hash cover the new request interface. Separate-project simultaneous compiler matrix is tracked as an additional check."
+    },
+    {
+      "baselineFile": "test/xmake-config.test.js",
+      "baselineLine": 77,
+      "title": "Xmake Run Collector 路径按声明文件解析，发现不收集，FAIL 后收集并保留状态",
+      "status": "approved-grammar-retired",
+      "verification": [
+        "test/config.test.js",
+        "test/schema.test.js",
+        "test/factory.test.js",
+        "test/jmake-command.test.js",
+        "test/provider-snapshot.test.js"
+      ],
+      "note": "Lua includes/ctest.lua, saved Xmake configuration and JSON manifest versions are intentionally removed interfaces. Named jmake.js ctest, delayed factory, strict original schema, origins and public roles replace those checks."
+    },
+    {
+      "baselineFile": "test/xmake-config.test.js",
+      "baselineLine": 97,
+      "title": "默认自动读取 ctest.lua，查询不构建，测试目标也可由普通 build 发现",
+      "status": "approved-grammar-retired",
+      "verification": [
+        "test/config.test.js",
+        "test/schema.test.js",
+        "test/factory.test.js",
+        "test/jmake-command.test.js",
+        "test/provider-snapshot.test.js"
+      ],
+      "note": "Lua includes/ctest.lua, saved Xmake configuration and JSON manifest versions are intentionally removed interfaces. Named jmake.js ctest, delayed factory, strict original schema, origins and public roles replace those checks."
+    },
+    {
+      "baselineFile": "test/xmake-config.test.js",
+      "baselineLine": 111,
+      "title": "旧工程显式 includes(ctest.lua) 不重复收集，--config 替换默认配置",
+      "status": "approved-grammar-retired",
+      "verification": [
+        "test/config.test.js",
+        "test/schema.test.js",
+        "test/factory.test.js",
+        "test/jmake-command.test.js",
+        "test/provider-snapshot.test.js"
+      ],
+      "note": "Lua includes/ctest.lua, saved Xmake configuration and JSON manifest versions are intentionally removed interfaces. Named jmake.js ctest, delayed factory, strict original schema, origins and public roles replace those checks."
+    },
+    {
+      "baselineFile": "test/xmake-config.test.js",
+      "baselineLine": 125,
+      "title": "指定配置控制真实 Native 构建和产物查询，Job 环境不能替换配置",
+      "status": "approved-grammar-retired",
+      "verification": [
+        "test/config.test.js",
+        "test/schema.test.js",
+        "test/factory.test.js",
+        "test/jmake-command.test.js",
+        "test/provider-snapshot.test.js"
+      ],
+      "note": "Lua includes/ctest.lua, saved Xmake configuration and JSON manifest versions are intentionally removed interfaces. Named jmake.js ctest, delayed factory, strict original schema, origins and public roles replace those checks."
+    },
+    {
+      "baselineFile": "test/xmake-config.test.js",
+      "baselineLine": 136,
+      "title": "显式 -P 下配置路径相对于项目，配置切换不能复用另一套产物身份",
+      "status": "approved-grammar-retired",
+      "verification": [
+        "test/config.test.js",
+        "test/schema.test.js",
+        "test/factory.test.js",
+        "test/jmake-command.test.js",
+        "test/provider-snapshot.test.js"
+      ],
+      "note": "Lua includes/ctest.lua, saved Xmake configuration and JSON manifest versions are intentionally removed interfaces. Named jmake.js ctest, delayed factory, strict original schema, origins and public roles replace those checks."
+    },
+    {
+      "baselineFile": "test/xmake-config.test.js",
+      "baselineLine": 156,
+      "title": "缺失或语法错误的配置返回配置错误，指定其他配置可绕过损坏的默认文件",
+      "status": "approved-grammar-retired",
+      "verification": [
+        "test/config.test.js",
+        "test/schema.test.js",
+        "test/factory.test.js",
+        "test/jmake-command.test.js",
+        "test/provider-snapshot.test.js"
+      ],
+      "note": "Lua includes/ctest.lua, saved Xmake configuration and JSON manifest versions are intentionally removed interfaces. Named jmake.js ctest, delayed factory, strict original schema, origins and public roles replace those checks."
+    },
+    {
+      "baselineFile": "test/xmake-config.test.js",
+      "baselineLine": 177,
+      "title": "缺少默认文件时仍兼容 xmake.lua 内联声明，无声明则给出配置准备提示",
+      "status": "approved-grammar-retired",
+      "verification": [
+        "test/config.test.js",
+        "test/schema.test.js",
+        "test/factory.test.js",
+        "test/jmake-command.test.js",
+        "test/provider-snapshot.test.js"
+      ],
+      "note": "Lua includes/ctest.lua, saved Xmake configuration and JSON manifest versions are intentionally removed interfaces. Named jmake.js ctest, delayed factory, strict original schema, origins and public roles replace those checks."
+    },
+    {
+      "baselineFile": "test/xmake-config.test.js",
+      "baselineLine": 186,
+      "title": "工具缺失时 os.files 不读取 ctest.lua，不阻止 init；工具可用后自动加载",
+      "status": "approved-grammar-retired",
+      "verification": [
+        "test/config.test.js",
+        "test/schema.test.js",
+        "test/factory.test.js",
+        "test/jmake-command.test.js",
+        "test/provider-snapshot.test.js"
+      ],
+      "note": "Lua includes/ctest.lua, saved Xmake configuration and JSON manifest versions are intentionally removed interfaces. Named jmake.js ctest, delayed factory, strict original schema, origins and public roles replace those checks."
+    },
+    {
+      "baselineFile": "test/xmake-coverage.test.js",
+      "baselineLine": 57,
+      "title": "real Xmake gcov: list/plan are read-only; shared library and duplicate basenames retain real hits",
+      "status": "adapted",
+      "verification": [
+        "test/native.test.js",
+        "test/artifact.test.js",
+        "test/jmake-command.test.js"
+      ],
+      "note": "Original native collectors and ordinary artifact coverage tests remain; installed plugin produces current GCOV note roles and actual JSON/JUnit/HTML reports."
+    },
+    {
+      "baselineFile": "test/xmake-coverage.test.js",
+      "baselineLine": 66,
+      "title": "real Xmake gcov: repeated runs isolate data and collect after a failing C case",
+      "status": "adapted",
+      "verification": [
+        "test/native.test.js",
+        "test/artifact.test.js",
+        "test/jmake-command.test.js"
+      ],
+      "note": "Original native collectors and ordinary artifact coverage tests remain; installed plugin produces current GCOV note roles and actual JSON/JUnit/HTML reports."
+    },
+    {
+      "baselineFile": "test/xmake-coverage.test.js",
+      "baselineLine": 77,
+      "title": "real Xmake gcov: missing notes rebuild their objects; failed builds cannot reuse a stale receipt",
+      "status": "adapted",
+      "verification": [
+        "test/native.test.js",
+        "test/artifact.test.js",
+        "test/jmake-command.test.js"
+      ],
+      "note": "Original native collectors and ordinary artifact coverage tests remain; installed plugin produces current GCOV note roles and actual JSON/JUnit/HTML reports."
+    },
+    {
+      "baselineFile": "test/xmake-coverage.test.js",
+      "baselineLine": 81,
+      "title": "real Xmake gcov: missing instrumentation/tool and invalid declarations fail explicitly",
+      "status": "adapted",
+      "verification": [
+        "test/native.test.js",
+        "test/artifact.test.js",
+        "test/jmake-command.test.js"
+      ],
+      "note": "Original native collectors and ordinary artifact coverage tests remain; installed plugin produces current GCOV note roles and actual JSON/JUnit/HTML reports."
+    },
+    {
+      "baselineFile": "test/xmake-delivery.test.js",
+      "baselineLine": 6,
+      "title": "real portable Xmake Native and MCU execute after relocation with no dist or node_modules",
+      "status": "adapted",
+      "verification": [
+        "test/jmake-delivery.test.js",
+        "test/jmake-command.test.js"
+      ],
+      "note": "Standalone/npx/Xspm executable installation is replaced by private npm plugin/tarball delivery. Original C/assets/declarations/relocation/cleanup behavior remains. Git-source preparation is recorded separately."
+    },
+    {
+      "baselineFile": "test/xmake-delivery.test.js",
+      "baselineLine": 28,
+      "title": "portable Kernel/Driver factory plans and static Guest builds without source dist or dependencies (NO UML boot)",
+      "status": "adapted",
+      "verification": [
+        "test/jmake-delivery.test.js",
+        "test/jmake-command.test.js"
+      ],
+      "note": "Standalone/npx/Xspm executable installation is replaced by private npm plugin/tarball delivery. Original C/assets/declarations/relocation/cleanup behavior remains. Git-source preparation is recorded separately."
+    },
+    {
+      "baselineFile": "test/xmake-embedded-build.test.js",
+      "baselineLine": 30,
+      "title": "real Cortex-M ELF/BIN build preserves explicit startup/linker files and per-consumer product macros (not hardware execution)",
+      "status": "adapted",
+      "verification": [
+        "test/jmake-command.test.js",
+        "scripts/test-c-runtime.sh",
+        "../../tests/acceptance/p2-c.test.mjs"
+      ],
+      "note": "Public mcuRuntime Rules retain explicit app main, registry/config/runtime and actual ARM Cortex-M4 ELF/no-op identity. Startup/linker/macros/library visibility are the public @jmake/c rule-library contract and its real ARM acceptance; no physical board execution is claimed."
+    },
+    {
+      "baselineFile": "test/xmake-kbuild.test.js",
+      "baselineLine": 7,
+      "title": "real product Kbuild phony target exports role-checked ELF, symbols and Kernel identity without source pollution",
+      "status": "adapted",
+      "verification": [
+        "test/jmake-uml.test.js",
+        "test/kernel-artifact.test.js",
+        "test/kernel-build.test.js",
+        "test/kernel-module.test.js"
+      ],
+      "note": "Real UML 6.8.12 validates actual Kernel/driver ABI, source and public Linux artifact paths, errors and recovery; retained artifact tests cover ELF/context/dynamic guest negatives. Host module loading is not used."
+    },
+    {
+      "baselineFile": "test/xmake-kernel-components.test.js",
+      "baselineLine": 13,
+      "title": "real Kernel Runtime and product/Test modules build through Xmake against explicit host headers (NO UML boot or module load)",
+      "status": "adapted",
+      "verification": [
+        "test/jmake-uml.test.js",
+        "test/kernel-artifact.test.js",
+        "test/kernel-build.test.js",
+        "test/kernel-module.test.js"
+      ],
+      "note": "Real UML 6.8.12 validates actual Kernel/driver ABI, source and public Linux artifact paths, errors and recovery; retained artifact tests cover ELF/context/dynamic guest negatives. Host module loading is not used."
+    },
+    {
+      "baselineFile": "test/xmake-kernel.test.js",
+      "baselineLine": 14,
+      "title": "real Xmake Kernel/Driver declarations are side-effect-free and the independent static guest rule builds and speaks CTP",
+      "status": "adapted",
+      "verification": [
+        "test/jmake-uml.test.js",
+        "test/kernel-artifact.test.js",
+        "test/kernel-build.test.js",
+        "test/kernel-module.test.js"
+      ],
+      "note": "Real UML 6.8.12 validates actual Kernel/driver ABI, source and public Linux artifact paths, errors and recovery; retained artifact tests cover ELF/context/dynamic guest negatives. Host module loading is not used."
+    },
+    {
+      "baselineFile": "test/xmake-manifest.test.js",
+      "baselineLine": 11,
+      "title": "Xmake manifest rejects plan JSON, unsupported versions, unknown and incomplete fields",
+      "status": "approved-grammar-retired",
+      "verification": [
+        "test/config.test.js",
+        "test/schema.test.js",
+        "test/factory.test.js",
+        "test/jmake-command.test.js",
+        "test/provider-snapshot.test.js"
+      ],
+      "note": "Lua includes/ctest.lua, saved Xmake configuration and JSON manifest versions are intentionally removed interfaces. Named jmake.js ctest, delayed factory, strict original schema, origins and public roles replace those checks."
+    },
+    {
+      "baselineFile": "test/xmake-manifest.test.js",
+      "baselineLine": 16,
+      "title": "Xmake Manifest v3 validates Native coverage and still reads legacy v1 without building",
+      "status": "approved-grammar-retired",
+      "verification": [
+        "test/config.test.js",
+        "test/schema.test.js",
+        "test/factory.test.js",
+        "test/jmake-command.test.js",
+        "test/provider-snapshot.test.js"
+      ],
+      "note": "Lua includes/ctest.lua, saved Xmake configuration and JSON manifest versions are intentionally removed interfaces. Named jmake.js ctest, delayed factory, strict original schema, origins and public roles replace those checks."
+    },
+    {
+      "baselineFile": "test/xmake-manifest.test.js",
+      "baselineLine": 25,
+      "title": "Xmake manifest duplicates identify both origins; driver outputs are explicit references",
+      "status": "approved-grammar-retired",
+      "verification": [
+        "test/config.test.js",
+        "test/schema.test.js",
+        "test/factory.test.js",
+        "test/jmake-command.test.js",
+        "test/provider-snapshot.test.js"
+      ],
+      "note": "Lua includes/ctest.lua, saved Xmake configuration and JSON manifest versions are intentionally removed interfaces. Named jmake.js ctest, delayed factory, strict original schema, origins and public roles replace those checks."
+    },
+    {
+      "baselineFile": "test/xmake-manifest.test.js",
+      "baselineLine": 31,
+      "title": "Xmake Manifest v4 严格校验 Run Collector 并保留旧版本读取",
+      "status": "approved-grammar-retired",
+      "verification": [
+        "test/config.test.js",
+        "test/schema.test.js",
+        "test/factory.test.js",
+        "test/jmake-command.test.js",
+        "test/provider-snapshot.test.js"
+      ],
+      "note": "Lua includes/ctest.lua, saved Xmake configuration and JSON manifest versions are intentionally removed interfaces. Named jmake.js ctest, delayed factory, strict original schema, origins and public roles replace those checks."
+    },
+    {
+      "baselineFile": "test/xmake-manifest.test.js",
+      "baselineLine": 38,
+      "title": "Xmake loader constructs existing workflows, preserves Lua provenance and does not build during load",
+      "status": "approved-grammar-retired",
+      "verification": [
+        "test/config.test.js",
+        "test/schema.test.js",
+        "test/factory.test.js",
+        "test/jmake-command.test.js",
+        "test/provider-snapshot.test.js"
+      ],
+      "note": "Lua includes/ctest.lua, saved Xmake configuration and JSON manifest versions are intentionally removed interfaces. Named jmake.js ctest, delayed factory, strict original schema, origins and public roles replace those checks."
+    },
+    {
+      "baselineFile": "test/xmake-manifest.test.js",
+      "baselineLine": 46,
+      "title": "显式共享资源锁在构建之前取得，发现阶段不取得锁",
+      "status": "approved-grammar-retired",
+      "verification": [
+        "test/config.test.js",
+        "test/schema.test.js",
+        "test/factory.test.js",
+        "test/jmake-command.test.js",
+        "test/provider-snapshot.test.js"
+      ],
+      "note": "Lua includes/ctest.lua, saved Xmake configuration and JSON manifest versions are intentionally removed interfaces. Named jmake.js ctest, delayed factory, strict original schema, origins and public roles replace those checks."
+    },
+    {
+      "baselineFile": "test/xmake-manifest.test.js",
+      "baselineLine": 56,
+      "title": "MCU board factories stay lazy for list/plan and validate named resources",
+      "status": "approved-grammar-retired",
+      "verification": [
+        "test/config.test.js",
+        "test/schema.test.js",
+        "test/factory.test.js",
+        "test/jmake-command.test.js",
+        "test/provider-snapshot.test.js",
+        "test/mcu-board-lifecycle.test.js",
+        "test/mcu-failure-matrix.test.js",
+        "test/mcu.test.js",
+        "test/jmake-parity.test.js"
+      ],
+      "note": "Lua includes/ctest.lua, saved Xmake configuration and JSON manifest versions are intentionally removed interfaces. Named jmake.js ctest, delayed factory, strict original schema, origins and public roles replace those checks."
+    },
+    {
+      "baselineFile": "test/xmake-mcu-runtime.test.js",
+      "baselineLine": 14,
+      "title": "MCU 规则交叉构建公共运行时、保留应用入口及稳定生成目录",
+      "status": "adapted",
+      "verification": [
+        "test/jmake-command.test.js",
+        "scripts/test-c-runtime.sh",
+        "../../tests/acceptance/p2-c.test.mjs"
+      ],
+      "note": "Public mcuRuntime Rules retain explicit app main, registry/config/runtime and actual ARM Cortex-M4 ELF/no-op identity. Startup/linker/macros/library visibility are the public @jmake/c rule-library contract and its real ARM acceptance; no physical board execution is claimed."
+    },
+    {
+      "baselineFile": "test/xmake-mcu.test.js",
+      "baselineLine": 10,
+      "title": "real Xmake MCU firmware artifact, split serial CTP, shared build and physical alias identity",
+      "status": "adapted",
+      "verification": [
+        "test/jmake-command.test.js",
+        "test/jmake-provider.test.js",
+        "test/mcu-board-lifecycle.test.js",
+        "test/mcu-failure-matrix.test.js",
+        "test/mcu.test.js",
+        "test/jmake-parity.test.js"
+      ],
+      "note": "The Xmake/standalone delivery grammar is removed as approved; its generic behavior uses the public current-request plugin interface."
+    },
+    {
+      "baselineFile": "test/xmake-mcu.test.js",
+      "baselineLine": 18,
+      "title": "MCU factories are lazy, owned/borrowed failure cleanup is respected, wrong HELLO build identity fails",
+      "status": "adapted",
+      "verification": [
+        "test/jmake-command.test.js",
+        "test/jmake-provider.test.js",
+        "test/mcu-board-lifecycle.test.js",
+        "test/mcu-failure-matrix.test.js",
+        "test/mcu.test.js",
+        "test/jmake-parity.test.js"
+      ],
+      "note": "The Xmake/standalone delivery grammar is removed as approved; its generic behavior uses the public current-request plugin interface."
+    },
+    {
+      "baselineFile": "test/xmake-native-addon.test.js",
+      "baselineLine": 17,
+      "title": "source and relocated portable Board providers resolve a project npm package and a real N-API native addon lazily",
+      "status": "adapted",
+      "verification": [
+        "test/jmake-parity.test.js"
+      ],
+      "note": "Actual private installed plugin executes the original C model/CTP, injects a receive fault and recovers; real project N-API addon is lazily loaded only during Board provision."
+    },
+    {
+      "baselineFile": "test/xmake-poc.test.js",
+      "baselineLine": 8,
+      "title": "real Xmake 3.1.1: exported table DSL, Node → nested build, options, failure, ordinary build",
+      "status": "adapted",
+      "verification": [
+        "test/jmake-command.test.js",
+        "test/jmake-provider.test.js"
+      ],
+      "note": "The Xmake/standalone delivery grammar is removed as approved; its generic behavior uses the public current-request plugin interface."
+    },
+    {
+      "baselineFile": "test/xmake-robustness.test.js",
+      "baselineLine": 17,
+      "title": "real outer SIGINT cancels nested build and reaps a pipe-detached compiler grandchild",
+      "status": "adapted",
+      "verification": [
+        "test/jmake-parity.test.js"
+      ],
+      "note": "Actual nested compiler and detached descendant are killed by cancellation before exit 130; another current request successfully rebuilds."
+    },
+    {
+      "baselineFile": "test/xmake-robustness.test.js",
+      "baselineLine": 24,
+      "title": "real generation dependency, mocks and conditional source selection take effect on first build",
+      "status": "adapted",
+      "verification": [
+        "../../tests/acceptance/p2-c.test.mjs",
+        "test/jmake-command.test.js"
+      ],
+      "note": "Generated inputs and mocks use ordinary Core dependencies/before/resolve and @jmake/c Rules; Core acceptance tests the generator input path. CTest source steps preserve beforeBuild lifecycle and resolve-time scans."
+    },
+    {
+      "baselineFile": "test/xmake-robustness.test.js",
+      "baselineLine": 37,
+      "title": "real 100/1000 job discovery, fragment addition/removal, changed cwd and deterministic config digest",
+      "status": "adapted",
+      "verification": [
+        "test/jmake-parity.test.js",
+        "test/jmake-command.test.js"
+      ],
+      "note": "Actual 1024 Case/16 Suite protocol run and 2000 Job discovery retain counts, shared current receipt, exact selection and no-build queries. Old Xmake RSS measurements are historical, not claimed as current measurements."
+    },
+    {
+      "baselineFile": "test/xmake-robustness.test.js",
+      "baselineLine": 46,
+      "title": "real mode/output isolation, profile env and strict registry C symbols",
+      "status": "adapted",
+      "verification": [
+        "test/jmake-command.test.js",
+        "test/native.test.js"
+      ],
+      "note": "Actual GCC/debug and Clang/release current Profiles have different owned outputs/identities; original environment/cache/native registry validation remains."
+    },
+    {
+      "baselineFile": "test/xmake-robustness.test.js",
+      "baselineLine": 51,
+      "title": "real Native richer fixtures retain PASS/FAIL/ERROR/SKIP and parameterized results",
+      "status": "adapted",
+      "verification": [
+        "test/native.test.js",
+        "test/protocol.test.js",
+        "test/session.test.js",
+        "test/jmake-command.test.js"
+      ],
+      "note": "Original actual C Fixture/parameter/crash/timeout/FAIL/SKIP/ERROR tests remain, with installed-plugin filtering/reporting validation."
+    },
+    {
+      "baselineFile": "test/xmake-spi-simulated.test.js",
+      "baselineLine": 8,
+      "title": "SPI behavioral model runs real Xmake firmware/CTP and detects a known receive fault as FAIL, then recovers",
+      "status": "adapted",
+      "verification": [
+        "test/jmake-parity.test.js"
+      ],
+      "note": "Actual private installed plugin executes the original C model/CTP, injects a receive fault and recovers; real project N-API addon is lazily loaded only during Board provision."
+    },
+    {
+      "baselineFile": "test/xspm-install.test.js",
+      "baselineLine": 20,
+      "title": "xspm 安装钩子在工具包内构建 JS，失败后可重新安装，宿主目录不需要 npm",
+      "status": "adapted",
+      "verification": [
+        "test/jmake-delivery.test.js",
+        "test/jmake-command.test.js"
+      ],
+      "note": "Standalone/npx/Xspm executable installation is replaced by private npm plugin/tarball delivery. Original C/assets/declarations/relocation/cleanup behavior remains. Git-source preparation is recorded separately."
+    }
+  ]
+}

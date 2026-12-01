@@ -1,3 +1,4 @@
+import {inheritBuiltinStep} from '../jmake/descriptors.js';
 import type { TestJob, WorkflowFragment, WorkflowInput, WorkflowPhase, WorkflowStep } from "../config/schema/common.js";
 import { CautestError } from "../model/error.js";
 import { defineStep, isWorkflowStep, stepExecutor } from "./step.js";
@@ -37,7 +38,7 @@ export interface StandardJobFragmentSelection {
 
 function reusableStep(job: TestJob, step: WorkflowStep): WorkflowStep {
   const execute = stepExecutor(step);
-  return defineStep({
+  return inheritBuiltinStep(step,defineStep({
     kind: step.kind,
     name: step.name,
     phase: step.phase,
@@ -48,7 +49,7 @@ function reusableStep(job: TestJob, step: WorkflowStep): WorkflowStep {
       const sourceView = Object.freeze({ ...context.job, env: Object.freeze({ ...job.env, ...context.job.env }) });
       return await execute(Object.freeze({ ...context, job: sourceView }));
     },
-  });
+  }));
 }
 
 /** 直接复用标准 Job 已配置的 Executor，可按 Phase/Kind/Name 选择，无需复制内部构建逻辑。 */

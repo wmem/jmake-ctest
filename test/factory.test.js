@@ -20,7 +20,7 @@ import {
   withJobDefaults,
   umlKernelEnvironment,
 } from "../dist/config/index.js";
-import { loadConfig } from "../dist/config/load.js";
+import { loadConfig } from "./support/engine.js";
 import { planConfig } from "../dist/config/plan.js";
 
 const run = defineStep({ kind: "fixtureRun", phase: "run", execute() {} });

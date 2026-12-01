@@ -104,3 +104,10 @@ kernelArtifactJob({id:"unit.kernel.artifact",environment:artifactEnvironment,pro
 driverArtifactJob({id:"integration.driver.artifact",environment:artifactEnvironment,provider:artifactProvider,drivers:[{target:"driver",output:"ko"}],guest:{target:"guest"}});
 // @ts-expect-error Driver artifacts always need a separate Guest reference.
 driverArtifactJob({id:"integration.missing.guest",environment:artifactEnvironment,provider:artifactProvider,drivers:[{target:"driver"}]});
+
+import {nativeTarget,mcuTarget,mcuRuntime,type JmakeTarget} from 'jmake-ctest';
+const nativeSpec:JmakeTarget=nativeTarget({tests:['test.c'],suites:['sample']});
+const firmwareSpec=mcuTarget({firmware:{kind:'existing',file:'build/firmware.elf',buildId:'app-v1'}});
+const runtime=await mcuRuntime({paths:{targetDir:'/tmp/compile-only'}},{suites:['sample']});
+// @ts-expect-error Explicit C symbols, not numeric suite IDs.
+await mcuRuntime({paths:{targetDir:'/tmp/compile-only'}},{suites:[1]});

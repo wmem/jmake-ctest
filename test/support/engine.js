@@ -8,8 +8,13 @@ import {collectConfigSources,enableConfigSourceTracking} from '../../dist/config
 import {getJobOrigin,setJobOrigin} from '../../dist/config/provenance.js';
 export async function runCli(argv,streams,options={}){
  const args=[...argv],index=args.indexOf('--config');if(index<0)return runEngine(args,streams,options);
- const file=args[index+1];args.splice(index,2);enableConfigSourceTracking();const config=(await import(pathToFileURL(file).href)).default;
+ const file=args[index+1];args.splice(index,2);const loadedConfig=await loadConfig(file);
+ return runEngine(args,streams,{...options,loadedConfig});
+}
+
+export async function loadConfig(file){
+ enableConfigSourceTracking();const config=(await import(pathToFileURL(file).href)).default;
  for(const job of config.jobs)if(!getJobOrigin(job))setJobOrigin(job,{source:pathToFileURL(file).href,configPath:'jobs.'+job.id});
  const sources=await collectConfigSources(pathToFileURL(file).href,file);const fingerprint=await calculateConfigHash(config,file,sources);
- return runEngine(args,streams,{...options,loadedConfig:{config,path:file,dir:path.dirname(file),hash:fingerprint.hash,sources:fingerprint.sources}});
+ return {config,path:file,dir:path.dirname(file),hash:fingerprint.hash,sources:fingerprint.sources};
 }

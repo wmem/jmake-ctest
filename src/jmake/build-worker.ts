@@ -1,4 +1,4 @@
-import {appendFile,chmod,copyFile,mkdir,readFile,rename,rm,stat,utimes,writeFile} from 'node:fs/promises';
+import {appendFile,open,chmod,copyFile,mkdir,readFile,rename,rm,stat,utimes,writeFile} from 'node:fs/promises';
 import path from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {builtin,decode,encode} from './builtin.js';
@@ -43,8 +43,10 @@ async function run(manifest:ActionManifest){
  else if(step.kind==='kernelArtifactContext'){state.set('cautest:kernel-context-file',expected.primary);}
  const publishedMetadata={...metadata,...(['kernelModuleBuild','generatedKernelTestModule'].includes(step.kind)?{symbols:expected.symbols,modulesOrder:expected.order}:{}),...(step.kind==='umlRootfsBuild'?{kernelPath:state.get('jmake:kernel-path')??metadata.kernelPath,rootfsPath:expected.primary}:{}),...(step.kind==='nativeCompile'&&expected['gcov-note-0']?{objectDir:path.dirname(expected['gcov-note-0'])}:{})};
  const published=added.map(item=>item===selected?{...item,path:expected.primary!,metadata:publishedMetadata}:item);
- const protocolKinds=new Set(['native-test','mcu-firmware','guest-program','uml-image']);const info={...(selected.buildId&&protocolKinds.has(selected.kind)?{protocolBuildId:selected.buildId}:{}),sourceFiles,plat:'linux',arch:step.kind==='kernelBuild'?'um':process.arch==='x64'?'x86_64':process.arch};
- await writeChanged(expected['ctest-info']!,JSON.stringify(info,null,2)+'\n');await writeChanged(expected.state!,encode({state:[...state],artifacts:published,result:result??{}})+'\n');
+ let machine:number|undefined;const descriptor=await open(expected.primary!,'r');try{const header=Buffer.alloc(20);const read=await descriptor.read(header,0,20,0);if(read.bytesRead===20&&header.toString('hex',0,4)==='7f454c46')machine=header[5]===1?header.readUInt16LE(18):header.readUInt16BE(18);}finally{await descriptor.close();}
+ const architecture=machine===40?'arm':machine===183?'aarch64':machine===62?'x86_64':machine===3?'x86':machine===243?'riscv':step.kind==='mcuFirmwareBuild'?'unknown':process.arch;
+ const protocolKinds=new Set(['native-test','mcu-firmware','guest-program','uml-image']);const info={...(selected.buildId&&protocolKinds.has(selected.kind)?{protocolBuildId:selected.buildId}:{}),sourceFiles,plat:machine===40||machine===183?'cross':process.platform,arch:step.kind==='kernelBuild'?'um':architecture};
+ await writeChanged(expected['ctest-info']!,JSON.stringify(info,null,2)+'\n');await writeChanged(expected.state!,encode({state:[...state].filter(([key,value])=>{const previous=manifest.state.find(([name])=>name===key);return !previous||encode(previous[1])!==encode(value);}),artifacts:published,result:result??{}})+'\n');
  await rm(path.join(manifest.root,'.inflight.json'),{force:true});
 }
 async function main(){if(process.argv[2]==='--text'){const files=JSON.parse(Buffer.from(process.argv.slice(3).join(''),'base64').toString('utf8'));for(const [file,text]of Object.entries(files))await writeChanged(file,String(text));}else if(process.argv[2]==='--manifest'){const file=process.argv[3]!;await writeChanged(file,Buffer.from(process.argv.slice(4).join(''),'base64').toString('utf8'));}else if(process.argv[2]==='--run')await run(decode(await readFile(process.argv[3]!,'utf8')));else throw Error('Unknown source build worker operation');}

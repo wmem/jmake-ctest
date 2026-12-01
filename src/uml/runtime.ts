@@ -1,3 +1,4 @@
+import {assertCurrentProduct} from '../jmake/scope.js';
 import {withBuildLock} from "../cache/build-lock.js";
 import {ownedProcessStop} from "../runtime/owned-process.js";
 import {validBuildOutput, publishBuildOutput} from "../cache/build-output.js";
@@ -81,6 +82,7 @@ export function mergeConfigText(current: string, fragments: string): string {
 /** 构建可用于 initramfs 的静态 BusyBox，并按源码、配置和工具身份缓存。 */
 export async function buildBusyBox(input: BusyBoxBuildInput, context: StepExecutionContext): Promise<BusyBoxArtifact> {
   if(input.preparedBinary!==undefined){
+    if(input.configFragments?.length)throw new CautestError("preparedBinary is read-only; configure BusyBox before selecting it",{code:"config_error"});
     const binary=path.resolve(context.project.configDir,input.preparedBinary);await fileState(binary);const bytes=await readFile(binary);if(bytes.length<64||bytes[0]!==0x7f||bytes.toString("ascii",1,4)!=="ELF"||bytes[4]!==2||bytes[5]!==1)throw new CautestError("Prepared BusyBox must be a static little-endian ELF64 program",{code:"build_error"});
     const offset=Number(bytes.readBigUInt64LE(32)),size=bytes.readUInt16LE(54),count=bytes.readUInt16LE(56);if(!Number.isSafeInteger(offset)||offset<0||size<56||offset+size*count>bytes.length)throw new CautestError("Invalid prepared BusyBox ELF headers",{code:"build_error"});for(let i=0;i<count;i++)if(bytes.readUInt32LE(offset+i*size)===3)throw new CautestError("Prepared BusyBox must be statically linked",{code:"build_error"});return {path:binary,buildId:`prepared-busybox-${bytes.length}-${(await fileState(binary)).mtimeNs}`,cacheHit:true};
   }
@@ -300,6 +302,7 @@ export async function buildRootfs(options: { readonly name: string; readonly env
 /** 启动 UML 并等待 Guest Agent 用 Catalog Build ID 报告 Ready。 */
 export async function startUml(name: string, image: UmlImageArtifact, environment: UmlKernelEnvironmentInput, context: StepExecutionContext, coverageDir?: string): Promise<UmlRuntimeResource> {
   context.signal.throwIfAborted();
+  assertCurrentProduct(image.kernelPath);assertCurrentProduct(image.rootfsPath);
   if (coverageDir !== undefined) { if (/\s/u.test(coverageDir)) throw new CautestError("Kernel Coverage 路径不能含空白", { code: "config_error" }); await mkdir(coverageDir, { recursive: true }); }
   const umlDirectory=path.join(context.project.workDir,"uml-runtime",name);await mkdir(umlDirectory,{recursive:true});
   const args = [`uml_dir=${umlDirectory}`, `mem=${environment.machine?.memory ?? "256M"}`, `initrd=${image.rootfsPath}`, "root=/dev/ram0", "rw", "init=/init", "con=null", "con0=fd:0,fd:1", "ssl=null", "ssl0=fd:3,fd:3", ...(coverageDir === undefined ? [] : [`cautest.coverage_dir=${coverageDir}`]), ...(environment.machine?.kernelArgs ?? [])];

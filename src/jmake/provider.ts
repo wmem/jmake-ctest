@@ -1,4 +1,5 @@
 import path from 'node:path';
+import {signCurrentReceipt} from './scope.js';
 import {lstat,mkdir,readFile,realpath,rename,writeFile} from 'node:fs/promises';
 import {randomUUID} from 'node:crypto';
 import {CautestError} from '../model/error.js';
@@ -19,16 +20,17 @@ export function normalizeArtifact(ref:ArtifactRef):NormalizedArtifact {
  if(!/^[A-Za-z0-9][A-Za-z0-9_.:-]*$/.test(role))fail('Invalid artifact role: '+role);
  return {name:parts[0]!,...(profile===undefined?{}:{profile}),role,ref:{target:parts[0]!,...(profile===undefined?{}:{profile})},requested:ref.target};
 }
-function instanceFor(result:JmakeBuildResult,ref:NormalizedArtifact):JmakeInstanceResult {
+function instanceFor(result:JmakeBuildResult,ref:NormalizedArtifact,core:JmakeContext):JmakeInstanceResult {
  if(typeof result.requestId!=='string'||!result.requestId||result.status!=='success')fail('Jmake request did not succeed',result);
- const candidates=result.instances.filter(item=>item.name===ref.name&&(ref.profile===undefined||item.profile===ref.profile));
+ let selectedKey:string|undefined;if(ref.profile===undefined)try{selectedKey=core.target?.(ref.ref).key;}catch{/* Transient targets are intentionally absent from the root Registry. */}
+ const candidates=result.instances.filter(item=>item.name===ref.name&&(ref.profile===undefined||item.profile===ref.profile)&&(selectedKey===undefined||item.key===selectedKey));
  if(candidates.length!==1)fail('Current request did not resolve exactly one requested target/profile',result);
  const instance=candidates[0]!;if(instance.files!=='success'||instance.lifecycle!=='success')fail('Jmake instance files/lifecycle did not succeed',result);return instance;
 }
 async function atomic(file:string,value:unknown){await mkdir(path.dirname(file),{recursive:true});const temp=file+'.'+randomUUID()+'.tmp';await writeFile(temp,JSON.stringify(value,null,2)+'\n');await rename(temp,file);}
 /** Sign only the passed public Context's successful current request and confirmed role. */
 export async function receiptFor(result:JmakeBuildResult,ref:ArtifactRef,core:JmakeContext):Promise<ArtifactReceipt> {
- const normalized=normalizeArtifact(ref),instance=instanceFor(result,normalized);
+ const normalized=normalizeArtifact(ref),instance=instanceFor(result,normalized,core);
  if(path.resolve(result.projectDir)!==path.resolve(core.paths.projectDir)||path.resolve(result.buildRoot)!==path.resolve(core.paths.buildRoot))fail('Current Jmake request context does not match the command Context',result);
  const selected=instance.artifacts[normalized.role];if(typeof selected!=='string')fail('Current request is missing artifact role '+normalized.role,result);
  const outputs=[];for(const [role,file] of Object.entries(instance.artifacts)) {
@@ -41,12 +43,12 @@ export async function receiptFor(result:JmakeBuildResult,ref:ArtifactRef,core:Jm
  let metadata=instance.metadata?.ctest??{};
  const infoRole=metadata.infoRole??(instance.artifacts['ctest-info']?'ctest-info':undefined);
  if(infoRole!==undefined){const info=outputs.find(output=>output.role===infoRole);if(!info)fail('Missing current producer metadata role '+String(infoRole),result);metadata={...metadata,...JSON.parse(await readFile(info.path,'utf8'))};}
- const context:BuildContext={projectRoot:path.resolve(result.projectDir),buildDir:path.resolve(result.buildRoot),plat:String(metadata.plat??'linux'),arch:String(metadata.arch??(process.arch==='x64'?'x86_64':process.arch)),mode:instance.profile??'base'};
+ const triple=instance.metadata?.c?.toolchain?.target;const context:BuildContext={projectRoot:path.resolve(result.projectDir),buildDir:path.resolve(result.buildRoot),plat:String(metadata.plat??(typeof triple==='string'&&triple.includes('none-eabi')?'cross':process.platform)),arch:String(metadata.arch??instance.metadata?.linux?.arch??triple??(process.arch==='x64'?'x86_64':process.arch)),mode:instance.profile??'base'};
  const protocolBuildId=metadata.protocolBuildId??instance.metadata?.protocolBuildId;
  const sources=metadata.sourceFiles??instance.metadata?.sourceFiles;
  if(sources!==undefined&&(!Array.isArray(sources)||sources.some((file:unknown)=>typeof file!=='string')))fail('Invalid current producer sourceFiles',result);
  const receipt:ArtifactReceipt={schemaVersion:2,kind:'cautest.artifact-receipt',target:ref.target,context,requestId:result.requestId,instanceKey:instance.key,profile:instance.profile,requestStatus:'success',files:'success',lifecycle:'success',outputs,...(protocolBuildId===undefined?{}:{protocolBuildId:String(protocolBuildId)}),...(sources===undefined?{}:{sourceFiles:sources.map((file:string)=>path.resolve(result.projectDir,file))}),producerMetadata:instance.metadata??{}};
- await resolveArtifact(receipt,{...ref,output:normalized.role},undefined,false);return Object.freeze(receipt);
+ await resolveArtifact(receipt,{...ref,output:normalized.role},undefined,false);signCurrentReceipt(receipt,outputs.map(output=>output.path));return Object.freeze(receipt);
 }
 export class JmakeBuildProvider implements BuildProvider {
  readonly #builds=new Map<string,Promise<ArtifactReceipt>>();readonly #environments=new Map<string,string>();

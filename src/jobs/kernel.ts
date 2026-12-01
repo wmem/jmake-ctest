@@ -90,6 +90,7 @@ function publishImage(context: StepExecutionContext, name: string, image: UmlIma
 export async function buildKernel(environment: Readonly<UmlKernelEnvironmentInput>, context: Parameters<Parameters<typeof defineStep>[0]["execute"]>[0], name: string, coverage = false): Promise<KernelBuildArtifact> {
   const input = environment.kernel;
   if(input.preparedOutput!==undefined){
+    if(input.configFragments?.length)throw new CautestError("preparedOutput is read-only; prepare configFragments in that tree before selecting it",{code:"config_error"});
     const output=path.resolve(context.project.configDir,input.preparedOutput);for(const file of [input.target??"linux",".config","Module.symvers","include/config/kernel.release","include/generated/autoconf.h"])await fileState(path.join(output,file));
     const config=await readFile(path.join(output,".config"),"utf8");if((input.arch??"um")==="um"&&!/^CONFIG_UML=y$/mu.test(config))throw new CautestError("Prepared Kernel is not UML",{code:"build_error"});if(!/^CONFIG_MODULES=y$/mu.test(config))throw new CautestError("Prepared Kernel lacks modules",{code:"build_error"});if(coverage&&!/^CONFIG_GCOV_KERNEL=y$/mu.test(config))throw new CautestError("Prepared Kernel lacks GCOV support",{code:"build_error"});return {path:output,cacheHit:true};
   }

@@ -3,7 +3,7 @@ import { once } from "node:events";
 import { appendFile, open as openFile } from "node:fs/promises";
 import net from "node:net";
 import path from "node:path";
-import type { CTestRunInput } from "../config/schema/common.js";
+import type { CTestRunInput,StepExecutionContext } from "../config/schema/common.js";
 import { testConfig, testJob } from "../config/define.js";
 import { CautestError } from "../model/error.js";
 import { runCTestSession, type TargetLog } from "../protocol/session.js";
@@ -23,6 +23,8 @@ export interface DirectSessionOptions extends Pick<RunExecutionOptions, "onEvent
   readonly run: CTestRunInput;
   readonly resultRoot: string;
   readonly signal?: AbortSignal;
+  readonly projectDir?:string;
+  readonly prepareProcess?:(context:StepExecutionContext)=>Promise<{target:string;buildId:string}>;
 }
 
 function connectionFailure(label: string, cause: unknown): CautestError {
@@ -96,7 +98,7 @@ class SerialTransport implements CtpTransport {
 function directTransport(options: DirectSessionOptions): CtpTransport {
   if (options.mode === "process") {
     if (options.target === undefined) throw new CautestError("session process 要求 --target", { code: "config_error" });
-    return new ProcessTransport({ program: options.target, cwd: process.cwd() });
+    return new ProcessTransport({ program: options.target, cwd: options.projectDir??process.cwd() });
   }
   if (options.mode === "attach") {
     if (options.socket === undefined) throw new CautestError("session attach 要求 --socket", { code: "config_error" });
@@ -115,12 +117,14 @@ export async function executeDirectSession(options: DirectSessionOptions): Promi
     details: { mode: options.mode, selection: options.run },
     timeoutMs: Math.max(60_000, (options.run.runTimeoutMs ?? 0) + 15_000),
     async execute(context) {
-      const transport = directTransport(options);
+      const prepared=context.state.get('direct:prepared') as {target:string;buildId:string}|undefined;
+      const transport = directTransport({...options,...(prepared?{target:prepared.target}:{})});
       const targetLog = path.join(context.project.resultDir, "target.log");
       let targetLogLine = 0;
       const session = await runCTestSession({
         transport,
         ...options.run,
+        ...(prepared?{expectedBuildId:prepared.buildId}:{}),
         signal: context.signal,
         onEvent: workflowSessionEventSink(context.events, context.job.id, options.mode),
         async onLog(log: TargetLog) {
@@ -133,7 +137,8 @@ export async function executeDirectSession(options: DirectSessionOptions): Promi
       return workflowSessionResult(session, { label: `Direct ${options.mode} C Test`, allowEmpty: false });
     },
   });
-  const job = testJob({ id: "direct.session", level: "system", tags: ["direct", "ctp3", options.mode], workflow: [step] });
+  const preparation=options.mode==='process'&&options.prepareProcess?[defineStep({kind:'artifactBuild',name:'process',phase:'build',async execute(context){context.state.set('direct:prepared',await options.prepareProcess!(context));}})]:[];
+  const job = testJob({ id: "direct.session", level: "system", tags: ["direct", "ctp3", options.mode], workflow: [...preparation,step] });
   const config = testConfig({ jobs: [job], defaults: { resultDir: options.resultRoot } });
   return await executeRun(config, {
     ...(options.onEvent === undefined ? {} : {onEvent: options.onEvent}),
@@ -141,7 +146,7 @@ export async function executeDirectSession(options: DirectSessionOptions): Promi
     ...(options.onStep === undefined ? {} : {onStep: options.onStep}),
     ...(options.onOutput === undefined ? {} : {onOutput: options.onOutput}),
     ...(options.heartbeatMs === undefined ? {} : {heartbeatMs: options.heartbeatMs}),
-    configDir: process.cwd(),
+    configDir: options.projectDir??process.cwd(),
     resultDir: options.resultRoot,
     jobs: [job],
     ...(options.signal === undefined ? {} : { signal: options.signal }),

@@ -36,7 +36,7 @@ async function execute(core:JmakeContext,description:BuiltinDescription,index:nu
  context.signal.throwIfAborted();const name=safe('ctest.'+context.job.id+'.'+step.kind+'.'+step.name),root=path.join(core.paths.buildRoot,'.ctest','built',safe(context.job.id),safe(step.kind+'-'+step.name));let roles:Record<string,string>={};
  const target:JmakeTarget={resolve:async()=>{
   roles=await rolePlan(root,step,description.input,context);
-  const manifest:ActionManifest={description,index,step:{kind:step.kind,name:step.name},state:[...context.state],artifacts:context.artifacts.list(),jobEnv:{...context.job.env},project:context.project,...(context.cTestRun?{cTestRun:context.cTestRun}:{}),root,outputs:roles,buildRoot:core.paths.buildRoot,allowedRoots:[core.paths.buildRoot,context.project.cacheDir,context.project.workDir,context.project.generatedDir,...customRoots(description.input,context.project.configDir)]};
+  const manifest:ActionManifest={description,index,step:{kind:step.kind,name:step.name},state:[...context.state].filter(([key])=>key==='kernelOutput'||key==='busybox'||/^(?:module|guest|native|firmware|image|cautest|jmake):/.test(key)),artifacts:context.artifacts.list().map(artifact=>({...artifact,metadata:{}})),jobEnv:{...context.job.env},project:context.project,...(context.cTestRun?{cTestRun:context.cTestRun}:{}),root,outputs:roles,buildRoot:core.paths.buildRoot,allowedRoots:[core.paths.buildRoot,context.project.cacheDir,context.project.workDir,context.project.generatedDir,...customRoots(description.input,context.project.configDir)]};
   const encoded=Buffer.from(encode(manifest)).toString('base64'),chunks=encoded.match(/.{1,24000}/g)??[],file=path.join(root,'action.json');
   return {outputs:[...new Set(Object.values(roles))],artifacts:roles,metadata:{ctest:{infoRole:'ctest-info',sourceBuild:true,kind:description.kind,step:step.kind}},rules:[{inputs:[helper],outputs:[file],command:[process.execPath,helper,'--manifest',file,...chunks],restat:true,producerKey:'jmake-ctest:'+name+':manifest'},{inputs:[file,helper],outputs:[...new Set(Object.values(roles))],command:[process.execPath,helper,'--run',file],always:true,restat:true,description:'CTest '+step.kind+' '+step.name,producerKey:'jmake-ctest:'+name+':action'}]};
  }};
@@ -59,7 +59,7 @@ export function bridgeJob(job:TestJob,kind:BuiltinKind,input:any,core:JmakeConte
 
 /** Bind raw imported standard factories and composed source workflows as well as factory aliases. */
 export function bindSourceSteps(job:TestJob,core:JmakeContext):TestJob{
- return testJob({...job,workflow:job.workflow.map(step=>{const source=builtinStep(step);if(!source||!kinds.has(step.kind))return step;const desc=description(source.kind,source.input);return defineStep({kind:step.kind,name:step.name,phase:'build',details:{...step.details,provider:'jmake-transient'},...(step.timeoutMs===undefined?{}:{timeoutMs:step.timeoutMs}),execute:context=>execute(core,desc,source.index,step,context)});})});
+ return testJob({...job,workflow:job.workflow.map(step=>{const source=builtinStep(step);if(!source||!kinds.has(step.kind))return step;const desc=description(source.kind,source.input);return defineStep({kind:step.kind,name:step.name,phase:'build',details:{...step.details,provider:'jmake-transient'},...(step.timeoutMs===undefined?{}:{timeoutMs:step.timeoutMs}),execute:context=>execute(core,desc,source.index,step,{...context,job:{...context.job,env:{...source.env,...context.job.env}}})});})});
 }
 
 /** Static target form of the same original Native/MCU source builder. No build occurs in resolve. */

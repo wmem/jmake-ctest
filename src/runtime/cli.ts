@@ -23,12 +23,12 @@ export interface CliRunOptions {
   /** Prepared configuration supplied by a trusted frontend; retains the same CLI engine. */
   readonly loadedConfig?: LoadedConfig;
   readonly signal?: AbortSignal;
+  readonly prepareProcess?:import("./direct-session.js").DirectSessionOptions["prepareProcess"];
 }
 
 interface ParsedArguments {
   readonly command: string;
   readonly selectors: readonly string[];
-  readonly config?: string;
   readonly json: boolean;
   readonly verbose: boolean;
   readonly all: boolean;
@@ -74,7 +74,6 @@ const usage = `用法: jmake ctest [选项] <命令> [Job ID...]
   help [命令]          显示帮助
 
 全局选项:
-  --config <文件>      指定根配置文件
   --json               stdout 只输出结构化 JSON
   --verbose            实时转发 Step 输出到 stderr
   --profile <名称>     应用 Profile 的 Reporter 和环境变量
@@ -94,13 +93,13 @@ const usage = `用法: jmake ctest [选项] <命令> [Job ID...]
 `;
 
 const commandHelp: Readonly<Record<string, string>> = Object.freeze({
-  list: "用法: cautest [--config <文件>] list [--json]\n",
-  plan: "用法: cautest [--config <文件>] plan [Job ID...] [--json]\n",
-  describe: "用法: cautest [--config <文件>] describe [Job ID...] [--json]\n",
-  doctor: "用法: cautest [--config <文件>] doctor [Job ID...] [--json]\n",
-  run: "用法: cautest [--config <文件>] run [Job ID...] [--profile <名称>] [--reporter <名称>] [--output-dir <目录>] [C Test 过滤和超时选项] [--fail-fast] [--json] [--verbose]\n",
-  session: "用法: cautest session <process|attach|serial> [--target <程序> | --socket <路径> | --device <路径> --baud <数值>] [C Test 过滤和超时选项]\n",
-  clean: "用法: cautest [--config <文件>] clean [--results] [--cache] [--generated] [--work] [--all]\n",
+  list: "用法: jmake ctest list [--json]\n",
+  plan: "用法: jmake ctest plan [Job ID...] [--json]\n",
+  describe: "用法: jmake ctest describe [Job ID...] [--json]\n",
+  doctor: "用法: jmake ctest doctor [Job ID...] [--json]\n",
+  run: "用法: jmake ctest run [Job ID...] [--profile <名称>] [--reporter <名称>] [--output-dir <目录>] [C Test 过滤和超时选项] [--fail-fast] [--json] [--verbose]\n",
+  session: "用法: jmake ctest session <process|attach|serial> [--target <程序> | --socket <路径> | --device <路径> --baud <数值>] [C Test 过滤和超时选项]\n",
+  clean: "用法: jmake ctest clean [--results] [--cache] [--generated] [--work] [--all]\n",
 });
 
 function positiveInteger(value: string | undefined, option: string): number {
@@ -111,7 +110,6 @@ function positiveInteger(value: string | undefined, option: string): number {
 }
 
 function parseArguments(args: readonly string[]): ParsedArguments {
-  let config: string | undefined;
   let json = false;
   let verbose = false;
   let all = false;
@@ -145,12 +143,7 @@ function parseArguments(args: readonly string[]): ParsedArguments {
   const positional: string[] = [];
   for (let index = 0; index < args.length; index += 1) {
     const argument = args[index];
-    if (argument === "--config") {
-      const value = args[index + 1];
-      if (value === undefined) throw new CautestError("--config 缺少文件路径", { code: "config_error" });
-      config = value;
-      index += 1;
-    } else if (argument === "--json") json = true;
+    if (argument === "--json") json = true;
     else if (argument === "--verbose") verbose = true;
     else if (["--collection", "--environment", "--profile", "--level", "--tag", "--reporter", "--output-dir", "--include", "--exclude", "--suite", "--case", "--parameter", "--step", "--case-timeout", "--run-timeout", "--suite-policy", "--target", "--socket", "--device", "--baud", "--build-id"].includes(argument ?? "")) {
       const value = args[index + 1];
@@ -193,8 +186,7 @@ function parseArguments(args: readonly string[]): ParsedArguments {
   return {
     command: positional[0] ?? "help",
     selectors: positional.slice(1),
-    ...(config === undefined ? {} : { config }),
-    json,
+        json,
     verbose,
     all,
     cleanResults,
@@ -337,7 +329,7 @@ async function runCommand(parsed: ParsedArguments, streams: CliStreams, options:
   if (parsed.command === "session") {
     const mode = parsed.selectors[0] as DirectSessionMode | undefined;
     if (mode === undefined || !["process", "attach", "serial"].includes(mode) || parsed.selectors.length !== 1) throw new CautestError("session 要求一个模式: process/attach/serial", { code: "config_error" });
-    const resultRoot = path.resolve(process.cwd(), parsed.outputDir ?? ".cautest/results");
+    const resultRoot = path.resolve(options.loadedConfig?.dir??process.cwd(), parsed.outputDir ?? ".cautest/results");
     const selectedReporters = reporters(parsed, undefined);
     const progress = new TerminalProgress(streams.stderr, [{id: "direct.session", description: ""}], parsed.verbose);
     const run = await executeDirectSession({
@@ -345,9 +337,11 @@ async function runCommand(parsed: ParsedArguments, streams: CliStreams, options:
       heartbeatMs: 30_000,
       mode,
       resultRoot,
-      ...(parsed.target === undefined ? {} : { target: path.resolve(parsed.target) }),
-      ...(parsed.socket === undefined ? {} : { socket: path.resolve(parsed.socket) }),
-      ...(parsed.device === undefined ? {} : { device: path.resolve(parsed.device) }),
+      ...(parsed.target === undefined ? {} : { target: options.prepareProcess?parsed.target:path.resolve(parsed.target) }),
+      ...(options.prepareProcess?{prepareProcess:options.prepareProcess}:{}),
+      ...(options.loadedConfig?{projectDir:options.loadedConfig.dir}:{}),
+      ...(parsed.socket === undefined ? {} : { socket: path.resolve(options.loadedConfig?.dir??process.cwd(),parsed.socket) }),
+      ...(parsed.device === undefined ? {} : { device: path.resolve(options.loadedConfig?.dir??process.cwd(),parsed.device) }),
       ...(parsed.baud === undefined ? {} : { baud: parsed.baud }),
       run: {
         ...(parsed.includes.length === 0 ? {} : { include: parsed.includes }),

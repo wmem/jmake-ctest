@@ -6,7 +6,7 @@ import { CautestError } from "../model/error.js";
 import { effectiveEnvironment } from "../runtime/environment.js";
 import { runCommand } from "../runtime/process.js";
 import { defineStep } from "../workflow/step.js";
-import { executeScriptTest, isScriptTest } from "../system/script-test.js";
+import { defineScriptTest, executeScriptTest, isScriptTest } from "../system/script-test.js";
 
 function safeName(file: string): string { return path.basename(file).replace(/\.[^.]+$/u, "").replace(/[^A-Za-z0-9_-]/gu, "-"); }
 
@@ -27,8 +27,9 @@ export function scriptSystemTestJob(input: ScriptSystemTestJobInput): TestJob {
   const step = defineStep({ kind: "scriptSystemRun", name, phase: "run", details: { file: input.file, caseTimeoutMs: input.caseTimeoutMs ?? 30_000 }, ...(input.stepTimeoutMs === undefined ? {} : { timeoutMs: input.stepTimeoutMs }), async execute(context) {
     const file = path.resolve(context.project.configDir, input.file);
     const loaded = await import(`${pathToFileURL(file).href}?cautest=${Date.now()}`) as { default?: unknown };
-    if (isScriptTest(loaded.default)) {
-      const group = await executeScriptTest(loaded.default, {
+    const exported=typeof loaded.default==='function'?defineScriptTest(loaded.default as Parameters<typeof defineScriptTest>[0]):loaded.default;
+    if (isScriptTest(exported)) {
+      const group = await executeScriptTest(exported, {
         name,
         caseTimeoutMs: input.caseTimeoutMs ?? 30_000,
         env: context.job.env,
@@ -48,7 +49,7 @@ export function scriptSystemTestJob(input: ScriptSystemTestJobInput): TestJob {
       });
       return { outcome: group.cases.some((item) => item.status === "FAIL" || item.status === "ERROR") ? "FAIL" : "SUCCESS", testResults: [group] };
     }
-    const definition = loaded.default as Partial<ScriptSystemTestDefinition> | undefined;
+    const definition = exported as Partial<ScriptSystemTestDefinition> | undefined;
     if (definition === undefined || !Array.isArray(definition.cases) || definition.cases.length === 0) throw new CautestError(`Script Test ${input.file} 必须导出非空 cases[]`, { code: "config_error" });
     const names = new Set<string>();
     const cases: TestCaseResult[] = [];

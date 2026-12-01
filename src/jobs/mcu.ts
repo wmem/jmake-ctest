@@ -1,3 +1,4 @@
+import {assertCurrentProduct} from '../jmake/scope.js';
 import {markBuiltin} from "../jmake/descriptors.js";
 import {hashBytes, stableSerialize} from "../cache/fingerprint.js";
 import {withBuildLock} from "../cache/build-lock.js";
@@ -107,6 +108,7 @@ export function mcuRuntimeSteps(input: Omit<McuCTestJobInput, "firmware">, optio
       options.onProvision?.(context);
       const artifact = options.artifact(context);
       if (artifact === undefined) throw new CautestError("Firmware Artifact 不存在", { code: "provision_error" });
+      assertCurrentProduct(artifact.path);
       const boardInput = input.board;
       const kind = boardInput?.kind ?? "simulated";
       const adapter = boardInput?.kind === "external" ? boardInput.adapter : new SimulatedMcuBoard(boardInput?.kind === "simulated" ? boardInput : {});
