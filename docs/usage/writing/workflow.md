@@ -1,6 +1,5 @@
 {% section id="jmake-ctest:use:writing:workflow" title="Workflow、扩展 Step 与资源清理" %}
 
-来源适配：保留上游 b9cce34 / 导入 106f3f2 的 Workflow 技术语义；示例改为 `jmake.js` 的延迟 `ctest.jobs(f)`。普通项目先声明多个独立 Job，再用 ID/level/tag/collection/environment 选择；多个能力确实共享状态、超时和失败传播时再组合。
 
 ## 固定阶段与失败策略
 

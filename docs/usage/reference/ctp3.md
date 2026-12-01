@@ -1,7 +1,6 @@
 {% section id="jmake-ctest:use:reference:ctp3" title="CTP3 行协议" %}
 
-来源适配：保留上游 Cautest b9cce34、导入提交 106f3f2 的 `docs/usage/reference/ctp3.md` 技术内容；配置/分发入口已按 jmake-ctest 0.1.0 适配，C Runtime/CTP3 语义保持。
-CTP3 是 Cautest Host 与 C Target 共用的有序文本协议。当前版本为 `3.1`：Major 不同直接拒绝，Minor 由具体能力和事件格式约束。它运行在可靠、保序、不重复的字节流上；Pipe、UML Control Endpoint 和由 Board Adapter 管理恢复的串口都可以承载。
+CTP3 是 jmake-ctest Host 与 C Target 共用的有序文本协议。当前版本为 `3.1`：Major 不同直接拒绝，Minor 由具体能力和事件格式约束。它运行在可靠、保序、不重复的字节流上；Pipe、UML Control Endpoint 和由 Board Adapter 管理恢复的串口都可以承载。
 
 连接按 `HELLO → LIST → CASE/SUITE execution → BYE` 推进。HELLO 返回 Protocol、Build ID、Boot ID 与收发 Line 上限；Host 可以同时约束 Build ID 和 Boot ID。
 

@@ -1,6 +1,7 @@
 {% section id="jmake-ctest:use:scenarios:mcu-real" title="在真实 MCU 上运行 C 测试" %}
 
-来源适配：保留上游 Cautest b9cce34、导入提交 106f3f2 的 `docs/usage/scenarios/mcu-real.md` 技术内容；配置/分发入口已按 jmake-ctest 0.1.0 适配，C Runtime/CTP3 语义保持。
+本页说明产品固件与 Board Adapter 的接入合同，并保留 GD32 历史样本的条件。当前真实编程、读回、串口及控制线验收仍为 **E BLOCKED**；Host 模型和 ARM 编译不代表板卡通过。
+
 真实 MCU 接入分为 C 测试运行时、板端移植和主机 Board Adapter。断言、Fixture、Registry 和 CTP3 使用同一份 C 代码；板端提供接收和发送回调，主机负责构建、烧录、复位及串口连接。这些职责由项目构建系统管理，也不要求被测产品使用 Cmlib 或 RT-Thread。
 
 ## 板端只移植收发和启动
@@ -15,7 +16,7 @@ JS 构建集成也可用 `resolveCautestC({ platform: "mcu" })` 获取这三个�
 
 ### 必须提供什么，是否需要 malloc
 
-Cautest 不要求实现 `malloc/free`、线程、锁、文件或时钟移植接口。平台必须提供两个回调，并配置 Registry、Workspace、Build ID 和 Boot ID：
+jmake-ctest 不要求实现 `malloc/free`、线程、锁、文件或时钟移植接口。平台必须提供两个回调，并配置 Registry、Workspace、Build ID 和 Boot ID：
 
 ```c {% process=false %}
 long read(void *context, unsigned char *data, unsigned long capacity);
@@ -30,7 +31,7 @@ Workspace 使用 `CAUTEST_WORKSPACE` / `CAUTEST_WORKSPACE_INIT` 定义，Fixture
 
 Runtime 内部接收缓冲区与 Workspace 分开保存。协议配置在初始化时复制，Registry、Workspace、身份字符串和回调 context 指向的对象仍须在会话期间有效。运行中不要从其他线程并发修改它们。
 
-如果用例调用 RT-Thread 动态创建线程、创建 IPC 对象或测试堆内存，这些被测接口仍依赖 RT-Thread 的正常内存配置。这不是 Cautest 要求的 malloc 移植。`protocol.run_instance` 是可选高级执行回调，普通接入保持空值即可；它不要求平台先实现抢占或故障隔离。
+如果用例调用 RT-Thread 动态创建线程、创建 IPC 对象或测试堆内存，这些被测接口仍依赖 RT-Thread 的正常内存配置。这不是 jmake-ctest 要求的 malloc 移植。`protocol.run_instance` 是可选高级执行回调，普通接入保持空值即可；它不要求平台先实现抢占或故障隔离。
 
 `poll()` 每次最多接收一批数据，调用方可放在裸机主循环或独立 RTOS 线程中。空闲时如何等待、初始化时钟和 GPIO/UART、发生错误后如何复位，由平台决定。收到 BYE 后重新初始化即可接受下一次会话；收发错误保持 ERROR，修复底层连接后显式重新初始化。协议串口不能同时输出 Shell 或普通 printf；测试日志使用 `CAUTEST_LOG_*`。
 
@@ -40,7 +41,7 @@ Runtime 内部接收缓冲区与 Workspace 分开保存。协议配置在初始�
 
 ## 集成到保留 RTOS 和真实驱动的测试固件
 
-测试固件可以保留产品的 RTOS、HAL、驱动和组件，启动后在线程中运行 Cautest；无需把产品改成裸机示例。UART 专供协议使用，应用 Shell 和普通串口打印不能争用这条通道。测试日志用 `CAUTEST_LOG_*` 返回 Host，普通应用日志使用另一条通道或在测试固件中关闭。
+测试固件可以保留产品的 RTOS、HAL、驱动和组件，启动后在线程中运行 jmake-ctest；无需把产品改成裸机示例。UART 专供协议使用，应用 Shell 和普通串口打印不能争用这条通道。测试日志用 `CAUTEST_LOG_*` 返回 Host，普通应用日志使用另一条通道或在测试固件中关闭。
 
 平台先初始化内核和设备，再准备 Runtime 并启动测试线程。UART 中断只写入接收缓冲区、唤醒线程；`cautest_mcu_poll()` 和断言在线程上下文运行。暂无输入时，线程应等待接收事件或适当让出 CPU，避免忙轮询使其他线程无法调度。
 
@@ -48,7 +49,7 @@ Runtime 内部接收缓冲区与 Workspace 分开保存。协议配置在初始�
 
 按模块组织普通 `test*.c`，例如 `tests/rtos/test_thread.c`、`tests/rtos/test_semaphore.c`、`tests/flash/test_flash.c`，再用 Registry 汇总 Suite。
 
-测试可移植 HAL 时调用 HAL 接口，直接验证 `rt_*` 时把用例归入 RT-Thread 专属 Suite；Cautest 公共运行时不包含这些系统或驱动依赖。
+测试可移植 HAL 时调用 HAL 接口，直接验证 `rt_*` 时把用例归入 RT-Thread 专属 Suite；jmake-ctest 公共运行时不包含这些系统或驱动依赖。
 
 Fixture 的 setup/teardown 为每个测试准备和释放线程、IPC 及设备状态。外部 Flash 测试在板配置指定的测试区域内擦除、写入、读回；固件注册并启用该 Suite 时，必须具备对应硬件及驱动。不能把未接硬件描述为已经通过。完整测试是运行本测试固件注册且配置选中的用例，不会自动发现或验证板上的全部外设。
 
@@ -68,9 +69,9 @@ Build ID 是固件协议标识，不是文件内容摘要。Boot ID 应能区分
 
 已烧好并正在运行的测试固件，可用直接 `session serial` 连接，见 [CLI Direct Session](../reference/cli.md#direct-session)。它不构建、烧录或复位，也不加载 Board Adapter。
 
-但当前通用串口实现只通过 stty 配置串口，没有 CH340 的 DTR/RTS/HUPCL 策略；对于下文所述的特殊控制线接线，不能直接认定该入口可用。普通应用仅能通过 UART/Shell 交互，也不等于已经包含 Cautest Registry 和协议服务。
+但当前通用串口实现只通过 stty 配置串口，没有 CH340 的 DTR/RTS/HUPCL 策略；对于下文所述的特殊控制线接线，不能直接认定该入口可用。普通应用仅能通过 UART/Shell 交互，也不等于已经包含 jmake-ctest Registry 和协议服务。
 
-## GD32F427 示例
+## GD32F427 接入样本（当前实机未验收）
 
 `examples/mcu-gd32/` 使用 Make 直接交叉编译，复用 GD32 MSP 中的原厂库、原厂裸机启动代码、链接脚本、原始 Pack 和烧录/串口工具。
 
@@ -78,7 +79,7 @@ Build ID 是固件协议标识，不是文件内容摘要。Boot ID 应能区分
 
 更换 MCU 时保留公共运行时和通用测试，替换板端移植与主机下载方式。
 
-运行前需要已准备好的 Cautest `dist`、Make、`arm-none-eabi-gcc`、uv 和带 pyOCD/pyelftools 的 Python。通过 `MSP_DIR` 明确指定已准备好的 GD32 MSP 路径。
+运行前需要已准备好的 jmake-ctest `dist`、Make、`arm-none-eabi-gcc`、uv 和带 pyOCD/pyelftools 的 Python。通过 `MSP_DIR` 明确指定已准备好的 GD32 MSP 路径。
 
 `PYOCD_PYTHON` 可指定已有 Python，未指定时从 pyOCD 可执行文件的 shebang 定位，不自动安装依赖。
 
@@ -87,6 +88,8 @@ Build ID 是固件协议标识，不是文件内容摘要。Boot ID 应能区分
 默认 CH340 接线使用 DTR asserted、RTS deasserted；串口复用 MSP 的 `serial_port`，关闭时清除 HUPCL。其他板的控制线策略应修改传给 Adapter 的 `serial.board_control`。
 
 这些命令会烧录测试固件，替换当前应用。请先保存需要恢复的固件：
+
+下面命令中的 `examples/...` 相对本插件源码仓库根目录；使用发行包创建自己的工程时，按[README](../../../README.md)放置文件和安装模块。
 
 ```sh {% process=false %}
 cd examples/mcu-gd32
@@ -105,7 +108,6 @@ INJECT_FAILURE=1 jmake ctest run gd32.real
 烧录依次尝试 1 MHz、100 kHz，并读回验证；复位及 nonce 写入固定使用已验证的 100 kHz。桥接进程在整轮测试持有探针锁和串口独占，退出后释放。
 
 结构化报告在示例 `build/.ctest/results/`，下载及读回记录在 `.cautest/board/flash-*/`。实际执行范围与结果见真实 GD32 验证记录（源码仓库）（上游源码历史资料）。
-
 
 
 {% /section %}

@@ -1,7 +1,6 @@
 {% section id="jmake-ctest:use:reference:c-test-api" title="C Test API" %}
 
-来源适配：保留上游 Cautest b9cce34、导入提交 106f3f2 的 `docs/usage/reference/c-test-api.md` 技术内容；配置/分发入口已按 jmake-ctest 0.1.0 适配，C Runtime/CTP3 语义保持。
-本文是 Cautest C 测试模型的开发者参考。测试作者的渐进式写法见[编写 C 测试](../writing/c-tests.md)；宏、结构体和 ABI 的最终权威定义是仓库中的 `assets/cautest-c/include/cautest/cautest.h` 与 `version.h`。
+本文是 jmake-ctest C 测试模型的开发者参考。测试作者的渐进式写法见[编写 C 测试](../writing/c-tests.md)；宏、结构体和 ABI 的最终权威定义是仓库中的 `assets/cautest-c/include/cautest/cautest.h` 与 `version.h`。
 
 ## 描述符与注册
 

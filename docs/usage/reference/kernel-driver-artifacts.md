@@ -1,10 +1,9 @@
 {% section id="jmake-ctest:use:reference:kernel-driver-artifacts" title="Kernel/Driver 角色、上下文与静态 Guest" %}
 
-来源适配：上游 b9cce34 的 Kernel/Driver artifact 集成职责保留，构建来源改为公开 Core Target/Rule 与 JmakeBuildProvider。执行仍使用原 guestagent、rootfs、CTP Session 和资源清理。
 
 ## 同一 Environment 与两条路线
 
-Kernel 源码 Job：Environment → Cautest Kernel Runtime → 生成测试 `.ko` → rootfs → 客体 Kernel CTP endpoint。Driver 源码 Job：Environment → 可选 probe/多个Driver `.ko` → 静态Guest ELF → rootfs → Guest endpoint。每个 Job 独立启动、清理 UML，共享文件不等于共享VM会话。
+Kernel 源码 Job：Environment → jmake-ctest Kernel Runtime → 生成测试 `.ko` → rootfs → 客体 Kernel CTP endpoint。Driver 源码 Job：Environment → 可选 probe/多个Driver `.ko` → 静态Guest ELF → rootfs → Guest endpoint。每个 Job 独立启动、清理 UML，共享文件不等于共享VM会话。
 
 普通 artifact Job 只消费所声明目标/角色，构建请求成功和物理角色确认先于 rootfs/运行。普通 @jmake/linux 生产者导出 ko、symvers、abi，abi 包含实际 kernelDir/release/arch、各module的ko/vermagic/ELF machine；metadata.linux 与当前abi/选中ko/symvers互相一致才接受。需要额外符号时在生产目标显式 symbolDeps/extraSymbols 声明，消费Driver refs按加载顺序给出。
 

@@ -45,7 +45,7 @@ The actual Xmake reparses configuration in a single interpreter: registries rese
 
 `_PRIVATE._CURFILE` supplies the original Lua filename; declaration ordinal is not a line number. The automatic configuration loader also restores the interpreter's file/scope state after a Lua load error. These Xmake 3.1.1 dependencies remain confined to the adapter entry.
 
-Current configuration selection and compatibility rules are described in [Xmake usage](../../usage/integration/xmake.md), with real regression coverage in [`test/xmake-config.test.js`](../sources.mdoc#cautest:source:test:xmake-config:test:js).
+The historical configuration selection and compatibility rules are described in [archived Xmake usage](usage-cautest-baseline/integration/xmake.md), with real regression coverage in [`test/xmake-config.test.js`](../sources.mdoc#cautest:source:test:xmake-config:test:js).
 
 The first full run exposed a pre-existing test race: npm pack's prepare wrote
 to the shared dist while parallel tests imported it. The npm test now copies

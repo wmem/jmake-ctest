@@ -1,9 +1,10 @@
 {% section id="jmake-ctest:use:scenarios:native-c" title="运行 Native C 测试" %}
 
-来源适配：保留上游 Cautest b9cce34、导入提交 106f3f2 的 `docs/usage/scenarios/native-c.md` 技术内容；配置/分发入口已按 jmake-ctest 0.1.0 适配，C Runtime/CTP3 语义保持。
-Native C Test 适合在开发机直接编译和运行的 C 代码。Cautest 会生成 Registry 和程序入口，把产品源码、测试源码及 C Runtime 编译为本机程序，再通过 CTP3 收集 Suite、Case、Assertion 和日志。它不适合必须依赖 Kernel API、真实 Driver 或硬件外设的代码。
+Native C Test 适合在开发机直接编译和运行的 C 代码。jmake-ctest 会生成 Registry 和程序入口，把产品源码、测试源码及 C Runtime 编译为本机程序，再通过 CTP3 收集 Suite、Case、Assertion 和日志。它不适合必须依赖 Kernel API、真实 Driver 或硬件外设的代码。
 
 最小 Job 只要求 ID 和至少一个测试源码：
+
+下列 Job 片段放在 `ctest.jobs(f)` 中，从 `f` 取得同名构造器。安装与完整空工程入口见[README](../../../README.md)。
 
 ```js {% process=false %}
 nativeCTestJob({
@@ -34,7 +35,7 @@ examples/c-lib/
 ```js
 // jmake.js
 import {exampleMathJob} from './jobs.mjs';
-export const install={modules:{'jmake-ctest':process.env.JMAKE_CTEST_PACKAGE??'file:../..'}};
+export const install={modules:{'jmake-ctest':process.env.JMAKE_CTEST_TGZ}};
 export const ctest={jobs:f=>[exampleMathJob(f)]};
 export default()=>{};
 ```
@@ -59,7 +60,7 @@ export function exampleMathJob(f, baseDir = ".") {
 
 ```
 
-测试文件用 `CAUTEST_CASE` 声明 Case，用 `CAUTEST_SUITE` 组合 Case。Cautest 根据 `suites` 自动生成 Registry，因此不需要手写 `main()`：
+测试文件用 `CAUTEST_CASE` 声明 Case，用 `CAUTEST_SUITE` 组合 Case。jmake-ctest 根据 `suites` 自动生成 Registry，因此不需要手写 `main()`：
 
 ```c {% process=false %}
 #include <cautest/cautest.h>
@@ -77,6 +78,8 @@ CAUTEST_SUITE(example_math, CAUTEST_CASE_ENTRY(adds_two_numbers));
 ```
 
 安装本插件后运行示例：
+
+下面命令中的 `examples/...` 相对本插件源码仓库根目录；使用发行包创建自己的工程时，按[README](../../../README.md)放置文件和安装模块。
 
 ```bash {% process=false %}
 cd examples/c-lib
@@ -96,8 +99,5 @@ jmake ctest run unit.example-math
 
 组件测试仍使用 `nativeCTestJob()`，只需把 `level` 设为 `"component"` 并增加相应产品输入。`nativeCTestJob()` → `NativeCTestJobInput` → `dist/config/schema/native.d.ts`；公共 Job 字段位于 `common.d.ts`。完整索引见[配置 API 索引](../reference/config.md)。
 
-
-
-本页简短构造器片段在 `ctest.jobs(f)` 中使用，先从 `f` 取得同名函数；完整工程入口见对应 `examples/` 的 `jmake.js`。源码 build Step 经过完整 Core 请求确认后运行，详情见[产物交接](../build-provider.md)。
 
 {% /section %}

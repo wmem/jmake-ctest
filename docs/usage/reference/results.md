@@ -1,6 +1,5 @@
 {% section id="jmake-ctest:use:reference:results" title="结果目录与 Reporter" %}
 
-来源适配：保留上游 Cautest b9cce34、导入提交 106f3f2 的 `docs/usage/reference/results.md` 技术内容；配置/分发入口已按 jmake-ctest 0.1.0 适配，C Runtime/CTP3 语义保持。
 预检通过并开始执行后，每次 `run` 在 `<defaults.resultDir>/<run-id>` 建立独立目录。
 
 实时进度写 stderr；`--json` 的 stdout 只返回带 CLI Schema Version 的紧凑索引，包含 `command`、`runId`、`status`、`configHash`、`resultDir` 以及 Result、Summary、Failures 路径。
@@ -69,7 +68,7 @@ JUnit 将这些步骤映射为带 `workflowStep=true` 属性的 testcase，保�
 
 Artifact 指向具体构建产物、日志、Coverage 或外部报告，并携带 fingerprint、Build ID 与必要 metadata。路径属于本次结果目录或明确的受管缓存目录。
 
-Resource 快照会移除不可序列化 Handle，只保留 kind、name、owner、状态和诊断。Job 结束时 owned Resource 已由 Cleanup 关闭；borrowed Resource 不由 Cautest 释放。
+Resource 快照会移除不可序列化 Handle，只保留 kind、name、owner、状态和诊断。Job 结束时 owned Resource 已由 Cleanup 关闭；borrowed Resource 不由 jmake-ctest 释放。
 
 退出码与 JSON stdout/stderr 契约见 [jmake ctest 命令参考](cli.md)。结果异常或缺少日志时从[故障排查](../troubleshooting.md)继续。
 

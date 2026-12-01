@@ -2,7 +2,7 @@
 export default {
   projectId: 'jmake-ctest',
   title: 'jmake-ctest 使用与开发参考',
-  documents: ['docs/index.mdoc', 'docs/usage', 'docs/development/jmake-migration.md', 'docs/development/manual-migration.md'],
+  documents: ['docs/index.mdoc', 'docs/usage', 'docs/development/jmake-migration.md', 'docs/development/manual-migration.md', 'docs/agent/routes.md'],
   data: {objects: [], relations: []},
-  output: {html: 'output/index.html'},
+  output: {html: 'docs/preview/index.html'},
 };

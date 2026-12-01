@@ -1,9 +1,10 @@
 {% section id="jmake-ctest:use:scenarios:linux-driver-abi" title="运行 Linux Driver ABI 与 Probe 测试" %}
 
-来源适配：保留上游 Cautest b9cce34、导入提交 106f3f2 的 `docs/usage/scenarios/linux-driver-abi.md` 技术内容；配置/分发入口已按 jmake-ctest 0.1.0 适配，C Runtime/CTP3 语义保持。
-Driver ABI Test 会真实构建并加载产品 Driver，在 UML Guest Userspace 运行 C Test，通过设备节点验证公开 ABI。需要观察 Driver 内部事件时，可以同时启用 Cautest test-only Probe。它适合接口集成测试，不替代只针对内部算法的 [Driver Unit Test](linux-driver-unit.md)。
+Driver ABI Test 会真实构建并加载产品 Driver，在 UML Guest Userspace 运行 C Test，通过设备节点验证公开 ABI。需要观察 Driver 内部事件时，可以同时启用 jmake-ctest test-only Probe。它适合接口集成测试，不替代只针对内部算法的 [Driver Unit Test](linux-driver-unit.md)。
 
 最小 Job 需要 UML Environment、至少一个 Driver Module 和一个 Guest 测试源码：
+
+下列 Job 片段放在 `ctest.jobs(f)` 中，从 `f` 取得同名构造器。安装与完整空工程入口见[README](../../../README.md)。
 
 ```js {% process=false %}
 driverAbiCTestJob({
@@ -36,7 +37,7 @@ examples/linux-driver/
 ```js
 // jmake.js
 import {driverAbiJob} from './jobs.mjs';
-export const install={modules:{'jmake-ctest':process.env.JMAKE_CTEST_PACKAGE??'file:../..'}};
+export const install={modules:{'jmake-ctest':process.env.JMAKE_CTEST_TGZ}};
 export const ctest={jobs:f=>[driverAbiJob(f)]};
 export default()=>{};
 ```
@@ -77,9 +78,11 @@ export function driverAbiJob(f, baseDir = ".") {
 
 ```
 
-`probe: {}` 让 Cautest 构建 Probe Module，并向 Driver Kbuild 注入 `CONFIG_CAUTEST=y` 和 `CAUTEST_C_ROOT`。示例 Makefile 只在该开关启用时包含 Probe Header，因此正常产品构建不依赖 Cautest。
+`probe: {}` 让 jmake-ctest 构建 Probe Module，并向 Driver Kbuild 注入 `CONFIG_CAUTEST=y` 和 `CAUTEST_C_ROOT`。示例 Makefile 只在该开关启用时包含 Probe Header，因此正常产品构建不依赖 jmake-ctest。
 
 设置源码树并执行：
+
+下面命令中的 `examples/...` 相对本插件源码仓库根目录；使用发行包创建自己的工程时，按[README](../../../README.md)放置文件和安装模块。
 
 ```bash {% process=false %}
 export KERNEL_SRC=/path/to/linux
@@ -91,7 +94,7 @@ jmake ctest plan integration.example-driver
 jmake ctest run integration.example-driver
 ```
 
-成功结果包含 Kernel、Probe Module、多源码产品 Driver、Guest Program、Rootfs、UML 日志，以及 `driver_api/read_reaches_driver_boundary`、`driver_contract/rejects_short_read_buffer`。Guest Test 的 Registry 和 `main()` 由 Cautest 生成，不需要 Guest Makefile。
+成功结果包含 Kernel、Probe Module、多源码产品 Driver、Guest Program、Rootfs、UML 日志，以及 `driver_api/read_reaches_driver_boundary`、`driver_contract/rejects_short_read_buffer`。Guest Test 的 Registry 和 `main()` 由 jmake-ctest 生成，不需要 Guest Makefile。
 
 同一个 Driver ABI 和 Guest 生命周期下可以继续增加 Driver Kbuild 源码、Guest 测试文件和 Suite；设备、Kernel 配置、加载顺序或 CI 选择边界不同时再拆 Job。通用规则见[组织典型项目](../writing/project-organization.md)。
 
@@ -107,8 +110,5 @@ CLI 的 `--run-timeout` 只控制 Guest 中的 C Test Run，不能解决 Kernel�
 
 Probe ABI 以 `assets/cautest-c/platform/linux-kernel/include/cautest/probe.h` 和 `assets/cautest-c/agent/uml-guest-agent/probe_client.h` 为准，完整映射见[配置 API 索引](../reference/config.md)。
 
-
-
-本页简短构造器片段在 `ctest.jobs(f)` 中使用，先从 `f` 取得同名函数；完整工程入口见对应 `examples/` 的 `jmake.js`。源码 build Step 经过完整 Core 请求确认后运行，详情见[产物交接](../build-provider.md)。
 
 {% /section %}

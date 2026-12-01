@@ -1,6 +1,5 @@
 {% section id="jmake-ctest:use:writing:c-tests" title="编写 C 测试" %}
 
-来源适配：保留上游 Cautest b9cce34、导入提交 106f3f2 的 `docs/usage/writing/c-tests.md` 技术内容；配置/分发入口已按 jmake-ctest 0.1.0 适配，C Runtime/CTP3 语义保持。
 Native、Kernel UML、Driver Guest 和 MCU/Freestanding 使用同一套 C Test 语义。普通测试从 `#include <cautest/cautest.h>` 开始，先写 Case，再把 Case 组合为 Suite；对应 Job 负责选择 Registry 的生成或接入方式。
 
 ## 从 Case 和 Suite 开始
@@ -93,7 +92,7 @@ CAUTEST_SUITE(addition,
 
 ## 使用 Fixture
 
-Fixture 的内存来自 Cautest Workspace，不使用动态分配。先定义类型和 setup/teardown 回调，再用 `CAUTEST_FIXTURE()` 声明：
+Fixture 的内存来自 jmake-ctest Workspace，不使用动态分配。先定义类型和 setup/teardown 回调，再用 `CAUTEST_FIXTURE()` 声明：
 
 ```c {% process=false %}
 struct counter_fixture { int value; };

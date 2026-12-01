@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="cautest" tests="1"><testsuite name="math" tests="1" failures="0" errors="0" skipped="0" time="0.362085"><properties><property name="description" value=""/></properties><testcase classname="math" name="add" time="0.000000"><properties><property name="description" value=""/><property name="expectedBehavior" value=""/><property name="suiteDescription" value=""/></properties></testcase></testsuite></testsuites>

@@ -1,0 +1,57 @@
+jmake-ctest [jmake-ctest / jmake-ctest:home]
+  按任务使用 jmake-ctest [jmake-ctest / jmake-ctest:use:index]
+    当前构建请求与产物角色 [jmake-ctest / jmake-ctest:use:build-provider]
+      共享静态 Target [标题 docs/usage/build-provider.md:14]
+      源码 Job 的临时构建 [标题 docs/usage/build-provider.md:32]
+      MCU/RTOS 的公共 Runtime 片段 [标题 docs/usage/build-provider.md:36]
+      非 CTP 产物 [标题 docs/usage/build-provider.md:60]
+    命令 [jmake-ctest / jmake-ctest:use:commands]
+      查询、运行和清理 [标题 docs/usage/commands.md:5]
+      选择与报告选项 [标题 docs/usage/commands.md:19]
+      退出码 [标题 docs/usage/commands.md:35]
+    理解 Job、Workflow 和 Case [jmake-ctest / jmake-ctest:use:overview]
+      从配置到结果 [标题 docs/usage/overview.md:5]
+      Step 的失败和资源归属 [标题 docs/usage/overview.md:18]
+      Suite、Case 与两类选择 [标题 docs/usage/overview.md:24]
+      配置和结果的边界 [标题 docs/usage/overview.md:30]
+    查询参考 [jmake-ctest / jmake-ctest:use:reference:index]
+      C Test API [jmake-ctest / jmake-ctest:use:reference:c-test-api]（另有 8 个子项）
+      版本与兼容范围 [jmake-ctest / jmake-ctest:use:reference:changelog]
+      命令参考 [jmake-ctest / jmake-ctest:use:reference:cli]（另有 3 个子项）
+      配置 API 索引 [jmake-ctest / jmake-ctest:use:reference:config]（另有 5 个子项）
+      GCOV 覆盖率与源映射 [jmake-ctest / jmake-ctest:use:reference:coverage]（另有 4 个子项）
+      CTP3 行协议 [jmake-ctest / jmake-ctest:use:reference:ctp3]（另有 4 个子项）
+      Kernel/Driver 角色、上下文与静态 Guest [jmake-ctest / jmake-ctest:use:reference:kernel-driver-artifacts]（另有 3 个子项）
+      结果目录与 Reporter [jmake-ctest / jmake-ctest:use:reference:results]（另有 5 个子项）
+      选择 Job、集合与执行环境 [jmake-ctest / jmake-ctest:use:reference:selection]（另有 2 个子项）
+      公开接口与示例定位 [jmake-ctest / jmake-ctest:use:reference:sources]
+    场景 [jmake-ctest / jmake-ctest:use:scenarios:index]
+      在 Kernel UML 中运行 C 测试 [jmake-ctest / jmake-ctest:use:scenarios:kernel-uml]
+      运行 Linux Driver ABI 与 Probe 测试 [jmake-ctest / jmake-ctest:use:scenarios:linux-driver-abi]
+      运行 Linux Driver 源码关联单元测试 [jmake-ctest / jmake-ctest:use:scenarios:linux-driver-unit]
+      在真实 MCU 上运行 C 测试 [jmake-ctest / jmake-ctest:use:scenarios:mcu-real]（另有 4 个子项）
+      使用主机模拟运行 MCU C 测试 [jmake-ctest / jmake-ctest:use:scenarios:mcu-simulated]
+      运行 Native C 测试 [jmake-ctest / jmake-ctest:use:scenarios:native-c]
+      运行 Script System Test [jmake-ctest / jmake-ctest:use:scenarios:system-script]
+    按阶段定位故障 [jmake-ctest / jmake-ctest:use:troubleshooting]
+    编写与组织 [jmake-ctest / jmake-ctest:use:writing:index]
+      编写 C 测试 [jmake-ctest / jmake-ctest:use:writing:c-tests]（另有 7 个子项）
+      多文件、Factory、命名空间与测试边界 [jmake-ctest / jmake-ctest:use:writing:project-organization]（另有 2 个子项）
+      Workflow、扩展 Step 与资源清理 [jmake-ctest / jmake-ctest:use:writing:workflow]（另有 5 个子项）
+  development [目录分组]
+    Jmake CTest capability and test migration map [标题 docs/development/jmake-migration.md:1]
+      Capability boundaries [标题 docs/development/jmake-migration.md:5]
+      Frozen provider seam [标题 docs/development/jmake-migration.md:24]
+      Source-building seam and public API dependency [标题 docs/development/jmake-migration.md:38]
+      Per-baseline-file disposition [标题 docs/development/jmake-migration.md:56]
+    用户手册保留与入口适配 [标题 docs/development/manual-migration.md:1]
+  agent [目录分组]
+    维护任务路由 [jmake-ctest / jmake-ctest:agent:routes]
+      按任务定位文档、源码和测试 [标题 docs/agent/routes.md:3]（另有 1 个子项）
+jmake-ctest [标题 README.md:1]
+  快速配置 [标题 README.md:5]
+  执行命令 [标题 README.md:44]
+  API 与限制 [标题 README.md:55]
+  排障 [标题 README.md:63]
+  测试与文档 [标题 README.md:69]
+CTest 直接复用基线 [标题 COPY-BASELINE.md:1]

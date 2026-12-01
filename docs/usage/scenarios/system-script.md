@@ -1,9 +1,10 @@
 {% section id="jmake-ctest:use:scenarios:system-script" title="运行 Script System Test" %}
 
-来源适配：保留上游 Cautest b9cce34、导入提交 106f3f2 的 `docs/usage/scenarios/system-script.md` 技术内容；配置/分发入口已按 jmake-ctest 0.1.0 适配，C Runtime/CTP3 语义保持。
 Script System Test 适合从进程外部验证服务、CLI 或系统集成行为。Workflow 可以启动被测进程、等待 Ready 条件、执行 JavaScript Case，最后无论成功或失败都收集日志并清理资源。
 
 只执行已有 Script Test 文件时，最小 Job 是：
+
+下列 Job 片段放在 `ctest.jobs(f)` 中，从 `f` 取得同名构造器。安装与完整空工程入口见[README](../../../README.md)。
 
 ```js {% process=false %}
 scriptSystemTestJob({
@@ -28,7 +29,7 @@ examples/system-script/
 ```js
 // jmake.js
 import {systemExampleJob} from './jobs.mjs';
-export const install={modules:{'jmake-ctest':process.env.JMAKE_CTEST_PACKAGE??'file:../..'}};
+export const install={modules:{'jmake-ctest':process.env.JMAKE_CTEST_TGZ}};
 export const ctest={jobs:f=>[systemExampleJob(f)]};
 export default()=>{};
 ```
@@ -89,6 +90,8 @@ export default async ({ test, signal, env }) => {
 
 运行示例：
 
+下面命令中的 `examples/...` 相对本插件源码仓库根目录；使用发行包创建自己的工程时，按[README](../../../README.md)放置文件和安装模块。
+
 ```bash {% process=false %}
 cd examples/system-script
 jmake ctest doctor
@@ -103,8 +106,5 @@ jmake ctest run system.example-api
 
 `scriptSystemTestJob()` → `ScriptSystemTestJobInput` → `dist/config/schema/system.d.ts`；`defineScriptTest()` 和 System Step 位于 `dist/config/index.d.ts` 导出的相应声明文件，完整映射见[配置 API 索引](../reference/config.md)。
 
-
-
-本页简短构造器片段在 `ctest.jobs(f)` 中使用，先从 `f` 取得同名函数；完整工程入口见对应 `examples/` 的 `jmake.js`。源码 build Step 经过完整 Core 请求确认后运行，详情见[产物交接](../build-provider.md)。
 
 {% /section %}

@@ -1,9 +1,10 @@
 {% section id="jmake-ctest:use:scenarios:mcu-simulated" title="使用主机模拟运行 MCU C 测试" %}
 
-来源适配：保留上游 Cautest b9cce34、导入提交 106f3f2 的 `docs/usage/scenarios/mcu-simulated.md` 技术内容；配置/分发入口已按 jmake-ctest 0.1.0 适配，C Runtime/CTP3 语义保持。
 MCU Host Simulation 用本机进程模拟 Firmware 与 Board Transport，适合先验证 Freestanding C Test、CTP3 分片、筛选和重连行为。它不验证真实编译器、Flash、串口或硬件外设；接入真实 Board 时需要项目实现 `McuBoardAdapter`。
 
 最小 Host 模拟 Job 只要求输出路径和至少一个 Firmware 源码：
+
+下列 Job 片段放在 `ctest.jobs(f)` 中，从 `f` 取得同名构造器。安装与完整空工程入口见[README](../../../README.md)。
 
 ```js {% process=false %}
 mcuCTestJob({
@@ -30,12 +31,12 @@ examples/mcu-sim/
     └── registry.c
 ```
 
-配置让 Cautest 构建 Host 模拟 Firmware，并运行两个 Case：
+配置让 jmake-ctest 构建 Host 模拟 Firmware，并运行两个 Case：
 
 ```js
 // jmake.js
 import {mcuSimJob} from './jobs.mjs';
-export const install={modules:{'jmake-ctest':process.env.JMAKE_CTEST_PACKAGE??'file:../..'}};
+export const install={modules:{'jmake-ctest':process.env.JMAKE_CTEST_TGZ}};
 export const ctest={jobs:f=>[mcuSimJob(f)]};
 export default()=>{};
 ```
@@ -74,6 +75,8 @@ CAUTEST_REGISTRY(cautest_mcu_registry,
 
 运行示例：
 
+下面命令中的 `examples/...` 相对本插件源码仓库根目录；使用发行包创建自己的工程时，按[README](../../../README.md)放置文件和安装模块。
+
 ```bash {% process=false %}
 cd examples/mcu-sim
 jmake ctest doctor
@@ -92,8 +95,5 @@ Build ID 独立于固件内容，Host 模拟构建通过 Make/depfile 判断增�
 
 `mcuCTestJob()` → `McuCTestJobInput` → `dist/config/schema/mcu.d.ts`，Board Adapter 也定义在同一文件；完整映射见[配置 API 索引](../reference/config.md)。
 
-
-
-本页简短构造器片段在 `ctest.jobs(f)` 中使用，先从 `f` 取得同名函数；完整工程入口见对应 `examples/` 的 `jmake.js`。源码 build Step 经过完整 Core 请求确认后运行，详情见[产物交接](../build-provider.md)。
 
 {% /section %}
