@@ -23,6 +23,6 @@
 
 仅改文档运行 `node --test test/docs.test.js` 与 `edoc validate`、`edoc build --workers 2`；不要为链接改动重跑全库或封存发行。新版预览为 `docs/preview/index.html`，质量任务记录在 `docs/quality/`。旧接口迁移与断言出处只查 `docs/development/`，不把它们当当前配置。
 
-完整工作区的 Core 当前参考为 `../../docs/reference/core.md`，公开类型源码为 `../../src/core/types.ts`；联合预览从 Jmake 的 API 入口查阅。独立包不要求父工程目录存在。
+完整工作区的 Core 当前参考为 `../jmake-core/docs/reference/core.md`，公开类型源码为 `../jmake-core/src/core/types.ts`；路径相对本插件仓根；Core与本插件各自生成独立预览。独立包不要求父工程目录存在。
 
 {% /section %}
