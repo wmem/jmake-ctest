@@ -304,7 +304,7 @@ function cTestOverrides(parsed: ParsedArguments, jobs: readonly TestJob[]): CTes
   if (parsed.step !== undefined && parsed.cases.length === 0) throw new CautestError("--step 只能与 --case 一起使用", { code: "config_error" });
   const steps = jobs.flatMap((job) => job.workflow.filter((item) => item.kind === "cTestRun" || item.kind === "mcuCTestRun"));
   if (steps.length === 0) throw new CautestError("所选 Job 没有标准 C Test Run Step", {
-    code: "selection_error", details: { reason: "no_standard_c_test_run_step" },
+    code: "selection_error", details: { reason: "no_standard_c_test_run_step", caseSelection: parsed.cases.length > 0 },
   });
   let step = parsed.step;
   if (step !== undefined) {
@@ -490,10 +490,13 @@ export async function runCli(args: readonly string[], streams: CliStreams = proc
     const code = error instanceof CautestError ? error.code : "unexpected_error";
     line(streams, "stderr", `${code}: ${error instanceof Error ? error.message : String(error)}`);
     if(error instanceof CautestError&&error.code==="selection_error") {
-      // I023 covers an empty selection after a real CTP catalog. A Workflow
-      // without a C Test Run Step rejects overrides before any session exists.
+      // MCU009 explicitly accepts System --case as 4. Other unsupported
+      // overrides retain 0.1.1's pre-session ERROR2; real CTP selection is unchanged.
       const details=error.details;
-      return details!==null&&typeof details==="object"&&"reason" in details&&details.reason==="no_standard_c_test_run_step"?2:4;
+      if(details!==null&&typeof details==="object"&&"reason" in details&&details.reason==="no_standard_c_test_run_step") {
+        return "caseSelection" in details&&details.caseSelection===true?4:2;
+      }
+      return 4;
     }
     return error instanceof CautestError && !["config_error", "plan_error"].includes(error.code) ? 2 : 3;
   }

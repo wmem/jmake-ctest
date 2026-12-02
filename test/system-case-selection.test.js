@@ -26,14 +26,18 @@ async function fixture(t,name,body){
  const run=async(args,code)=>{const r=await exec(process.execPath,[cli,'-P',directory,...args],directory);assert.equal(r.status,code,r.stdout+r.stderr);return r;};
  await run(['install','--json'],0);
  const manifest=JSON.parse(await fs.readFile(path.join(directory,'.jmake/modules/node_modules/jmake-ctest/package.json'),'utf8'));
- assert.equal(manifest.version,'0.1.1');
+ assert.equal(manifest.version,'0.1.2');
  return {directory,run};
 }
 
-test('installed CLI preserves System unsupported C Test override as selection_error exit2 before any Step',async t=>{
+test('installed CLI maps approved System --case to4 and keeps no-case unsupported overrides2 before any Step',async t=>{
  const f=await fixture(t,'system',`f.testJob({id:'plain',level:'system',policy:{resultMode:'steps'},workflow:[f.defineStep({kind:'marker',phase:'run',execute:async()=>{await fs.appendFile(new URL('./marker',import.meta.url),'X');}})]})`);
- const r=await f.run(['ctest','plain','--case','not-supported','--json'],2);
+ const r=await f.run(['ctest','plain','--case','not-supported','--json'],4);
  assert.match(r.stderr,/selection_error: 所选 Job 没有标准 C Test Run Step/);
+ const suite=await f.run(['ctest','plain','--suite','not-supported','--json'],2);
+ assert.match(suite.stderr,/selection_error: 所选 Job 没有标准 C Test Run Step/);
+ const timeout=await f.run(['ctest','plain','--case-timeout','1000','--json'],2);
+ assert.match(timeout.stderr,/selection_error: 所选 Job 没有标准 C Test Run Step/);
  await assert.rejects(fs.access(path.join(f.directory,'marker')));
  await assert.rejects(fs.access(path.join(f.directory,'build')));
  const normal=await f.run(['ctest','plain','--json'],0);assert.equal(JSON.parse(normal.stdout).status,'SUCCESS');

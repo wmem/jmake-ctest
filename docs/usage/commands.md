@@ -45,6 +45,8 @@ process 的 `--target` 是 Core 目标引用，`--role` 默认为 executable；�
 
 Core 未找到工程、命令注册冲突等全局错误遵守 Core 的退出约定。
 
-兼容调整（I023）：旧 Cautest b9cce34 对真实 CTP 目录完成后的显式空 Case 选择返回 2，空 Job 返回 4。本包将前一种纯空选择、零执行 Case 且没有其它运行/cleanup/collector 故障的结果调整为 4，便于脚本区分未选择与真实 ERROR。报告仍保留 selection_error；构建、协议、运行或清理故障继续为 2。没有标准 C Test Run Step 的 System Workflow 请求 C Test 筛选/覆盖时，在 Session 建立前保留原 selection_error 文案并返回 2；这不是 I023 的目录后空 Case 场景，0.1.1 修复了此前过宽的顶层映射。
+兼容调整（I023）：旧 Cautest b9cce34 对真实 CTP 目录完成后的显式空 Case 选择返回 2，空 Job 返回 4。本包将前一种纯空选择、零执行 Case 且没有其它运行/cleanup/collector 故障的结果调整为 4，便于脚本区分未选择与真实 ERROR。报告仍保留 selection_error；构建、协议、运行或清理故障继续为 2。
+
+System Workflow 没有标准 C Test Run Step 时，在 Session 建立前拒绝 C Test 筛选/覆盖，保持 selection_error 文案且不执行步骤。0.1.1曾将这类预检恢复为旧2；用户最新明确选择（MCU009）接受显式 `--case` 的旧2→新4，因此0.1.2仅将带 `--case` 的此类拒绝映射为4，不再声称旧新同码。没有 `--case` 的其它不支持覆盖（如 `--suite`、`--case-timeout`）仍为2。
 
 {% /section %}
