@@ -1,3 +1,4 @@
+import {sourceDirectory} from "../uml/source-directory.js";
 import {markBuiltin} from "../jmake/descriptors.js";
 import {withBuildLock} from "../cache/build-lock.js";
 import {validBuildOutput, publishBuildOutput} from "../cache/build-output.js";
@@ -46,8 +47,8 @@ export function umlKernelEnvironment(input: UmlKernelEnvironmentInput): UmlKerne
   if (unknown.length > 0) throw new CautestError(`UML Environment 包含未知字段: ${unknown.join(", ")}`, { code: "config_error" });
   object(input.kernel, "environment.kernel");
   object(input.busybox, "environment.busybox");
-  if (typeof input.kernel.sourceDir !== "string" || input.kernel.sourceDir.length === 0) throw new CautestError("environment.kernel.sourceDir 必填", { code: "config_error" });
-  if (typeof input.busybox.sourceDir !== "string" || input.busybox.sourceDir.length === 0) throw new CautestError("environment.busybox.sourceDir 必填", { code: "config_error" });
+  if (input.kernel.sourceDir !== undefined && (typeof input.kernel.sourceDir !== "string" || !input.kernel.sourceDir.trim() || input.kernel.sourceDir.includes("\0"))) throw new CautestError("environment.kernel.sourceDir 必须是非空路径", { code: "config_error" });
+  if (input.busybox.sourceDir !== undefined && (typeof input.busybox.sourceDir !== "string" || !input.busybox.sourceDir.trim() || input.busybox.sourceDir.includes("\0"))) throw new CautestError("environment.busybox.sourceDir 必须是非空路径", { code: "config_error" });
   const descriptor = Object.freeze({ [ENVIRONMENT]: true }) as InternalEnvironment;
   environments.set(descriptor, Object.freeze({
     kernel: Object.freeze({ ...input.kernel }), busybox: Object.freeze({ ...input.busybox }),
@@ -94,7 +95,7 @@ export async function buildKernel(environment: Readonly<UmlKernelEnvironmentInpu
     const output=path.resolve(context.project.configDir,input.preparedOutput);for(const file of [input.target??"linux",".config","Module.symvers","include/config/kernel.release","include/generated/autoconf.h"])await fileState(path.join(output,file));
     const config=await readFile(path.join(output,".config"),"utf8");if((input.arch??"um")==="um"&&!/^CONFIG_UML=y$/mu.test(config))throw new CautestError("Prepared Kernel is not UML",{code:"build_error"});if(!/^CONFIG_MODULES=y$/mu.test(config))throw new CautestError("Prepared Kernel lacks modules",{code:"build_error"});if(coverage&&!/^CONFIG_GCOV_KERNEL=y$/mu.test(config))throw new CautestError("Prepared Kernel lacks GCOV support",{code:"build_error"});return {path:output,cacheHit:true};
   }
-  const source = path.resolve(context.project.configDir, input.sourceDir);
+  const source = await sourceDirectory(input.sourceDir, "JMAKE_CTEST_KERNEL_SRC", context.project.configDir);
   const fragments = input.configFragments === undefined ? [] : await expandFilePatterns(input.configFragments, { baseDir: context.project.configDir, label: "kernel.configFragments" });
   const make = input.make ?? "make";
   const buildEnvironment = effectiveEnvironment(context, input.env);

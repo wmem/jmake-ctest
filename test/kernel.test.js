@@ -32,3 +32,10 @@ test("Kernel Environment 独立复用并展开自动 Test Module Workflow", () =
 test("Kernel Job 拒绝手写 Environment", () => {
   assert.throws(() => kernelCTestJob({ id: "unit.invalid", environment: {}, tests: ["test.c"] }), /umlKernelEnvironment/u);
 });
+
+
+test("UML 环境允许省略源码目录，并拒绝显式空路径", () => {
+  assert.doesNotThrow(() => umlKernelEnvironment({kernel:{},busybox:{}}));
+  assert.throws(() => umlKernelEnvironment({kernel:{sourceDir:""},busybox:{}}), /kernel.sourceDir/);
+  assert.throws(() => umlKernelEnvironment({kernel:{},busybox:{sourceDir:"   "}}), /busybox.sourceDir/);
+});

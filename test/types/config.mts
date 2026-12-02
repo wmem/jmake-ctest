@@ -111,3 +111,6 @@ const firmwareSpec=mcuTarget({firmware:{kind:'existing',file:'build/firmware.elf
 const runtime=await mcuRuntime({paths:{targetDir:'/tmp/compile-only'}},{suites:['sample']});
 // @ts-expect-error Explicit C symbols, not numeric suite IDs.
 await mcuRuntime({paths:{targetDir:'/tmp/compile-only'}},{suites:[1]});
+
+// 源码路径允许由运行工程的环境变量或 .env 提供。
+umlKernelEnvironment({kernel: {}, busybox: {}});

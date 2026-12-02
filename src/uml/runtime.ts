@@ -1,3 +1,4 @@
+import {sourceDirectory} from "./source-directory.js";
 import {assertCurrentProduct} from '../jmake/scope.js';
 import {withBuildLock} from "../cache/build-lock.js";
 import {ownedProcessStop} from "../runtime/owned-process.js";
@@ -86,7 +87,7 @@ export async function buildBusyBox(input: BusyBoxBuildInput, context: StepExecut
     const binary=path.resolve(context.project.configDir,input.preparedBinary);await fileState(binary);const bytes=await readFile(binary);if(bytes.length<64||bytes[0]!==0x7f||bytes.toString("ascii",1,4)!=="ELF"||bytes[4]!==2||bytes[5]!==1)throw new CautestError("Prepared BusyBox must be a static little-endian ELF64 program",{code:"build_error"});
     const offset=Number(bytes.readBigUInt64LE(32)),size=bytes.readUInt16LE(54),count=bytes.readUInt16LE(56);if(!Number.isSafeInteger(offset)||offset<0||size<56||offset+size*count>bytes.length)throw new CautestError("Invalid prepared BusyBox ELF headers",{code:"build_error"});for(let i=0;i<count;i++)if(bytes.readUInt32LE(offset+i*size)===3)throw new CautestError("Prepared BusyBox must be statically linked",{code:"build_error"});return {path:binary,buildId:`prepared-busybox-${bytes.length}-${(await fileState(binary)).mtimeNs}`,cacheHit:true};
   }
-  const source = path.resolve(context.project.configDir, input.sourceDir);
+  const source = await sourceDirectory(input.sourceDir, "JMAKE_CTEST_BUSYBOX_SRC", context.project.configDir);
   const fragments = input.configFragments === undefined ? [] : await expandFilePatterns(input.configFragments, { baseDir: context.project.configDir, label: "busybox.configFragments" });
   const make = input.make ?? "make";
   const buildEnvironment = effectiveEnvironment(context, input.env);

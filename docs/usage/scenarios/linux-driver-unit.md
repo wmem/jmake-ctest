@@ -54,12 +54,10 @@ export function driverUnitJob(f, baseDir = ".") {
   const environment = umlKernelEnvironment({
     kernel: {
       preparedOutput: process.env.KERNEL_OUTPUT,
-      sourceDir: process.env.KERNEL_SRC ?? fromExample("vendor/linux"),
       timeoutMs: 20 * 60_000,
     },
     busybox: {
       preparedBinary: process.env.BUSYBOX_BINARY,
-      sourceDir: process.env.BUSYBOX_SRC ?? fromExample("vendor/busybox"),
       timeoutMs: 10 * 60_000,
     },
     moduleDefaults: { timeoutMs: 5 * 60_000 },
@@ -85,9 +83,11 @@ export function driverUnitJob(f, baseDir = ".") {
 
 下面命令中的 `examples/...` 相对本插件源码仓库根目录；使用发行包创建自己的工程时，按[README](../../../README.md)放置文件和安装模块。
 
+在工程根目录的 `.env` 中配置 `JMAKE_CTEST_KERNEL_SRC` 和 `JMAKE_CTEST_BUSYBOX_SRC`。接口的 `sourceDir` 优先于进程环境变量，进程环境变量优先于 `.env`，相对路径按工程根目录解析。也可以用以下环境变量方式运行：
+
 ```bash {% process=false %}
-export KERNEL_SRC=/path/to/linux
-export BUSYBOX_SRC=/path/to/busybox
+export JMAKE_CTEST_KERNEL_SRC=/path/to/linux
+export JMAKE_CTEST_BUSYBOX_SRC=/path/to/busybox
 cd examples/linux-driver-unit
 jmake ctest doctor
 jmake ctest list

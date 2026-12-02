@@ -6,12 +6,10 @@ export function driverAbiJob(f, baseDir = ".") {
   const environment = umlKernelEnvironment({
     kernel: {
       preparedOutput: process.env.KERNEL_OUTPUT,
-      sourceDir: process.env.KERNEL_SRC ?? fromExample("vendor/linux"),
       timeoutMs: 20 * 60_000,
     },
     busybox: {
       preparedBinary: process.env.BUSYBOX_BINARY,
-      sourceDir: process.env.BUSYBOX_SRC ?? fromExample("vendor/busybox"),
       timeoutMs: 10 * 60_000,
     },
   });

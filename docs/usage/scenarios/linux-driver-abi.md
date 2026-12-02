@@ -53,12 +53,10 @@ export function driverAbiJob(f, baseDir = ".") {
   const environment = umlKernelEnvironment({
     kernel: {
       preparedOutput: process.env.KERNEL_OUTPUT,
-      sourceDir: process.env.KERNEL_SRC ?? fromExample("vendor/linux"),
       timeoutMs: 20 * 60_000,
     },
     busybox: {
       preparedBinary: process.env.BUSYBOX_BINARY,
-      sourceDir: process.env.BUSYBOX_SRC ?? fromExample("vendor/busybox"),
       timeoutMs: 10 * 60_000,
     },
   });
@@ -80,18 +78,25 @@ export function driverAbiJob(f, baseDir = ".") {
 
 `probe: {}` 让 jmake-ctest 构建 Probe Module，并向 Driver Kbuild 注入 `CONFIG_CAUTEST=y` 和 `CAUTEST_C_ROOT`。示例 Makefile 只在该开关启用时包含 Probe Header，因此正常产品构建不依赖 jmake-ctest。
 
-设置源码树并执行：
+源码路径可以写入当前测试工程根目录的 `.env`：
+
+```dotenv
+JMAKE_CTEST_KERNEL_SRC=/path/to/linux
+JMAKE_CTEST_BUSYBOX_SRC=/path/to/busybox
+```
+
+接口中的 `kernel.sourceDir`、`busybox.sourceDir` 优先于同名进程环境变量，进程环境变量优先于 `.env`。相对路径以工程根目录为基准。以下也可用环境变量指定源码后执行：
 
 下面命令中的 `examples/...` 相对本插件源码仓库根目录；使用发行包创建自己的工程时，按[README](../../../README.md)放置文件和安装模块。
 
 ```bash {% process=false %}
-export KERNEL_SRC=/path/to/linux
-export BUSYBOX_SRC=/path/to/busybox
+export JMAKE_CTEST_KERNEL_SRC=/path/to/linux
+export JMAKE_CTEST_BUSYBOX_SRC=/path/to/busybox
 cd examples/linux-driver
 jmake ctest doctor
-jmake ctest list
-jmake ctest plan integration.example-driver
-jmake ctest run integration.example-driver
+jmake ctest --list
+jmake ctest --plan integration.example-driver
+jmake ctest integration.example-driver
 ```
 
 成功结果包含 Kernel、Probe Module、多源码产品 Driver、Guest Program、Rootfs、UML 日志，以及 `driver_api/read_reaches_driver_boundary`、`driver_contract/rejects_short_read_buffer`。Guest Test 的 Registry 和 `main()` 由 jmake-ctest 生成，不需要 Guest Makefile。

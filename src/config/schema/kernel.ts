@@ -15,8 +15,8 @@ import type {
 export interface LinuxKernelBuildInput {
   /** Reuse this actually prepared O= tree as input; Jmake publishes a current owned copy. */
   readonly preparedOutput?:DirectoryPath;
-  /** Linux Kernel 源码目录。 */
-  readonly sourceDir: DirectoryPath;
+  /** Linux 源码目录；省略时使用 JMAKE_CTEST_KERNEL_SRC 或工程 .env。 */
+  readonly sourceDir?: DirectoryPath;
 
   /** 项目需要追加的 Kconfig Fragment。 */
   readonly configFragments?: readonly FilePattern[];
@@ -59,8 +59,8 @@ export interface LinuxKernelBuildInput {
 export interface BusyBoxBuildInput {
   /** Reuse a verified static BusyBox input instead of rebuilding its source. */
   readonly preparedBinary?:DirectoryPath;
-  /** BusyBox 源码目录。 */
-  readonly sourceDir: DirectoryPath;
+  /** BusyBox 源码目录；省略时使用 JMAKE_CTEST_BUSYBOX_SRC 或工程 .env。 */
+  readonly sourceDir?: DirectoryPath;
 
   /** 项目需要追加的 BusyBox Config Fragment。 */
   readonly configFragments?: readonly FilePattern[];

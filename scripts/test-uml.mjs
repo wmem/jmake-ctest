@@ -1,4 +1,4 @@
 import {spawn} from 'node:child_process';import path from 'node:path';import {fileURLToPath} from 'node:url';import {access} from 'node:fs/promises';
-const root=fileURLToPath(new URL('../',import.meta.url)),guest=process.env.JMAKE_GUEST_AREA??path.resolve(root,'../../.cache/guest');
+const root=fileURLToPath(new URL('../',import.meta.url)),guest=process.env.JMAKE_GUEST_AREA??path.resolve(root,'.cache/guest');
 const required=['kernel-src/Makefile','kernel/linux','kernel/Module.symvers','busybox-src/Makefile','busybox/busybox'],missing=[];for(const file of required)try{await access(path.join(guest,file));}catch{missing.push(file);}
 if(missing.length){process.stderr.write(JSON.stringify({status:'BLOCKED',code:'uml_prerequisites_missing',missing,required:'Set JMAKE_GUEST_AREA to the prepared UML/BusyBox area'})+'\n');process.exitCode=77;}else{const child=spawn(process.execPath,['--test','--test-concurrency=1','test/jmake-uml.test.js'],{cwd:root,env:process.env,stdio:'inherit'});process.exitCode=await new Promise(resolve=>child.on('close',code=>resolve(code??1)));}

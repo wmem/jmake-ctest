@@ -12,8 +12,8 @@ jmake-ctest 构建 UML Kernel 和 BusyBox，把产品源码与测试源码编入
 
 ```js {% process=false %}
 const environment = umlKernelEnvironment({
-  kernel: { sourceDir: process.env.KERNEL_SRC, timeoutMs: 20 * 60_000 },
-  busybox: { sourceDir: process.env.BUSYBOX_SRC, timeoutMs: 10 * 60_000 },
+  kernel: { timeoutMs: 20 * 60_000 },
+  busybox: { timeoutMs: 10 * 60_000 },
 });
 
 kernelCTestJob({
@@ -61,12 +61,10 @@ export function kernelCounterJob(f, baseDir = ".") {
   const environment = umlKernelEnvironment({
     kernel: {
       preparedOutput: process.env.KERNEL_OUTPUT,
-      sourceDir: process.env.KERNEL_SRC ?? fromExample("vendor/linux"),
       timeoutMs: 20 * 60_000,
     },
     busybox: {
       preparedBinary: process.env.BUSYBOX_BINARY,
-      sourceDir: process.env.BUSYBOX_SRC ?? fromExample("vendor/busybox"),
       timeoutMs: 10 * 60_000,
     },
     moduleDefaults: {
@@ -88,18 +86,25 @@ export function kernelCounterJob(f, baseDir = ".") {
 
 ```
 
-设置源码树并运行：
+源码路径可以写入当前测试工程根目录的 `.env`：
+
+```dotenv
+JMAKE_CTEST_KERNEL_SRC=/path/to/linux
+JMAKE_CTEST_BUSYBOX_SRC=/path/to/busybox
+```
+
+接口中的 `kernel.sourceDir`、`busybox.sourceDir` 优先于同名进程环境变量，进程环境变量优先于 `.env`。相对路径以工程根目录为基准。以下也可用环境变量指定源码后执行：
 
 下面命令中的 `examples/...` 相对本插件源码仓库根目录；使用发行包创建自己的工程时，按[README](../../../README.md)放置文件和安装模块。
 
 ```bash {% process=false %}
-export KERNEL_SRC=/path/to/linux
-export BUSYBOX_SRC=/path/to/busybox
+export JMAKE_CTEST_KERNEL_SRC=/path/to/linux
+export JMAKE_CTEST_BUSYBOX_SRC=/path/to/busybox
 cd examples/kernel-lib
 jmake ctest doctor
-jmake ctest list
-jmake ctest plan component.kernel-counter
-jmake ctest run component.kernel-counter
+jmake ctest --list
+jmake ctest --plan component.kernel-counter
+jmake ctest component.kernel-counter
 ```
 
 第一次执行会构建 Kernel 和 BusyBox，耗时明显高于 Native；后续运行会按输入指纹复用缓存。
