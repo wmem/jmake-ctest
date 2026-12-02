@@ -4,18 +4,18 @@ Jmake 的 C 测试插件：在 `jmake.js` 声明 Native、Kernel/UML、Driver、
 
 ## 快速配置
 
-先取得 Jmake 与本包的发行 tgz。以下使用本工作区已存在的封存发行目录；换到其它机器时，把 `JMAKE_RELEASE` 改成自己已取得文件的绝对目录。安装源码也应提供真实源码绝对路径，不依赖父目录的 Node 模块解析。
+先取得 Jmake 与本包的发行 tgz。以下从本插件源码仓根执行，使用相邻Core构建的本地发行目录；换到其它机器时，把 `JMAKE_RELEASE` 改成自己已取得文件的绝对目录。安装源码也应提供真实源码绝对路径，不依赖父目录的 Node 模块解析。
 
 ```sh
-export JMAKE_RELEASE=/home/mem/work/project/common/tools/jmake/work/release/final
-export JMAKE_CTEST_TGZ="$(realpath "$JMAKE_RELEASE/jmake-ctest-0.1.0.tgz")"
+export JMAKE_RELEASE="${JMAKE_RELEASE:-$(pwd)/../jmake-core/.cache/clean-release}"
+export JMAKE_CTEST_TGZ="$(realpath "$JMAKE_RELEASE/jmake-ctest-0.1.2.tgz")"
 test -f "$JMAKE_CTEST_TGZ"
 export DemoRoot="$(mktemp -d /tmp/jmake-ctest-start.XXXXXX)"
 export npm_config_cache="$DemoRoot/npm-cache"
 mkdir -p "$DemoRoot/project"
 cd "$DemoRoot"
 npm install --prefix "$PWD/tools" --cache "$PWD/npm-cache" --no-audit --no-fund \
-  "$JMAKE_RELEASE/jmake-0.1.0-dev.2.tgz"
+  "$JMAKE_RELEASE/jmake-0.1.0-dev.5.tgz"
 export PATH="$PWD/tools/node_modules/.bin:$PATH"
 cd project
 printf '{"type":"module"}\n' > package.json
