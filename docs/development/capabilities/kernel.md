@@ -26,6 +26,6 @@ Kernel/BusyBox 源码、宿主工具和 UML 能力缺失会阻止真实执行，
 
 精确配置由 `UmlKernelEnvironmentInput`、`LinuxKernelBuildInput`、`BusyBoxBuildInput`、`KernelModuleDefaultsInput` 和 `KernelCTestJobInput` 定义，见源码 `src/config/schema/kernel.ts` 或安装后的 `lib/config/schema/kernel.d.ts`。
 
-仓库维护者设置 `KERNEL_SRC`、`BUSYBOX_SRC` 后可用 `npm run test:uml` 验证真实 Kernel、Test Module、Rootfs、Guest Agent 和 CTP3 闭环。
+仓库维护者在本仓 `.env` 或进程环境变量中设置 `JMAKE_CTEST_KERNEL_SRC`、`JMAKE_CTEST_BUSYBOX_SRC` 后可用 `npm run test:uml` 验证真实 Kernel、Test Module、Rootfs、Guest Agent 和 CTP3 闭环。
 
 {% /section %}

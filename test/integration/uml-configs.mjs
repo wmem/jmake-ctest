@@ -1,12 +1,9 @@
+import { availableParallelism } from 'node:os';
 import { driverAbiCTestJob, kernelCTestJob, kernelCTestJobFactory, testConfig, umlKernelEnvironment } from "../../dist/config/index.js";
+import { umlEnvironmentInput } from "./uml-support.mjs";
 
 function realEnvironment(prerequisites) {
-  return umlKernelEnvironment({
-    kernel: { sourceDir: prerequisites.kernelSource, timeoutMs: 20 * 60_000 },
-    busybox: { sourceDir: prerequisites.busyboxSource, timeoutMs: 10 * 60_000 },
-    moduleDefaults: { timeoutMs: 5 * 60_000 },
-    machine: { readyTimeoutMs: 60_000, startTimeoutMs: 90_000 },
-  });
+  return umlKernelEnvironment(umlEnvironmentInput(prerequisites));
 }
 
 export function kernelUmlSmokeConfig(prerequisites) {
@@ -40,6 +37,7 @@ export function driverUmlSmokeConfig(prerequisites) {
     probe: {},
     drivers: [{
       name: "example_driver",
+      jobs: availableParallelism(),
       sourceDir: "examples/linux-driver/driver",
       sandboxRoot: "examples/linux-driver",
       output: "example_driver.ko",

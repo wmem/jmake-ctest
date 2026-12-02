@@ -6,7 +6,7 @@ import os from 'node:os';
 import {spawnSync} from 'node:child_process';
 
 const repo=path.resolve(import.meta.dirname,'..');
-const cli=process.env.JMAKE_CLI??path.resolve(process.env.JMAKE_ROOT??path.join(repo,'../jmake-core'),'bin/jmake.mjs');
+const cli=process.env.JMAKE_CLI??path.resolve(process.env.JMAKE_ROOT??path.join(repo,'../jmake'),'bin/jmake.mjs');
 const evidence=process.env.JMAKE_SYSTEM_CASE_EVIDENCE;
 let area,archive;
 async function exec(command,args,cwd){

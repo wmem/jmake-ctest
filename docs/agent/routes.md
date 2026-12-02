@@ -19,10 +19,10 @@
 
 ## 选择验证范围
 
-已有依赖与 dist 时，命令/门禁定点验证可用 `node --test --test-concurrency=2 test/jmake-provider.test.js test/jmake-command.test.js`。C Runtime 用 `npm run test:c`。UML 用 `npm run test:uml`，需真实匹配 kernel-src/kernel、busybox-src/busybox；`JMAKE_ROOT`、`JMAKE_GUEST_AREA` 明确指定实际环境。真实设备验收需独立授权，MCU 模型和 ARM 编译不能替代实机。
+已有依赖与 dist 时，命令/门禁定点验证可用 `node --test --test-concurrency=2 test/jmake-provider.test.js test/jmake-command.test.js`。C Runtime 用 `npm run test:c`。UML 用 `npm run test:uml`，通过本仓 `.env` 或进程环境变量 `JMAKE_CTEST_KERNEL_SRC`、`JMAKE_CTEST_BUSYBOX_SRC` 提供完整源码，直接构建并执行；`npm run test:driver:uml` 只运行 Driver 部分。构建输出位于 `build/.ctest/`，无需预编译客体；`JMAKE_ROOT` 可指定 Core 源码目录。真实设备验收需独立授权，MCU 模型和 ARM 编译不能替代实机。
 
 仅改文档运行 `node --test test/docs.test.js` 与 `edoc validate`、`edoc build --workers 2`；不要为链接改动重跑全库或封存发行。新版预览为 `docs/preview/index.html`，质量任务记录在 `docs/quality/`。旧接口迁移与断言出处只查 `docs/development/`，不把它们当当前配置。
 
-完整工作区的 Core 当前参考为 `../jmake-core/docs/reference/core.md`，公开类型源码为 `../jmake-core/src/core/types.ts`；路径相对本插件仓根；Core与本插件各自生成独立预览。独立包不要求父工程目录存在。
+完整工作区的 Core 当前参考为 `../jmake/docs/reference/core.md`，公开类型源码为 `../jmake/src/core/types.ts`；路径相对本插件仓根；Core与本插件各自生成独立预览。独立包不要求父工程目录存在。
 
 {% /section %}

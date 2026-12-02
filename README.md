@@ -4,7 +4,7 @@ Jmake 的 C 测试插件：在 `jmake.js` 声明 Native、Kernel/UML、Driver、
 
 ## 快速配置
 
-先安装 [Jmake CLI](https://github.com/wmem/jmake-core#readme)。下面的配置从 npm 安装。如需从 Git 安装，将版本值 `'0.1.4'` 换成 `'git+ssh://git@github.com/wmem/jmake-ctest.git'`。SSH 需要仓库读取权限，可在 URL 后加 `#<提交号>` 固定版本。
+先安装 [Jmake CLI](https://github.com/wmem/jmake#readme)。下面的配置从 npm 安装。如需从 Git 安装，将版本值 `'0.1.4'` 换成 `'git+ssh://git@github.com/wmem/jmake-ctest.git'`。SSH 需要仓库读取权限，可在 URL 后加 `#<提交号>` 固定版本。
 
 可以新建一个空目录试跑示例，也可以在已有 Jmake 工程中接入。工程根目录无需 `package.json` 或 `npm init`。运行 `jmake install` 时，Jmake 会在 `.jmake/modules/` 下管理插件依赖。
 
@@ -79,12 +79,12 @@ Git 安装失败时先确认 SSH 可以读取插件仓库；使用 tgz 时检查
 
 文档整改的实际空工程安装、list/plan 和 Native CTP 记录在 `docs/quality/reader/`，新版离线手册为 `docs/preview/index.html`。维护者按[任务路由](docs/agent/routes.md)选择定点测试；完整开发回归命令为 `npm test`，真实 UML 为 `npm run test:uml`，两者需要相应依赖和环境。
 
-在本仓运行 `npm run test:core-integration` 可验证插件与 Core 的互操作，包括真实 UML 内核和驱动用例。用 `JMAKE_ROOT` 指定 Core 源码目录，`JMAKE_GUEST_AREA` 指定已准备好的 UML/BusyBox 环境。
+`npm test` 包含插件与 Core 的软件集成回归，也可用 `npm run test:core-integration` 单独运行这部分。默认使用相邻的 `../jmake`，其他位置通过 `JMAKE_ROOT` 指定。
 
 本包独立 Git/版本管理，当前版本 0.1.4。C 运行时授权见 `LICENSE`；来源与兼容历史见[导入记录](docs/development/source-origin.md)，不是当前配置入口。
 
 维护任务从[任务路线](docs/agent/routes.md)进入；仓库约定和使用文档均归入 docs/。
 
-五个包的联合发行验收在本仓运行 `npm run test:suite-release`，通过 `JMAKE_ROOT` 和 `JMAKE_RELEASE_DIR` 指定 Core 与联合发行目录。相关联合打包脚本位于 `test/integration/suite-release/`。
+真实 UML 回归直接使用本仓根目录 `.env` 中的 `JMAKE_CTEST_KERNEL_SRC` 和 `JMAKE_CTEST_BUSYBOX_SRC`，同名进程环境变量优先。不要求源码是 Git 仓，也不需要预先编译客体。执行 `npm run test:uml` 会从源码构建 Linux、BusyBox、测试模块和 Rootfs，再运行 Kernel 与 Driver 的 CLI 正常、失败和恢复场景，以及公开 JS API 的示例回归；`npm run test:driver:uml` 只运行 Driver 部分。需要 GCC、Make、Flex、Bison、bc、cpio 和静态链接所需的宿主开发库。
 
-UML 测试环境在本仓准备。设置 `JMAKE_KERNEL_SOURCE` 和 `JMAKE_BUSYBOX_SOURCE` 为源码 Git 仓路径后，运行 `sh scripts/prepare-guest.sh` 编译，再运行 `sh scripts/guest-smoke.sh` 验证启动。默认产物位于本仓 `.cache/guest/`，可用 `JMAKE_GUEST_AREA` 指定位置。
+测试生成的缓存与构建产物位于本仓和临时消费工程的 `build/.ctest/`，临时工程在结束后删除。源码目录保持不变；源码不存在或结构不正确时，入口返回 `BLOCKED` 和退出码 77，该结果不表示测试通过。

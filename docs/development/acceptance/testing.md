@@ -6,26 +6,23 @@ Cautest 同时测试 Host 编排和真实 C Target 行为。只通过 TypeScript
 | --- | --- |
 | `npm run typecheck` | TypeScript 实现与公开 `.d.ts` 一致性 |
 | `npm run test:c` | C Core、Assertion、CTP3、Freestanding、Kernel ABI/选择和 Probe 模型 |
-| `npm test` | 以上 C 门禁加 Node Workflow、Cache、Native、UML 组件、Driver、MCU、CLI、Reporter 和安装测试 |
-| `npm run test:uml` | 真实 Linux UML、`examples/kernel-lib`、`examples/linux-driver-unit`、自动 Test Module、Rootfs、Guest Agent 和 CTP3 Case |
+| `npm test` | 以上 C 门禁加 Node Workflow、Cache、Native、UML 组件、Driver、MCU、CLI、Reporter、安装和 Core 软件集成测试 |
+| `npm run test:uml` | 从指定源码构建真实 Linux UML、BusyBox、Kernel Test Module、Driver/Probe、Guest 和 Rootfs，验证 CLI 正常、失败与恢复及公开 JS API 示例 |
 | `npm run test:driver:uml` | 真实 Linux UML、Driver Module、test-only Probe、Guest ABI Test 和 CTP3 Case |
-| `npm run test:e2e` | 从固定 Git Commit 使用 npx 与 npm exec 编译、安装和执行便携版本 |
-| `npm run test:xmake` | 真实 Xmake 3.1.1 的 DSL、Native、MCU Host 模拟、失败清理及便携组件；需 `CAUTEST_XMAKE` |
-| `npm run test:xmake:kbuild` | 实际 Runtime/Test/Driver 模块构建及 Context/角色校验；需 `CAUTEST_XMAKE`、`KERNEL_BUILD`，不加载模块、不启动 UML |
-| `npm run test:xmake:matrix` | private/public/interface、链接传递、GCC/Clang、配置输出隔离、100/1000/2000 Job 测量及 Cortex-M ELF/BIN 构建（需 LLVM 工具） |
-| `npm run test:xmake:uml` | 显式真实 Kernel Test + Driver ABI 冷/热、12 项故障/恢复、旧 JS 入口等价验收；需 Xmake 与 Kernel/BusyBox 源码，缺前提返回 BLOCKED/77 |
+| `npm run test:e2e` | 插件安装后的 CLI、查询、构建凭据和真实 Native CTP 回归 |
+| `npm run test:core-integration` | 单独运行已纳入默认测试的 13 项 Core 软件集成，不需要 UML 或实机 |
 | `npm run versions:check` | 校验 Release、C API、CTP、Kernel/Probe ABI、Result/Event/CLI/Manifest/Cache 版本没有漂移 |
 
 默认 Node 测试使用临时目录和伪 Make 隔离外部成本，但不会用伪输出替代关键行为：Native/Driver Guest/MCU Firmware 会真实编译并执行；Kernel Module 测试会验证源码树前后文件集合、损坏 Manifest 重建和不同 ARCH/Kernel 并发。
 
-两个真实 UML 入口都必须显式提供 `KERNEL_SRC` 与 `BUSYBOX_SRC`，不使用开发者机器的私有默认路径：
+真实 UML 测试在本仓 `.env` 中配置 `JMAKE_CTEST_KERNEL_SRC` 与 `JMAKE_CTEST_BUSYBOX_SRC`，也可通过优先级更高的同名进程环境变量提供：
 
 ```bash {% process=false %}
-KERNEL_SRC=/path/to/linux BUSYBOX_SRC=/path/to/busybox npm run test:uml
-KERNEL_SRC=/path/to/linux BUSYBOX_SRC=/path/to/busybox npm run test:driver:uml
+JMAKE_CTEST_KERNEL_SRC=/path/to/linux JMAKE_CTEST_BUSYBOX_SRC=/path/to/busybox npm run test:uml
+JMAKE_CTEST_KERNEL_SRC=/path/to/linux JMAKE_CTEST_BUSYBOX_SRC=/path/to/busybox npm run test:driver:uml
 ```
 
-前者在一次共享环境中执行 `examples/kernel-lib` 与 `examples/linux-driver-unit` 的 Kernel Test Module 闭环；后者执行 `examples/linux-driver` 的 Driver、可选 Probe 和 Guest ABI 闭环。
+前者运行 Kernel 与 Driver 的完整 CLI 集成，以及 `examples/kernel-lib`、`examples/linux-driver-unit` 和 `examples/linux-driver` 的公开 JS API 示例；后者只运行 Driver 部分。测试配置显式使用当前全部可用 CPU 编译 Linux、BusyBox 和可配置模块；这不改变工具对外的默认并发。源码只需解压后的完整目录，不要求 Git 仓或预编译客体；测试从源码构建并复用 `build/.ctest/cache/` 下的增量产物，其他输出同样位于 `build/.ctest/`。Kernel 检查 Case 失败与恢复、错误 Build ID、启动失败及缺失符号；Driver 检查 Probe、实际读/ioctl ABI、错误 Endpoint 和 Core 公开模块产物的 ABI 拒绝。
 
 源码树缺失或结构不正确时，入口输出 `status: "BLOCKED"`、`code: "uml_prerequisites_missing"` 并以 77 结束；该结果表示外部环境未就绪，不表示测试通过。
 
@@ -76,7 +73,7 @@ KERNEL_SRC=/path/to/linux BUSYBOX_SRC=/path/to/busybox npm run test:driver:uml
 开发使用 `npm ci` 和 `npm test`。完整门禁包含空消费项目中的离线 npm tarball 安装、`npm exec` 安装器与实际 Workflow 运行；固定 Git Commit 的安装另用 `npm run test:e2e`。本轮环境、原始基线与离线验证边界见 [npm 迁移验证](npm-migration.md)。
 
 
-## Xmake 增量的验收边界
+## 历史 Xmake 验收记录（非当前测试入口）
 
 当前逐项状态见 [实施进度](../history/xmake-test-progress.md)。原方案和历史基线不改写为通过报告。`test:xmake:kbuild` 可以使用显式 Host headers 做真实构建组件检查，但不能代替 `test:xmake:uml`。
 

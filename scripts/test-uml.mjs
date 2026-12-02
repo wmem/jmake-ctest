@@ -1,4 +1,26 @@
-import {spawn} from 'node:child_process';import path from 'node:path';import {fileURLToPath} from 'node:url';import {access} from 'node:fs/promises';
-const root=fileURLToPath(new URL('../',import.meta.url)),guest=process.env.JMAKE_GUEST_AREA??path.resolve(root,'.cache/guest');
-const required=['kernel-src/Makefile','kernel/linux','kernel/Module.symvers','busybox-src/Makefile','busybox/busybox'],missing=[];for(const file of required)try{await access(path.join(guest,file));}catch{missing.push(file);}
-if(missing.length){process.stderr.write(JSON.stringify({status:'BLOCKED',code:'uml_prerequisites_missing',missing,required:'Set JMAKE_GUEST_AREA to the prepared UML/BusyBox area'})+'\n');process.exitCode=77;}else{const child=spawn(process.execPath,['--test','--test-concurrency=1','test/jmake-uml.test.js'],{cwd:root,env:process.env,stdio:'inherit'});process.exitCode=await new Promise(resolve=>child.on('close',code=>resolve(code??1)));}
+import { spawn } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { inspectUmlPrerequisites, reportBlockedUml } from '../test/integration/uml-support.mjs';
+
+const root = fileURLToPath(new URL('../', import.meta.url));
+const driverOnly = process.argv[2] === 'driver';
+const prerequisites = await inspectUmlPrerequisites();
+if (!prerequisites.ok) {
+  reportBlockedUml(prerequisites, driverOnly ? 'npm run test:driver:uml' : 'npm run test:uml');
+} else {
+  const args = ['--test', '--test-concurrency=1'];
+  if (driverOnly) args.push('--test-name-pattern=CT3 ');
+  args.push('test/jmake-uml.test.js');
+  // CLI 与公开 JS API 使用同一批源码和增量缓存；前一步失败即停止。
+  const runs = [args];
+  if (!driverOnly) runs.push(['test/integration/uml-smoke.mjs']);
+  runs.push(['test/integration/uml-driver-smoke.mjs']);
+  for (const argv of runs) {
+    const child = spawn(process.execPath, argv, { cwd: root, env: process.env, stdio: 'inherit' });
+    const code = await new Promise((resolve, reject) => {
+      child.on('error', reject);
+      child.on('close', code => resolve(code ?? 1));
+    });
+    if (code !== 0) { process.exitCode = code; break; }
+  }
+}
