@@ -45,7 +45,7 @@ examples/kernel-lib/
 ```js
 // jmake.js
 import {kernelCounterJob} from './jobs.mjs';
-export const install={modules:{'jmake-ctest':process.env.JMAKE_CTEST_TGZ}};
+export const install={modules:{'@wmem/jmake-ctest':process.env.JMAKE_CTEST_TGZ}};
 export const ctest={jobs:f=>[kernelCounterJob(f)]};
 export default()=>{};
 ```

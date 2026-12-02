@@ -22,11 +22,11 @@ before(async()=>{
 after(async()=>{if(area)await fs.rm(area,{recursive:true,force:true});});
 async function fixture(t,name,body){
  const directory=path.join(area,name);await fs.mkdir(directory);await fs.writeFile(path.join(directory,'package.json'),'{"type":"module"}\n');
- await fs.writeFile(path.join(directory,'jmake.js'),`import fs from 'node:fs/promises';export const install={modules:{'jmake-ctest':${JSON.stringify(archive)}}};export const ctest={jobs:f=>[${body}]};export default()=>{};\n`);
+ await fs.writeFile(path.join(directory,'jmake.js'),`import fs from 'node:fs/promises';export const install={modules:{'@wmem/jmake-ctest':${JSON.stringify(archive)}}};export const ctest={jobs:f=>[${body}]};export default()=>{};\n`);
  const run=async(args,code)=>{const r=await exec(process.execPath,[cli,'-P',directory,...args],directory);assert.equal(r.status,code,r.stdout+r.stderr);return r;};
  await run(['install','--json'],0);
- const manifest=JSON.parse(await fs.readFile(path.join(directory,'.jmake/modules/node_modules/jmake-ctest/package.json'),'utf8'));
- assert.equal(manifest.version,'0.1.2');
+ const manifest=JSON.parse(await fs.readFile(path.join(directory,'.jmake/modules/node_modules/@wmem/jmake-ctest/package.json'),'utf8'));
+ assert.equal(manifest.version,JSON.parse(await fs.readFile(path.join(repo,'versions.json'),'utf8')).release);
  return {directory,run};
 }
 

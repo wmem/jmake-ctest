@@ -29,7 +29,7 @@ examples/system-script/
 ```js
 // jmake.js
 import {systemExampleJob} from './jobs.mjs';
-export const install={modules:{'jmake-ctest':process.env.JMAKE_CTEST_TGZ}};
+export const install={modules:{'@wmem/jmake-ctest':process.env.JMAKE_CTEST_TGZ}};
 export const ctest={jobs:f=>[systemExampleJob(f)]};
 export default()=>{};
 ```

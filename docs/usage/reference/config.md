@@ -1,6 +1,6 @@
 {% section id="jmake-ctest:use:reference:config" title="配置 API 索引" %}
 
-工程在 `jmake.js` 静态导出普通 `ctest` 对象，`jobs(f)` 延迟获得已安装 API。以下表中的构造函数都可从 `f` 解构。普通 npm API 从 `jmake-ctest` 导入；Core 工程中通过 `await api.use('jmake-ctest')` 获取普通 API，无需根 Node 解析碰巧找到私有模块。公开声明在安装包 `dist/index.d.ts`，标准参数声明由它继续导出；表中的路径用于查询声明，运行时使用公开入口。
+工程在 `jmake.js` 静态导出普通 `ctest` 对象，`jobs(f)` 延迟获得已安装 API。以下表中的构造函数都可从 `f` 解构。普通 npm API 从 `@wmem/jmake-ctest` 导入；Core 工程中通过 `await api.use('@wmem/jmake-ctest')` 获取普通 API，无需根 Node 解析碰巧找到私有模块。公开声明在安装包 `dist/index.d.ts`，标准参数声明由它继续导出；表中的路径用于查询声明，运行时使用公开入口。
 
 ```js
 export const ctest = {

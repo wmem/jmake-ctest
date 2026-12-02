@@ -36,7 +36,7 @@ examples/mcu-sim/
 ```js
 // jmake.js
 import {mcuSimJob} from './jobs.mjs';
-export const install={modules:{'jmake-ctest':process.env.JMAKE_CTEST_TGZ}};
+export const install={modules:{'@wmem/jmake-ctest':process.env.JMAKE_CTEST_TGZ}};
 export const ctest={jobs:f=>[mcuSimJob(f)]};
 export default()=>{};
 ```

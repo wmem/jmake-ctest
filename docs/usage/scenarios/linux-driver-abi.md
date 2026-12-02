@@ -37,7 +37,7 @@ examples/linux-driver/
 ```js
 // jmake.js
 import {driverAbiJob} from './jobs.mjs';
-export const install={modules:{'jmake-ctest':process.env.JMAKE_CTEST_TGZ}};
+export const install={modules:{'@wmem/jmake-ctest':process.env.JMAKE_CTEST_TGZ}};
 export const ctest={jobs:f=>[driverAbiJob(f)]};
 export default()=>{};
 ```

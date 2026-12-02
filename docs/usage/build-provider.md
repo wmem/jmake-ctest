@@ -16,9 +16,9 @@ Jmake 命令还检查当前执行 scope 的内存签发记录，因此给历史 
 先按[README](../../README.md)将 `JMAKE_CTEST_TGZ` 设为已取得 tgz 的绝对路径，再声明共享测试程序：
 
 ```js
-export const install = {modules: {'jmake-ctest': process.env.JMAKE_CTEST_TGZ}}
+export const install = {modules: {'@wmem/jmake-ctest': process.env.JMAKE_CTEST_TGZ}}
 export default async api => {
-  const {nativeTarget} = await api.use('jmake-ctest')
+  const {nativeTarget} = await api.use('@wmem/jmake-ctest')
   api.target('math-tests', nativeTarget({tests: ['math_test.c'], suites: ['math']}))
 }
 export const ctest = {jobs: f => [
@@ -38,7 +38,7 @@ export const ctest = {jobs: f => [
 真实应用保留自己的入口，以下片段只生成测试 Runtime 所需文件；它不打开 Board，也不代表实机验收：
 
 ```js
-const {mcuRuntime} = await api.use('jmake-ctest')
+const {mcuRuntime} = await api.use('@wmem/jmake-ctest')
 const {binary, gcc} = await api.use('@jmake/c')
 api.target('firmware', {resolve: async ctx => {
   const runtime = await mcuRuntime(ctx, {suites: ['sample']})

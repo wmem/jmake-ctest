@@ -1,7 +1,6 @@
 {
-  "name": "jmake-ctest",
-  "version": "0.1.2",
-  "private": true,
+  "name": "@wmem/jmake-ctest",
+  "version": "0.1.3",
   "license": "MIT",
   "type": "module",
   "files": [
@@ -58,5 +57,13 @@
       "import": "./dist/config/index.js"
     }
   },
-  "description": "Jmake CTest plugin with Native, Kernel, Driver, MCU and System workflows"
+  "description": "Jmake CTest plugin with Native, Kernel, Driver, MCU and System workflows",
+  "repository": {
+    "type": "git",
+    "url": "git+ssh://git@github.com/wmem/jmake-ctest.git"
+  },
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org/",
+    "access": "public"
+  }
 }

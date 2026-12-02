@@ -90,10 +90,10 @@ selected.push(configured({ id: "unit.invalid.push", source: "selection.c" }));
 selectJobs([], { tags: "native" });
 
 // npm self-reference resolves the same public declarations as the standalone API.
-import { selectJobs as npmSelectJobs } from "jmake-ctest";
+import { selectJobs as npmSelectJobs } from "@wmem/jmake-ctest";
 npmSelectJobs([], { tags: ["native"] });
 
-import {kernelArtifactJob, driverArtifactJob, nativeArtifactJob, type BuildProvider, type NativeArtifactJobInput} from "jmake-ctest";
+import {kernelArtifactJob, driverArtifactJob, nativeArtifactJob, type BuildProvider, type NativeArtifactJobInput} from "@wmem/jmake-ctest";
 const artifactProvider: BuildProvider = {async build() { throw new Error("type-only fixture"); }};
 const coveredArtifact: NativeArtifactJobInput = {id:"unit.native.covered",provider:artifactProvider,artifact:{target:"test.covered"},coverage:{tool:"gcov",timeoutMs:30000}};
 nativeArtifactJob(coveredArtifact);
@@ -105,7 +105,7 @@ driverArtifactJob({id:"integration.driver.artifact",environment:artifactEnvironm
 // @ts-expect-error Driver artifacts always need a separate Guest reference.
 driverArtifactJob({id:"integration.missing.guest",environment:artifactEnvironment,provider:artifactProvider,drivers:[{target:"driver"}]});
 
-import {nativeTarget,mcuTarget,mcuRuntime,type JmakeTarget} from 'jmake-ctest';
+import {nativeTarget,mcuTarget,mcuRuntime,type JmakeTarget} from '@wmem/jmake-ctest';
 const nativeSpec:JmakeTarget=nativeTarget({tests:['test.c'],suites:['sample']});
 const firmwareSpec=mcuTarget({firmware:{kind:'existing',file:'build/firmware.elf',buildId:'app-v1'}});
 const runtime=await mcuRuntime({paths:{targetDir:'/tmp/compile-only'}},{suites:['sample']});

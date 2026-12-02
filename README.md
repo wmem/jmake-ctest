@@ -4,31 +4,18 @@ Jmake 的 C 测试插件：在 `jmake.js` 声明 Native、Kernel/UML、Driver、
 
 ## 快速配置
 
-先取得 Jmake 与本包的发行 tgz。以下从本插件源码仓根执行，使用相邻Core构建的本地发行目录；换到其它机器时，把 `JMAKE_RELEASE` 改成自己已取得文件的绝对目录。安装源码也应提供真实源码绝对路径，不依赖父目录的 Node 模块解析。
+先安装 [Jmake CLI](https://github.com/wmem/jmake-core#readme)。下面的配置从 npm 安装。如需从 Git 安装，将版本值 `'0.1.3'` 换成 `'git+ssh://git@github.com/wmem/jmake-ctest.git'`。SSH 需要仓库读取权限，可在 URL 后加 `#<提交号>` 固定版本。
 
-```sh
-export JMAKE_RELEASE="${JMAKE_RELEASE:-$(pwd)/../jmake-core/.cache/clean-release}"
-export JMAKE_CTEST_TGZ="$(realpath "$JMAKE_RELEASE/jmake-ctest-0.1.2.tgz")"
-test -f "$JMAKE_CTEST_TGZ"
-export DemoRoot="$(mktemp -d /tmp/jmake-ctest-start.XXXXXX)"
-export npm_config_cache="$DemoRoot/npm-cache"
-mkdir -p "$DemoRoot/project"
-cd "$DemoRoot"
-npm install --prefix "$PWD/tools" --cache "$PWD/npm-cache" --no-audit --no-fund \
-  "$JMAKE_RELEASE/jmake-0.1.0-dev.5.tgz"
-export PATH="$PWD/tools/node_modules/.bin:$PATH"
-cd project
-printf '{"type":"module"}\n' > package.json
-```
+可以新建一个空目录试跑示例，也可以在已有 Jmake 工程中接入。工程根目录无需 `package.json` 或 `npm init`。运行 `jmake install` 时，Jmake 会在 `.jmake/modules/` 下管理插件依赖。
 
-创建 `jmake.js`。`jobs(f)` 在模块安装后取得公开 API；列举和计划只创建测试描述。
+在空目录中创建下面的 `jmake.js`。已有 `jmake.js` 时，将插件加入现有的 `install.modules`，并把示例任务加入 `ctest.jobs`。已有本地 tgz 时可用其绝对路径代替版本号。
 
 ```js
 export const install = {
-  modules: {'jmake-ctest': process.env.JMAKE_CTEST_TGZ}
+  modules: {'@wmem/jmake-ctest': '0.1.3'}
 }
 export const ctest = {
-  jobs: f => [f.native({id: 'math', tests: ['math_test.c'], suites: ['math']})]
+  jobs: factory => [factory.native({id: 'math', tests: ['math_test.c'], suites: ['math']})]
 }
 export default () => {}
 ```
@@ -62,7 +49,7 @@ MCU Host 模拟和 ARM 编译不能证明真实板卡通过；真实编程、读
 
 ## 排障
 
-安装报路径错误时先确认 `JMAKE_CTEST_TGZ` 是存在的绝对路径。编译失败先看失败 Build Step 的 stderr；握手错误再核对生产者的 protocolBuildId。不要用旧输出或启动进程退出 0 替代 CTP3 成功。更多处理见[故障排查](docs/usage/troubleshooting.md)。
+Git 安装失败时先确认 SSH 可以读取插件仓库；使用 tgz 时检查文件的绝对路径。编译失败先看失败 Build Step 的 stderr；握手错误再核对生产者的 protocolBuildId。不要用旧输出或启动进程退出 0 替代 CTP3 成功。更多处理见[故障排查](docs/usage/troubleshooting.md)。
 
 退出码为成功 0、测试 FAIL 1、基础设施 ERROR 2、CTest 配置错误 3、空选择 4、取消 130；纯空 Case 的旧 2→新 4 兼容调整见[命令](docs/usage/commands.md)。
 
@@ -70,6 +57,6 @@ MCU Host 模拟和 ARM 编译不能证明真实板卡通过；真实编程、读
 
 文档整改的实际空工程安装、list/plan 和 Native CTP 记录在 `docs/quality/reader/`，新版离线手册为 `docs/preview/index.html`。维护者按[任务路由](docs/agent/routes.md)选择定点测试；完整开发回归命令为 `npm test`，真实 UML 为 `npm run test:uml`，两者需要相应依赖和环境。
 
-本包独立 Git/版本管理，当前版本 0.1.2。C 运行时授权见 `LICENSE`；来源与兼容历史见[导入记录](docs/development/source-origin.md)，不是当前配置入口。
+本包独立 Git/版本管理，当前版本 0.1.3。C 运行时授权见 `LICENSE`；来源与兼容历史见[导入记录](docs/development/source-origin.md)，不是当前配置入口。
 
 维护任务从[任务路线](docs/agent/routes.md)进入；仓库约定和使用文档均归入 docs/。
