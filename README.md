@@ -70,4 +70,6 @@ MCU Host 模拟和 ARM 编译不能证明真实板卡通过；真实编程、读
 
 文档整改的实际空工程安装、list/plan 和 Native CTP 记录在 `docs/quality/reader/`，新版离线手册为 `docs/preview/index.html`。维护者按[任务路由](docs/agent/routes.md)选择定点测试；完整开发回归命令为 `npm test`，真实 UML 为 `npm run test:uml`，两者需要相应依赖和环境。
 
-本包独立 Git/版本管理，当前版本 0.1.0。C 运行时授权见 `LICENSE`；来源与兼容历史见[导入记录](COPY-BASELINE.md)，不是当前配置入口。
+本包独立 Git/版本管理，当前版本 0.1.2。C 运行时授权见 `LICENSE`；来源与兼容历史见[导入记录](docs/development/source-origin.md)，不是当前配置入口。
+
+维护任务从[任务路线](docs/agent/routes.md)进入；仓库约定和使用文档均归入 docs/。

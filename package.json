@@ -10,12 +10,15 @@
     "dist",
     "README.md",
     "versions.json",
-    "COPY-BASELINE.md",
     "docs/usage",
     "docs/development/jmake-migration.md",
     "examples",
     "docs/development/jmake-test-inventory.json",
-    "docs/development/jmake-assertion-map.json"
+    "docs/development/jmake-assertion-map.json",
+    "docs/development/source-origin.md",
+    "docs/development/repository.md",
+    "docs/examples",
+    "docs/agent"
   ],
   "scripts": {
     "versions:sync": "node scripts/sync-versions.mjs --write",
