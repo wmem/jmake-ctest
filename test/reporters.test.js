@@ -8,7 +8,7 @@ import { formatConsoleReport, formatHtmlReport, formatJUnitReport, writeReports 
 const run = {
   schemaVersion: 1, id: "report-run", status: "ERROR", startedAt: "2026-01-01T00:00:00.000Z", endedAt: "2026-01-01T00:00:01.000Z", durationMs: 1000, metadata: {}, events: [],
   jobs: [{
-    jobId: "system.api", level: "system", status: "ERROR", startedAt: "2026-01-01T00:00:00.000Z", endedAt: "2026-01-01T00:00:01.000Z", durationMs: 1000,
+    jobId: "system.api", scope: 'regression', status: "ERROR", startedAt: "2026-01-01T00:00:00.000Z", endedAt: "2026-01-01T00:00:01.000Z", durationMs: 1000,
     steps: [{ id: "01-run-external-api", kind: "external", name: "api", phase: "run", status: "ERROR", durationMs: 10, diagnostics: [], testResults: [], error: { name: "Error", code: "target_error", message: "transport <closed>" } }],
     groups: [{ name: "api", cases: [{ name: "passes", status: "PASS", assertions: [], diagnostics: [] }, { name: "fails", status: "FAIL", assertions: [], diagnostics: [{ message: "expected <one>" }] }] }],
     cleanup: [], errors: [{ name: "Error", code: "target_error", message: "transport <closed>" }], artifacts: [{ kind: "log", name: "server", path: "/tmp/server.log", metadata: {} }], resources: [],

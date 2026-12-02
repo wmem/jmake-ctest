@@ -10,7 +10,7 @@ test("Kernel Environment 独立复用并展开自动 Test Module Workflow", () =
     moduleDefaults: { headers: ["include/**/*.h"], defines: { DRIVER_TEST: 1 }, timeoutMs: 5 * 60_000 },
     runtime: { maxRegistries: 64, eventCapacity: 512 },
   });
-  const factory = kernelCTestJobFactory({ environment, defaults: { tags: ["kernel-unit"] } });
+  const factory = kernelCTestJobFactory({ kernelEnvironment: environment, defaults: { tags: ["kernel-unit"] } });
   const job = factory({ id: "unit.utils.queue", tests: ["test/unit/queue_test.c"], sources: ["src/queue.c"], headers: ["src/queue.h"], module: { timeoutMs: 7 * 60_000 }, guestPrograms: [{ name: "fixture", sources: ["test/guest.c"] }] });
   const plan = planConfig(testConfig({ jobs: [job] }))[0];
   assert.equal(plan.id, "unit.utils.queue");
@@ -30,7 +30,7 @@ test("Kernel Environment 独立复用并展开自动 Test Module Workflow", () =
 });
 
 test("Kernel Job 拒绝手写 Environment", () => {
-  assert.throws(() => kernelCTestJob({ id: "unit.invalid", environment: {}, tests: ["test.c"] }), /umlKernelEnvironment/u);
+  assert.throws(() => kernelCTestJob({ id: "unit.invalid", kernelEnvironment: {}, tests: ["test.c"] }), /umlKernelEnvironment/u);
 });
 
 

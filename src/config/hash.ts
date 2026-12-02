@@ -20,9 +20,10 @@ function resolvedJob(job: TestJob, configDir: string): unknown {
   const origin = getJobOrigin(job);
   return {
     id: job.id,
-    level: job.level,
+    scope: job.scope,
     description: job.description,
     tags: job.tags,
+    environment: job.environment,
     enabled: job.enabled,
     timeoutMs: job.timeoutMs,
     env: job.env,

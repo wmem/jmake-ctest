@@ -55,7 +55,7 @@ export interface DriverProbeInput {
 /** `driverAbiCTestJob()` 的完整参数 Schema。 */
 export interface DriverAbiCTestJobInput extends TestJobCommonInput {
   /** 与 Kernel C Test 共享的 UML 环境。 */
-  readonly environment: UmlKernelEnvironment;
+  readonly kernelEnvironment: UmlKernelEnvironment;
 
   /** 被测 Driver Module，至少一个；不接受字符串简写。 */
   readonly drivers: NonEmptyReadonlyArray<KernelModuleInput>;
@@ -75,11 +75,11 @@ export type DriverAbiCTestJobConstructor = TestJobFactory<DriverAbiCTestJobInput
 
 /** `driverAbiCTestJobFactory()` 的参数 Schema。 */
 export interface DriverAbiCTestJobFactoryInput {
-  readonly environment: UmlKernelEnvironment;
-  readonly defaults?: Omit<Partial<DriverAbiCTestJobInput>, "id" | "environment" | "drivers" | "guest">;
+  readonly kernelEnvironment: UmlKernelEnvironment;
+  readonly defaults?: Omit<Partial<DriverAbiCTestJobInput>, "id" | "kernelEnvironment" | "drivers" | "guest">;
 }
 
 /** `driverAbiCTestJobFactory()` 的返回类型。 */
 export type DriverAbiCTestJobFactory = (
-  input: Omit<DriverAbiCTestJobInput, "environment">,
+  input: Omit<DriverAbiCTestJobInput, "kernelEnvironment">,
 ) => TestJob;

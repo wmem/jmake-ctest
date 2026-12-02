@@ -24,23 +24,23 @@ import {
 
 interface FixtureInput extends TestJobCommonInput {
   readonly source: string;
-  readonly level: "unit";
+  readonly scope: 'regression';
   readonly workflow: readonly WorkflowStep[];
 }
 
 const run = defineStep({ kind: "typeFixture", phase: "run", execute() {} });
-testJob({id: "system.generic", level: "system", policy: {resultMode: "steps"}, workflow: [run]});
+testJob({id: "system.generic", scope: 'regression', policy: {resultMode: "steps"}, workflow: [run]});
 // @ts-expect-error resultMode 只有 cases 和 steps 两种。
-testJob({id: "system.invalid", level: "system", policy: {resultMode: "automatic"}, workflow: [run]});
+testJob({id: "system.invalid", scope: 'regression', policy: {resultMode: "automatic"}, workflow: [run]});
 const fixture: TestJobFactory<FixtureInput> = (input) => testJob({
   id: input.id,
-  level: input.level,
+  scope: input.scope,
   workflow: input.workflow,
 });
-const configured = withJobDefaults(fixture, { level: "unit", workflow: [run] });
+const configured = withJobDefaults(fixture, { scope: 'regression', workflow: [run] });
 
 configured({ id: "unit.direct", source: "direct.c" });
-testJob({ id: "unit.fragment", level: "unit", workflow: [standardJobFragment(nativeCTestJob({ id: "unit.fragment.source", tests: ["source.c"] }), { phases: ["build"] }), defineFragment(run)] });
+testJob({ id: "unit.fragment", scope: 'regression', workflow: [standardJobFragment(nativeCTestJob({ id: "unit.fragment.source", tests: ["source.c"] }), { phases: ["build"] }), defineFragment(run)] });
 jobNamespace({
   namespace: "unit.utils",
   source: import.meta.url,
@@ -55,8 +55,8 @@ nativeCTestJobFactory({ defaults: { build: { compiler: "clang" } } })({
 });
 
 const uml = umlKernelEnvironment({ kernel: { sourceDir: "vendor/linux" }, busybox: { sourceDir: "vendor/busybox" } });
-kernelCTestJobFactory({ environment: uml })({ id: "unit.kernel.queue", tests: ["test/queue_test.c"] });
-driverAbiCTestJobFactory({ environment: uml })({ id: "integration.driver", drivers: [{ name: "driver", sourceDir: "driver", output: "driver.ko" }], guest: { tests: ["test/driver.c"] } });
+kernelCTestJobFactory({ kernelEnvironment: uml })({ id: "unit.kernel.queue", tests: ["test/queue_test.c"] });
+driverAbiCTestJobFactory({ kernelEnvironment: uml })({ id: "integration.driver", drivers: [{ name: "driver", sourceDir: "driver", output: "driver.ko" }], guest: { tests: ["test/driver.c"] } });
 mcuCTestJob({ id: "component.mcu", firmware: { kind: "existing", file: "build/firmware" }, board: { kind: "simulated", maxReadSize: 3, maxWriteSize: 2, disconnectOnce: 20 }, reconnects: 1, recoverTimeouts: true });
 scriptSystemTestJob({ id: "system.api", file: "test/api.test.mjs" });
 defineScriptTest(async ({ test, exec, signal, env }) => {
@@ -82,7 +82,7 @@ configured({ id: "unit.missing" });
 // @ts-expect-error definitions 的 Schema 必须与 factory 输入一致。
 jobNamespace({ namespace: "unit.invalid", source: import.meta.url, factory: configured, definitions: [{ name: "bad" }] });
 
-const selection: JobSelectionInput = { selectors: ["unit.*"], levels: ["unit"], tags: ["native"], includeDisabled: true };
+const selection: JobSelectionInput = { selectors: ["unit.*"], scope: "regression", tags: ["native"], includeDisabled: true };
 const selected = selectJobs([configured({ id: "unit.selection", source: "selection.c" })], selection);
 // @ts-expect-error The public selector returns an immutable collection.
 selected.push(configured({ id: "unit.invalid.push", source: "selection.c" }));
@@ -100,10 +100,10 @@ nativeArtifactJob(coveredArtifact);
 // @ts-expect-error 覆盖率只接受明确的收集参数。
 nativeArtifactJob({...coveredArtifact,coverage:{unknown:true}});
 const artifactEnvironment = umlKernelEnvironment({kernel:{sourceDir:"linux"},busybox:{sourceDir:"busybox"}});
-kernelArtifactJob({id:"unit.kernel.artifact",environment:artifactEnvironment,provider:artifactProvider,artifact:{target:"kernel.test",output:"ko"}});
-driverArtifactJob({id:"integration.driver.artifact",environment:artifactEnvironment,provider:artifactProvider,drivers:[{target:"driver",output:"ko"}],guest:{target:"guest"}});
+kernelArtifactJob({id:"unit.kernel.artifact",kernelEnvironment:artifactEnvironment,provider:artifactProvider,artifact:{target:"kernel.test",output:"ko"}});
+driverArtifactJob({id:"integration.driver.artifact",kernelEnvironment:artifactEnvironment,provider:artifactProvider,drivers:[{target:"driver",output:"ko"}],guest:{target:"guest"}});
 // @ts-expect-error Driver artifacts always need a separate Guest reference.
-driverArtifactJob({id:"integration.missing.guest",environment:artifactEnvironment,provider:artifactProvider,drivers:[{target:"driver"}]});
+driverArtifactJob({id:"integration.missing.guest",kernelEnvironment:artifactEnvironment,provider:artifactProvider,drivers:[{target:"driver"}]});
 
 import {nativeTarget,mcuTarget,mcuRuntime,type JmakeTarget} from '@wmem/jmake-ctest';
 const nativeSpec:JmakeTarget=nativeTarget({tests:['test.c'],suites:['sample']});
@@ -114,3 +114,16 @@ await mcuRuntime({paths:{targetDir:'/tmp/compile-only'}},{suites:[1]});
 
 // 源码路径允许由运行工程的环境变量或 .env 提供。
 umlKernelEnvironment({kernel: {}, busybox: {}});
+
+// @ts-expect-error level 已移除，不能与新分类共存。
+testJob({id:'old-level',level:'unit',workflow:[run]});
+// @ts-expect-error collections 已移除。
+nativeCTestJob({id:'old-collection',tests:['test.c'],collections:['smoke']});
+// @ts-expect-error testEnvironment 已移除。
+nativeCTestJob({id:'old-env',tests:['test.c'],testEnvironment:'board'});
+// @ts-expect-error environment 是字符串分类，UML 对象必须写在 kernelEnvironment。
+kernelCTestJobFactory({environment:uml});
+// @ts-expect-error scope 是单值。
+selectJobs([], {scope:['smoke','regression']});
+// @ts-expect-error environment 是单个环境表达式。
+selectJobs([], {environment:['host','board']});

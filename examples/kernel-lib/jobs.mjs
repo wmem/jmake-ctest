@@ -20,8 +20,8 @@ export function kernelCounterJob(f, baseDir = ".") {
 
   return kernelCTestJob({
     id: "component.kernel-counter",
-    level: "component",
-    environment,
+    scope: 'regression',
+    kernelEnvironment: environment,
     tests: [fromExample("test/**/*_test.c")],
     sources: [fromExample("src/**/*.c")],
     headers: [fromExample("include/**/*.h")],

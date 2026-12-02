@@ -97,7 +97,7 @@ jmake ctest run unit.example-math
 
 这里的两个测试文件共享 Compiler、构建产物和运行进程，因此属于同一个 Job；新增同边界测试时继续匹配相同 Glob，并把新 Suite 加入 `suites`。需要不同宏、Level、隔离或 CI 选择时再拆 Job，详见[组织典型项目](../writing/project-organization.md)。
 
-组件测试仍使用 `nativeCTestJob()`，只需把 `level` 设为 `"component"` 并增加相应产品输入。`nativeCTestJob()` → `NativeCTestJobInput` → `dist/config/schema/native.d.ts`；公共 Job 字段位于 `common.d.ts`。完整索引见[配置 API 索引](../reference/config.md)。
+组件测试仍使用 `nativeCTestJob()` 并增加相应产品输入；scope 按执行目的选择，组件层次可通过显式 `tags: ["component"]` 描述。`nativeCTestJob()` → `NativeCTestJobInput` → `dist/config/schema/native.d.ts`；公共 Job 字段位于 `common.d.ts`。完整索引见[配置 API 索引](../reference/config.md)。
 
 
 {% /section %}

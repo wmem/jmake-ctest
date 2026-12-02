@@ -4,16 +4,16 @@
 
 ## 选择 Job
 
-位置参数接受精确 Job ID 或 Glob。`--level` 和可重复的 `--tag` 会继续筛选：
+位置参数接受多个精确 Job ID 或 Glob，彼此 OR。`--scope` 和 `--env` 只能指定一次，`--tags` 可重复；不同维度之间 AND。完整默认值与迁移规则见[Job 分类与筛选](selection.md)。
 
-```bash {% process=false %}
-jmake ctest run 'unit.*' --level unit --tag fast
-jmake ctest plan 'integration.driver-*'
+```sh {% process=false %}
+jmake ctest run 'unit.*' --scope regression --tags 'fast|math' --tags portable
+jmake ctest plan 'driver.*' --env 'host|uml'
 ```
 
-Level 为 `unit`、`component`、`integration` 或 `system`。多个 `--tag` 使用 AND 语义，即 Job 必须同时包含所有指定 Tag。`run` 不执行 disabled Job；`--fail-fast` 在第一个失败 Job 后停止启动后续 Job。
+未指定 ID 时默认范围为 regression；显式 ID/Glob 不施加隐式 scope，但不绕过默认环境。未声明环境的 Job 始终匹配，`--env '*'` 才选择全部环境。`run` 不执行 disabled Job；`--fail-fast` 在第一个失败 Job 后停止启动后续 Job。
 
-显式 ID/Glob、Level 或 Tag 没有选中任何 Job 时返回 4。无筛选的空 `list` 仍是成功查询。
+显式筛选没有选中任何 Job 时返回 4。无筛选的空 `list` 保留成功查询空清单的行为。
 
 ## 覆盖 C Test 选择和运行参数
 

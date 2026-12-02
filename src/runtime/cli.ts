@@ -4,7 +4,7 @@ import { readFile, rm } from "node:fs/promises";
 import path from "node:path";
 import type { LoadedConfig } from "../config/load.js";
 import { planConfig } from "../config/plan.js";
-import type { CTestRunOverrides, SuitePolicy, TestJob } from "../config/schema/common.js";
+import type { CTestRunOverrides, SuitePolicy, TestJob, TestScope } from "../config/schema/common.js";
 import { CAUTEST_CLI_SCHEMA_VERSION } from "../config/versions.js";
 import { doctorJobs } from "../doctor/index.js";
 import { CautestError } from "../model/error.js";
@@ -38,9 +38,8 @@ interface ParsedArguments {
   readonly cleanWork: boolean;
   readonly help: boolean;
   readonly profile?: string;
-  readonly collections: readonly string[];
-  readonly environments: readonly string[];
-  readonly levels: readonly string[];
+  readonly scope?: TestScope;
+  readonly environment?: string;
   readonly tags: readonly string[];
   readonly failFast: boolean;
   readonly reporters: readonly string[];
@@ -77,10 +76,9 @@ const usage = `用法: jmake ctest [选项] <命令> [Job ID...]
   --json               stdout 只输出结构化 JSON
   --verbose            实时转发 Step 输出到 stderr
   --profile <名称>     应用 Profile 的 Reporter 和环境变量
-  --level <层级>       按 unit/component/integration/system 筛选
-  --collection <集合>  项目执行集合（OR），区别于原生 C Suite
-  --environment <环境> 执行条件（OR）；* 为全部环境
-  --tag <标签>         按标签筛选；可重复
+  --scope <范围>       smoke/regression/release/full 逐级包含；只能指定一次
+  --env <A|B>          环境精确匹配；只能指定一次；* 为全部环境
+  --tags <aaa|bbb>     参数内 OR，重复参数之间 AND；Tag 精确匹配
   --fail-fast          第一个失败 Job 后停止
   --reporter <名称>    console/json/junit/html，可逗号分隔或重复
   --output-dir <目录>  覆盖本次结果根目录
@@ -119,9 +117,8 @@ function parseArguments(args: readonly string[]): ParsedArguments {
   let cleanWork = false;
   let help = false;
   let profile: string | undefined;
-  const collections: string[] = [];
-  const environments: string[] = [];
-  const levels: string[] = [];
+  let scope: TestScope | undefined;
+  let environment: string | undefined;
   const tags: string[] = [];
   let failFast = false;
   const reporters: string[] = [];
@@ -145,14 +142,17 @@ function parseArguments(args: readonly string[]): ParsedArguments {
     const argument = args[index];
     if (argument === "--json") json = true;
     else if (argument === "--verbose") verbose = true;
-    else if (["--collection", "--environment", "--profile", "--level", "--tag", "--reporter", "--output-dir", "--include", "--exclude", "--suite", "--case", "--parameter", "--step", "--case-timeout", "--run-timeout", "--suite-policy", "--target", "--socket", "--device", "--baud", "--build-id"].includes(argument ?? "")) {
+    else if (["--scope", "--env", "--profile", "--tags", "--reporter", "--output-dir", "--include", "--exclude", "--suite", "--case", "--parameter", "--step", "--case-timeout", "--run-timeout", "--suite-policy", "--target", "--socket", "--device", "--baud", "--build-id"].includes(argument ?? "")) {
       const value = args[index + 1];
-      if (value === undefined) throw new CautestError(`${argument} 缺少值`, { code: "config_error" });
+      if (value === undefined || (["--scope", "--tags", "--env"].includes(argument!) && value.startsWith("--"))) throw new CautestError(`${argument} 缺少值`, { code: "config_error" });
       if (argument === "--profile") profile = value;
-      else if (argument === "--collection") collections.push(...value.split(","));
-      else if (argument === "--environment") environments.push(...value.split(","));
-      else if (argument === "--level") levels.push(...value.split(","));
-      else if (argument === "--tag") tags.push(...value.split(","));
+      else if (argument === "--scope") {
+        if (scope !== undefined) throw new CautestError("--scope 只能指定一次", {code: "config_error"});
+        scope = value as TestScope;
+      } else if (argument === "--env") {
+        if (environment !== undefined) throw new CautestError("--env 只能指定一次", {code: "config_error"});
+        environment = value;
+      } else if (argument === "--tags") tags.push(value);
       else if (argument === "--reporter") reporters.push(...value.split(",").filter((item) => item.length > 0));
       else if (argument === "--output-dir") outputDir = value;
       else if (argument === "--include") includes.push(value);
@@ -195,9 +195,8 @@ function parseArguments(args: readonly string[]): ParsedArguments {
     cleanWork,
     help,
     ...(profile === undefined ? {} : { profile }),
-    collections: Object.freeze(collections),
-    environments: Object.freeze(environments),
-    levels: Object.freeze(levels),
+    ...(scope === undefined ? {} : {scope}),
+    ...(environment === undefined ? {} : {environment}),
     tags: Object.freeze(tags),
     failFast,
     reporters: Object.freeze(reporters),
@@ -231,7 +230,7 @@ async function versionText(): Promise<string> {
 
 
 function hasExplicitJobSelection(parsed: ParsedArguments): boolean {
-  return parsed.selectors.length > 0 || parsed.collections.length > 0 || parsed.environments.length > 0 || parsed.levels.length > 0 || parsed.tags.length > 0;
+  return parsed.selectors.length > 0 || parsed.scope !== undefined || parsed.environment !== undefined || parsed.tags.length > 0;
 }
 
 function json(value: unknown): string {
@@ -373,22 +372,20 @@ async function runCommand(parsed: ParsedArguments, streams: CliStreams, options:
     return runExitCode(run);
   }
   const loaded = options.loadedConfig ?? (()=>{throw new CautestError('CTest command requires the resolved Jmake ctest domain',{code:'config_error'});})();
+  const jobs = selectJobs(loaded.config.jobs, { selectors: parsed.selectors, ...(parsed.scope === undefined ? {} : {scope: parsed.scope}), tags: parsed.tags, ...(parsed.environment === undefined ? {} : {environment: parsed.environment}), ...(loaded.config.selection === undefined ? {} : { policy: loaded.config.selection }), includeDisabled: parsed.command !== "run" });
   if (parsed.command === "describe" && parsed.selectors.length === 1 && !loaded.config.jobs.some((job) => job.id === parsed.selectors[0])) {
     const preset = presetDescriptions.find((item) => item.name === parsed.selectors[0]);
-    if (preset === undefined) { line(streams, "stderr", `未找到 Test Job 或公开 Job Factory/Preset: ${parsed.selectors[0]}`); return 4; }
-    streams.stdout.write(json({ preset }));
-    return 0;
+    if (preset !== undefined) { streams.stdout.write(json({preset})); return 0; }
   }
-  const jobs = selectJobs(loaded.config.jobs, { selectors: parsed.selectors, levels: parsed.levels, tags: parsed.tags, collections: parsed.collections, environments: parsed.environments, ...(loaded.config.selection === undefined ? {} : { policy: loaded.config.selection }), includeDisabled: parsed.command !== "run" });
   const selectedIds = new Set(jobs.map((job) => job.id));
   const planned = planConfig(loaded.config).filter((job) => selectedIds.has(job.id));
-  if (jobs.length === 0 && parsed.command !== "clean" && parsed.command !== "describe" && (parsed.command !== "list" || hasExplicitJobSelection(parsed))) {
+  if (jobs.length === 0 && parsed.command !== "clean" && (parsed.command !== "describe" || hasExplicitJobSelection(parsed)) && (parsed.command !== "list" || hasExplicitJobSelection(parsed))) {
     line(streams, "stderr", "未选择任何 Test Job");
     return 4;
   }
   if (parsed.command === "list") {
     if (parsed.json) streams.stdout.write(json(planned.map(({ workflow: _workflow, ...job }) => job)));
-    else for (const job of planned) line(streams, "stdout", `${job.id}\t${job.level}\t${job.enabled ? "enabled" : "disabled"}\t${job.tags.join(",")}`);
+    else for (const job of planned) line(streams, "stdout", `${job.id}\t${job.scope}\t${job.enabled ? "enabled" : "disabled"}\t${job.tags.join(",")}`);
     return 0;
   }
   if (parsed.command === "plan") {

@@ -57,7 +57,7 @@ test('Driver Guest validation accepts a real static ELF and rejects dynamic exec
 test('Artifact Driver build phases consume separate refs, inject one Kernel context and build real cpio without booting a mock Kernel',()=>fixture(async f=>{
  const calls=[];const provider={async build(ref,context){calls.push({ref,env:context.job.env});return ref.target==='driver'?f.moduleReceipt:f.guestReceipt;}};
  const environment=umlKernelEnvironment({kernel:{sourceDir:f.kernel},busybox:{sourceDir:'not-used'}});
- const job=driverArtifactJob({id:'integration.artifact',environment,provider,context:f.buildContext,drivers:[{target:'driver',output:'ko'}],guest:{target:'guest'},policy:{allowEmpty:true}});
+ const job=driverArtifactJob({id:'integration.artifact',kernelEnvironment: environment,provider,context:f.buildContext,drivers:[{target:'driver',output:'ko'}],guest:{target:'guest'},policy:{allowEmpty:true}});
  const seed=defineStep({kind:'fixtureSeed',phase:'build',execute(context){context.state.set('kernelOutput',f.kernel);context.state.set('busybox',{path:'/usr/bin/busybox',buildId:'fixture-busybox',cacheHit:false});return {};}});
  // These are artifact/Rootfs contract tests. The synthetic Kernel is deliberately NEVER booted.
  const result=await executeWorkflow(testJob({...job,workflow:[seed,...job.workflow.slice(2,8)]}),{project:{configDir:f.root}});
@@ -65,8 +65,8 @@ test('Artifact Driver build phases consume separate refs, inject one Kernel cont
  assert.equal(calls[0].env.CAUTEST_KERNEL_BUILD,f.kernel);assert.equal(calls[0].env.CAUTEST_KERNEL_ARCH,'um');assert.equal(calls[1].env.CAUTEST_KERNEL_BUILD,undefined);
  assert.equal(result.artifacts.filter(a=>a.kind==='kernel-module').length,1);assert.equal(result.artifacts.filter(a=>a.kind==='guest-program').length,1);assert.ok(result.artifacts.some(a=>a.kind==='uml-image'));
  assert.deepEqual(job.workflow.slice(-3).map(s=>s.kind),['umlStart','cTestRun','umlLogs']);
- const kernelJob=kernelArtifactJob({id:'unit.artifact',environment,provider,artifact:{target:'driver'}});assert.ok(kernelJob.workflow.some(s=>s.name==='cautest_kernel'));assert.equal(kernelJob.workflow.find(s=>s.kind==='cTestRun').details.endpoint,'kernel');
- assert.throws(()=>driverArtifactJob({id:'bad',environment,provider,drivers:[{target:'driver'},{target:'driver',output:'ko'}],guest:{target:'guest'}}),/Duplicate/);
+ const kernelJob=kernelArtifactJob({id:'unit.artifact',kernelEnvironment: environment,provider,artifact:{target:'driver'}});assert.ok(kernelJob.workflow.some(s=>s.name==='cautest_kernel'));assert.equal(kernelJob.workflow.find(s=>s.kind==='cTestRun').details.endpoint,'kernel');
+ assert.throws(()=>driverArtifactJob({id:'bad',kernelEnvironment: environment,provider,drivers:[{target:'driver'},{target:'driver',output:'ko'}],guest:{target:'guest'}}),/Duplicate/);
 }));
 
 test('Artifact failure stops before rootfs/provision and a conflicting Kernel env cannot override the shared Environment',()=>fixture(async f=>{
@@ -74,7 +74,7 @@ test('Artifact failure stops before rootfs/provision and a conflicting Kernel en
  const provider={async build(){calls++;throw new Error('injected-module-failure');}};
  const seed=defineStep({kind:'fixtureSeed',phase:'build',execute(context){context.state.set('kernelOutput',f.kernel);context.state.set('busybox',{path:'/usr/bin/busybox',buildId:'fixture',cacheHit:false});return {};}});
  for(const env of [{},{CAUTEST_KERNEL_BUILD:'/wrong'}]){
-  const job=driverArtifactJob({id:'integration.failure',environment,provider,drivers:[{target:'driver'}],guest:{target:'guest'},env});
+  const job=driverArtifactJob({id:'integration.failure',kernelEnvironment: environment,provider,drivers:[{target:'driver'}],guest:{target:'guest'},env});
   const result=await executeWorkflow(testJob({...job,workflow:[seed,...job.workflow.slice(2)]}),{project:{configDir:f.root}});
   assert.equal(result.status,'ERROR');assert.equal(result.steps.find(s=>s.kind==='umlStart').status,'SKIPPED');assert.equal(result.steps.at(-1).status,'SUCCESS');
   assert.match(JSON.stringify(result),env.CAUTEST_KERNEL_BUILD?/Reserved environment variable/:/injected-module-failure/);
@@ -87,7 +87,7 @@ test('Named Environment factory is declarative, reused once and source tracked t
   const factory=path.join(root,'environment.mjs'),dependency=path.join(root,'settings.mjs');
   await writeFile(dependency,'export const machine={memory:"128M"};\n');
   await writeFile(factory,`import {machine} from './settings.mjs';export let calls=0;export function create(f){calls++;return f.umlKernelEnvironment({kernel:{sourceDir:'linux'},busybox:{sourceDir:'busybox'},machine});}`);
-  await writeFile(path.join(root,'jmake.js'),`import {create} from './environment.mjs';export const ctest={jobs:f=>{const environment=create(f);return [f.kernel({id:'unit.kernel',artifact:{target:'kernel-test'},environment}),f.driver({id:'integration.driver',drivers:[{target:'driver',role:'ko'}],guest:{target:'guest'},environment})];}};`);
+  await writeFile(path.join(root,'jmake.js'),`import {create} from './environment.mjs';export const ctest={jobs:f=>{const environment=create(f);return [f.kernel({id:'unit.kernel',artifact:{target:'kernel-test'},kernelEnvironment: environment}),f.driver({id:'integration.driver',drivers:[{target:'driver',role:'ko'}],guest:{target:'guest'},kernelEnvironment: environment})];}};`);
   const domain=(await import('node:url')).pathToFileURL(path.join(root,'jmake.js')).href;const loaded=await loadCtestDomain({paths:{projectDir:root,buildRoot:root+'/build'}},(await import(domain)).ctest);
   assert.equal((await import(factory)).calls,1);assert.ok(loaded.sources.includes(dependency));assert.ok(loaded.config.jobs.every(j=>j.workflow.some(s=>s.kind==='umlStart')));
   await assert.rejects(stat(path.join(root,'build')));

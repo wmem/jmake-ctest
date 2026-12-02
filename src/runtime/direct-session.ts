@@ -140,7 +140,7 @@ export async function executeDirectSession(options: DirectSessionOptions): Promi
     },
   });
   const preparation=options.mode==='process'&&options.prepareProcess?[defineStep({kind:'artifactBuild',name:'process',phase:'build',async execute(context){context.state.set('direct:prepared',await options.prepareProcess!(context));}})]:[];
-  const job = testJob({ id: "direct.session", level: "system", tags: ["direct", "ctp3", options.mode], workflow: [...preparation,step] });
+  const job = testJob({ id: "direct.session", tags: ["direct", "ctp3", options.mode], workflow: [...preparation,step] });
   const config = testConfig({ jobs: [job], defaults: { resultDir: options.resultRoot } });
   return await executeRun(config, {
     ...(options.onEvent === undefined ? {} : {onEvent: options.onEvent}),

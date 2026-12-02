@@ -8,11 +8,11 @@ function realEnvironment(prerequisites) {
 
 export function kernelUmlSmokeConfig(prerequisites) {
   const environment = realEnvironment(prerequisites);
-  const driverUnitTest = kernelCTestJobFactory({ environment, defaults: { level: "unit", tags: ["unit", "driver"] } });
+  const driverUnitTest = kernelCTestJobFactory({ kernelEnvironment: environment, defaults: { scope: 'regression', tags: ["unit", "driver"] } });
   return testConfig({ jobs: [kernelCTestJob({
     id: "component.kernel-counter",
-    level: "component",
-    environment,
+    scope: 'regression',
+    kernelEnvironment: environment,
     tests: ["examples/kernel-lib/test/**/*_test.c"],
     sources: ["examples/kernel-lib/src/**/*.c"],
     headers: ["examples/kernel-lib/include/**/*.h"],
@@ -33,7 +33,7 @@ export function kernelUmlSmokeConfig(prerequisites) {
 export function driverUmlSmokeConfig(prerequisites) {
   return testConfig({ jobs: [driverAbiCTestJob({
     id: "integration.uml.driver-probe-smoke",
-    environment: realEnvironment(prerequisites),
+    kernelEnvironment: realEnvironment(prerequisites),
     probe: {},
     drivers: [{
       name: "example_driver",

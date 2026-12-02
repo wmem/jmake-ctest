@@ -4,7 +4,7 @@ Jmake 的 C 测试插件：在 `jmake.js` 声明 Native、Kernel/UML、Driver、
 
 ## 快速配置
 
-先安装 [Jmake CLI](https://github.com/wmem/jmake#readme)。下面的配置从 npm 安装。如需从 Git 安装，将版本值 `'0.1.4'` 换成 `'git+ssh://git@github.com/wmem/jmake-ctest.git'`。SSH 需要仓库读取权限，可在 URL 后加 `#<提交号>` 固定版本。
+先安装 [Jmake CLI](https://github.com/wmem/jmake#readme)。下面的配置从 npm 安装。如需从 Git 安装，将版本值 `'0.2.0'` 换成 `'git+ssh://git@github.com/wmem/jmake-ctest.git'`。SSH 需要仓库读取权限，可在 URL 后加 `#<提交号>` 固定版本。
 
 可以新建一个空目录试跑示例，也可以在已有 Jmake 工程中接入。工程根目录无需 `package.json` 或 `npm init`。运行 `jmake install` 时，Jmake 会在 `.jmake/modules/` 下管理插件依赖。
 
@@ -12,7 +12,7 @@ Jmake 的 C 测试插件：在 `jmake.js` 声明 Native、Kernel/UML、Driver、
 
 ```js
 export const install = {
-  modules: {'@wmem/jmake-ctest': '0.1.4'}
+  modules: {'@wmem/jmake-ctest': '0.2.0'}
 }
 export const ctest = {
   jobs: factory => [factory.native({id: 'math', tests: ['math_test.c'], suites: ['math']})]
@@ -38,6 +38,20 @@ jmake ctest math --reporter json --reporter junit --reporter html --json
 ```
 
 前两个查询不编译、不启动客体、不打开探针或串口。运行应返回 0，`math/add` 为 PASS。结果默认写到 `build/.ctest/results/<run-id>/`，包含 Result、事件、各 Job 的产物和报告；[结果参考](docs/usage/reference/results.md)说明具体结构。
+
+## Job 分类与筛选
+
+Job 是最小独立调度单位，分类只使用 `scope`、`tags`、`environment`。scope 默认 regression，按 smoke → regression → release → full 包含；tags 默认空数组，显式声明用于精确筛选；没有 environment 的 Job 适用于所有环境。
+
+```sh
+jmake ctest --scope regression --tags 'aaa|bbb' --tags ccc
+jmake ctest 'driver.*' --env 'host|uml'
+jmake ctest --scope full --env '*'
+```
+
+ID/Glob 多项 OR；Tag 同一参数内 OR、重复参数之间 AND；不同维度之间 AND。scope 和 env 只能指定一次。无 ID 时隐式 scope 为 regression，显式 ID 不施加隐式 scope。项目默认环境使用 `ctest.selection.defaultEnvironment`；未传 `--env` 且未配置默认环境时，只匹配未声明环境的 Job，显式 ID 也不绕过此保护。`--suite/--case` 仍用于 Job 内部调试。
+
+旧 level、collections、testEnvironment 和对应 CLI 参数已移除，不做兼容。配置示例、精确规则及行为变化见[分类与迁移](docs/usage/reference/selection.md)。Kernel/Driver 的 UML 构建对象参数改名为 `kernelEnvironment`。
 
 ## Kernel 与 Driver 测试的源码配置
 
@@ -81,7 +95,7 @@ Git 安装失败时先确认 SSH 可以读取插件仓库；使用 tgz 时检查
 
 `npm test` 包含插件与 Core 的软件集成回归，也可用 `npm run test:core-integration` 单独运行这部分。默认使用相邻的 `../jmake`，其他位置通过 `JMAKE_ROOT` 指定。
 
-本包独立 Git/版本管理，当前版本 0.1.4。C 运行时授权见 `LICENSE`；来源与兼容历史见[导入记录](docs/development/source-origin.md)，不是当前配置入口。
+本包独立 Git/版本管理，当前版本 0.2.0。C 运行时授权见 `LICENSE`；来源与兼容历史见[导入记录](docs/development/source-origin.md)，不是当前配置入口。
 
 维护任务从[任务路线](docs/agent/routes.md)进入；仓库约定和使用文档均归入 docs/。
 

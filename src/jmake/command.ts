@@ -33,7 +33,7 @@ export function jobFactory(context:JmakeContext){
   kernel:(input:any)=>input.artifact?bridgeJob(kernelArtifactJob({...input,provider}),'kernel-artifact',input,context):bridgeJob(kernelCTestJob(input),'kernel',input,context),
   driver:(input:any)=>input.drivers?.some((driver:any)=>driver.target)?bridgeJob(driverArtifactJob({...input,provider}),'driver-artifact',input,context):bridgeJob(driverAbiCTestJob(input),'driver',input,context),
   mcu:(input:any)=>input.artifact?mcuArtifactJob({...input,provider}):bridgeJob(mcuCTestJob(input),'mcu',input,context),
-  system:(input:any)=>{if(input.file)return scriptSystemTestJob(input);const {steps=[],...common}=input;return testJob({...common,level:input.level??'system',policy:input.policy??{resultMode:'steps'},workflow:steps.map((step:any,index:number)=>execStep({name:step.name??'command-'+index,...step}))});},
+  system:(input:any)=>{if(input.file)return scriptSystemTestJob(input);const {steps=[],...common}=input;return testJob({...common,policy:input.policy??{resultMode:'steps'},workflow:steps.map((step:any,index:number)=>execStep({name:step.name??'command-'+index,...step}))});},
   mcuProvider:(input:any)=>api.mcuProviderJob({...input,provider}),
   umlKernelEnvironment,
  });
@@ -50,7 +50,8 @@ export async function loadCtestDomain(context:JmakeContext,value:unknown):Promis
 }
 const operations=new Set(['run','list','plan','describe','doctor','clean','session','help']);
 const actionFlags=['list','plan','describe','doctor'];
-const repeatOptions=new Set(['collection','environment','level','tag','reporter','include','exclude','suite','case','parameter']);
+const repeatOptions=new Set(['scope','env','tags','reporter','include','exclude','suite','case','parameter']);
+// scope/env 保留出现次数交给 CTest 拒绝重复，避免 Core 单值覆盖隐藏非法输入。
 export const commandOptions:Record<string,any>={
  ...Object.fromEntries([...actionFlags,'verbose','all','results','cache','generated','work','fail-fast'].map(name=>[name,{type:'boolean'}])),
  ...Object.fromEntries(['profile','output-dir','role','step','suite-policy','target','socket','device','build-id',...repeatOptions].map(name=>[name,{type:'string',...(repeatOptions.has(name)?{repeatable:true}:{})}])),

@@ -20,7 +20,7 @@ function streams() {
 test("final terminal output is one self-contained summary in normal and verbose mode", async () => {
   const root = await mkdtemp(path.join(os.tmpdir(), "cautest-cli-summary-"));
   try {
-    const config = testConfig({jobs: [testJob({id: "unit.failed", level: "unit", description: "do not repeat this description", workflow: [defineStep({kind: "fixture", phase: "run", execute() {
+    const config = testConfig({jobs: [testJob({id: "unit.failed", scope: 'regression', description: "do not repeat this description", workflow: [defineStep({kind: "fixture", phase: "run", execute() {
       return {testResults: [{name: "api", cases: [{name: "failure", status: "FAIL", diagnostics: [], assertions: [{status: "FAIL", expression: "actual == expected", expected: {type: "integer", value: "1"}, actual: {type: "integer", value: "2"}}]}]}]};
     }})]})]});
     for (const verbose of [false, true]) {
@@ -51,7 +51,7 @@ test("run --json 保持 stdout 结构化并实时写 stderr", async () => {
   await writeFile(config, `import { defineStep, testConfig, testJob } from ${JSON.stringify(configModule)};
 const build = defineStep({ kind: 'fixtureBuild', phase: 'build', async execute({ output }) { output('stdout', 'build-log\\n'); await new Promise((resolve) => setTimeout(resolve, 25)); return { diagnostics: [{ code: 'cache_hit' }] }; } });
 const run = defineStep({ kind: 'fixtureRun', phase: 'run', execute() { return { testResults: [{ name: 'suite', cases: [{ name: 'case', status: 'PASS', assertions: [], diagnostics: [] }] }] }; } });
-export default testConfig({ defaults: { resultDir: '.state/results' }, jobs: [testJob({ id: 'unit.fixture', level: 'unit', workflow: [build, run] })] });\n`);
+export default testConfig({ defaults: { resultDir: '.state/results' }, jobs: [testJob({ id: 'unit.fixture', scope: 'regression', workflow: [build, run] })] });\n`);
   const io = streams();
   const previous = process.env.CAUTEST_HEARTBEAT_MS;
   process.env.CAUTEST_HEARTBEAT_MS = "5";
@@ -64,7 +64,7 @@ export default testConfig({ defaults: { resultDir: '.state/results' }, jobs: [te
   const summary = JSON.parse(io.value.stdout);
   const result = JSON.parse(await readFile(summary.resultPath, "utf8"));
   assert.equal(summary.status, "SUCCESS");
-  assert.equal(summary.schemaVersion, 1);
+  assert.equal(summary.schemaVersion, 2);
   assert.equal(summary.command, "run");
   assert.equal("jobs" in summary, false);
   assert.match(io.value.stderr, /START Job unit\.fixture/u);
@@ -81,7 +81,7 @@ test("doctor 和 run 预检失败使用基础设施错误码且不创建 Run 结
   const config = path.join(root, "cautest.config.mjs");
   await writeFile(config, `import { defineStep, testConfig, testJob } from ${JSON.stringify(configModule)};
 const build = defineStep({ kind: 'kernelModuleBuild', name: 'bad', phase: 'build', details: { sourceDir: 'missing', output: '../bad.ko', extraModules: ['unknown'] }, execute() { throw new Error('不得执行'); } });
-export default testConfig({ jobs: [testJob({ id: 'unit.bad', level: 'unit', workflow: [build] })] });\n`);
+export default testConfig({ jobs: [testJob({ id: 'unit.bad', scope: 'regression', workflow: [build] })] });\n`);
   const io = streams();
   assert.equal(await runCli(["--config", config, "doctor", "--json"], io.streams), 2);
   const codes = JSON.parse(io.value.stdout).issues.map((issue) => issue.code);
@@ -109,7 +109,7 @@ const steps = [
   defineStep({ kind: 'kernelBuild', phase: 'build', details: { sourceDir: 'kernel', make: '/usr/bin/make' }, ${timeoutFields.kernel}execute() {} }),
   defineStep({ kind: 'busyboxBuild', phase: 'build', details: { sourceDir: 'busybox', make: '/usr/bin/make', static: false }, ${timeoutFields.busybox}execute() {} }),
 ];
-export default testConfig({ jobs: [testJob({ id: 'integration.timeout', level: 'integration', workflow: steps })] });\n`;
+export default testConfig({ jobs: [testJob({ id: 'integration.timeout', scope: 'regression', workflow: steps })] });\n`;
 
   const inheritedConfig = path.join(root, "inherited.config.mjs");
   await writeFile(inheritedConfig, configSource({ kernel: "", busybox: "" }));
@@ -144,7 +144,7 @@ const steps = [
   defineStep({ kind: 'umlStart', phase: 'provision', execute() {} }),
   defineStep({ kind: 'nativeCoverage', phase: 'collect', runWhen: 'always', details: { tool: 'missing-cautest-gcov' }, execute() {} }),
 ];
-export default testConfig({ defaults: { resultDir: 'blocked/results' }, jobs: [testJob({ id: 'integration.doctor.host', level: 'integration', env: { PATH: '/missing' }, workflow: steps })] });\n`);
+export default testConfig({ defaults: { resultDir: 'blocked/results' }, jobs: [testJob({ id: 'integration.doctor.host', scope: 'regression', env: { PATH: '/missing' }, workflow: steps })] });\n`);
   const io = streams();
   assert.equal(await runCli(["--config", config, "doctor", "--json"], io.streams), 2);
   const issues = JSON.parse(io.value.stdout).issues;
@@ -159,7 +159,7 @@ test("clean --all 只删除配置声明的受管目录", async () => {
   const config = path.join(root, "cautest.config.mjs");
   await writeFile(config, `import { defineStep, testConfig, testJob } from ${JSON.stringify(configModule)};
 const step = defineStep({ kind: 'fixture', phase: 'run', execute() {} });
-export default testConfig({ defaults: { resultDir: '.managed/results', cacheDir: '.managed/cache', generatedDir: '.managed/generated', workDir: '.managed/work' }, jobs: [testJob({ id: 'unit.fixture', level: 'unit', workflow: [step] })] });\n`);
+export default testConfig({ defaults: { resultDir: '.managed/results', cacheDir: '.managed/cache', generatedDir: '.managed/generated', workDir: '.managed/work' }, jobs: [testJob({ id: 'unit.fixture', scope: 'regression', workflow: [step] })] });\n`);
   await mkdir(path.join(root, ".managed/cache"), { recursive: true });
   await writeFile(path.join(root, ".managed/cache/artifact"), "x");
   await writeFile(path.join(root, "keep.txt"), "keep");
@@ -174,7 +174,7 @@ test("clean 支持选择性范围且不删除未选择目录", async () => {
   const config = path.join(root, "cautest.config.mjs");
   await writeFile(config, `import { defineStep, testConfig, testJob } from ${JSON.stringify(configModule)};
 const step = defineStep({ kind: 'fixture', phase: 'run', execute() {} });
-export default testConfig({ defaults: { resultDir: '.managed/results', cacheDir: '.managed/cache' }, jobs: [testJob({ id: 'unit.fixture', level: 'unit', workflow: [step] })] });\n`);
+export default testConfig({ defaults: { resultDir: '.managed/results', cacheDir: '.managed/cache' }, jobs: [testJob({ id: 'unit.fixture', scope: 'regression', workflow: [step] })] });\n`);
   await mkdir(path.join(root, ".managed/results"), { recursive: true });
   await mkdir(path.join(root, ".managed/cache"), { recursive: true });
   await writeFile(path.join(root, ".managed/results/result"), "result");
@@ -205,11 +205,11 @@ test("CLI Profile 生成 Reporter，并支持 level/tag/Glob 筛选", async () =
   await writeFile(config, `import { defineStep, testConfig, testJob } from ${JSON.stringify(configModule)};
 const run = defineStep({ kind: 'fixtureRun', phase: 'run', execute({ job }) { return { testResults: [{ name: 'suite', cases: [{ name: job.env.PROFILE ?? 'missing', status: 'PASS', assertions: [], diagnostics: [] }] }] }; } });
 export default testConfig({ defaults: { resultDir: '.state/results' }, profiles: [{ id: 'ci', reporters: ['json', 'junit', 'html'], env: { PROFILE: 'profile-applied' } }], jobs: [
-  testJob({ id: 'unit.fast', level: 'unit', tags: ['fast'], workflow: [run] }),
-  testJob({ id: 'system.slow', level: 'system', tags: ['slow'], workflow: [run] }),
+  testJob({ id: 'unit.fast', scope: 'regression', tags: ['fast'], workflow: [run] }),
+  testJob({ id: 'system.slow', scope: 'regression', tags: ['slow'], workflow: [run] }),
 ] });\n`);
   const listed = streams();
-  assert.equal(await runCli(["--config", config, "list", "unit.*", "--level", "unit", "--tag", "fast"], listed.streams), 0);
+  assert.equal(await runCli(["--config", config, "list", "unit.*", "--scope", "regression", "--tags", "fast"], listed.streams), 0);
   assert.match(listed.value.stdout, /unit\.fast/u);
   assert.doesNotMatch(listed.value.stdout, /system\.slow/u);
 
@@ -267,7 +267,7 @@ export default testConfig({ jobs: [nativeCTestJob({ id: 'unit.cli.filter', tests
 test("describe 支持公开 Job Factory/Preset 概要", async () => {
   const root = await mkdtemp(path.join(os.tmpdir(), "cautest-cli-describe-preset-"));
   const config = path.join(root, "cautest.config.mjs");
-  await writeFile(config, `import { defineStep, testConfig, testJob } from ${JSON.stringify(configModule)};\nconst step = defineStep({ kind: 'fixture', phase: 'run', execute() {} });\nexport default testConfig({ jobs: [testJob({ id: 'unit.fixture', level: 'unit', workflow: [step] })] });\n`);
+  await writeFile(config, `import { defineStep, testConfig, testJob } from ${JSON.stringify(configModule)};\nconst step = defineStep({ kind: 'fixture', phase: 'run', execute() {} });\nexport default testConfig({ jobs: [testJob({ id: 'unit.fixture', scope: 'regression', workflow: [step] })] });\n`);
   const io = streams();
   assert.equal(await runCli(["--config", config, "describe", "nativeCTestJob", "--json"], io.streams), 0, io.value.stderr);
   const value = JSON.parse(io.value.stdout);
@@ -282,7 +282,7 @@ test("describe.sources 覆盖中间汇总和公共 Factory 模块", async () => 
   await mkdir(fragments, { recursive: true });
   await writeFile(path.join(fragments, "factory.mjs"), `import { defineStep, testJob } from ${JSON.stringify(configModule)};
 const step = defineStep({ kind: 'fixture', phase: 'run', execute() {} });
-export function createJob(id) { return testJob({ id, level: 'unit', workflow: [step] }); }
+export function createJob(id) { return testJob({ id, scope: 'regression', workflow: [step] }); }
 `);
   await writeFile(path.join(fragments, "jobs.mjs"), "import { createJob } from './factory.mjs';\nexport default [createJob('unit.fixture')];\n");
   await writeFile(path.join(fragments, "index.mjs"), "export { default } from './jobs.mjs';\n");
@@ -309,17 +309,17 @@ test("CLI 稳定区分 FAIL、ERROR、参数错误和显式空选择", async () 
 const failed = defineStep({ kind: 'fixture', name: 'failed', phase: 'run', execute() { return { outcome: 'FAIL', testResults: [{ name: 'suite', cases: [{ name: 'failed', status: 'FAIL', assertions: [], diagnostics: [] }] }] }; } });
 const broken = defineStep({ kind: 'fixture', name: 'broken', phase: 'run', execute() { throw new Error('infrastructure broken'); } });
 export default testConfig({ jobs: [
-  testJob({ id: 'unit.failed', level: 'unit', tags: ['selected'], workflow: [failed] }),
-  testJob({ id: 'unit.broken', level: 'unit', workflow: [broken] }),
-  testJob({ id: 'unit.disabled', level: 'unit', enabled: false, workflow: [failed] }),
+  testJob({ id: 'unit.failed', scope: 'regression', tags: ['selected'], workflow: [failed] }),
+  testJob({ id: 'unit.broken', scope: 'regression', workflow: [broken] }),
+  testJob({ id: 'unit.disabled', scope: 'regression', enabled: false, workflow: [failed] }),
 ] });\n`);
   assert.equal(await runCli(["--config", config, "run", "unit.failed", "--json"], streams().streams), 1);
   assert.equal(await runCli(["--config", config, "run", "unit.broken", "--json"], streams().streams), 2);
-  assert.equal(await runCli(["--config", config, "run", "--level", "typo"], streams().streams), 3);
+  assert.equal(await runCli(["--config", config, "run", "--scope", "typo"], streams().streams), 3);
   assert.equal(await runCli(["--config", config, "run", "unit.disabled"], streams().streams), 4);
   assert.equal(await runCli(["--config", config, "plan", "missing.*"], streams().streams), 4);
-  assert.equal(await runCli(["--config", config, "list", "--tag", "missing"], streams().streams), 4);
-  assert.equal(await runCli(["--config", config, "doctor", "--tag", "missing"], streams().streams), 4);
+  assert.equal(await runCli(["--config", config, "list", "--tags", "missing"], streams().streams), 4);
+  assert.equal(await runCli(["--config", config, "doctor", "--tags", "missing"], streams().streams), 4);
   assert.equal(await runCli(["--config", config, "describe", "missing", "--json"], streams().streams), 4);
 });
 
@@ -329,7 +329,7 @@ test("doctor reports missing Linux Kconfig tools before attempting an actual sou
   await writeFile(path.join(root, "linux/scripts/kconfig/Makefile"), "# Linux source-layout fixture\n");
   const config = path.join(root, "cautest.config.mjs");
   await writeFile(config, `import {testConfig,testJob,defineStep} from ${JSON.stringify(configModule)};
-export default testConfig({jobs:[testJob({id:'unit.kconfig',level:'unit',env:{PATH:'/definitely-missing'},workflow:[defineStep({kind:'kernelBuild',phase:'build',details:{sourceDir:'linux',make:'/usr/bin/make'},execute(){throw new Error('must never build in doctor')}})]})]});`);
+export default testConfig({jobs:[testJob({id:'unit.kconfig',scope: 'regression',env:{PATH:'/definitely-missing'},workflow:[defineStep({kind:'kernelBuild',phase:'build',details:{sourceDir:'linux',make:'/usr/bin/make'},execute(){throw new Error('must never build in doctor')}})]})]});`);
   const io = streams();
   assert.equal(await runCli(["--config", config, "doctor", "--json"], io.streams), 2);
   const report = JSON.parse(io.value.stdout);

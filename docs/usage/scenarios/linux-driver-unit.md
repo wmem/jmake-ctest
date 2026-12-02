@@ -7,7 +7,7 @@ Driver Unit Test 适合验证 Driver 内部算法、状态转换或可与模块�
 下列 Job 片段放在 `ctest.jobs(f)` 中，从 `f` 取得同名构造器。安装与完整空工程入口见[README](../../../README.md)。
 
 ```js {% process=false %}
-const driverUnitTest = kernelCTestJobFactory({ environment });
+const driverUnitTest = kernelCTestJobFactory({ kernelEnvironment: environment });
 const job = driverUnitTest({
   id: "unit.driver-core",
   tests: ["test/driver_core_test.c"],
@@ -64,8 +64,8 @@ export function driverUnitJob(f, baseDir = ".") {
   });
 
   const driverUnitTest = kernelCTestJobFactory({
-    environment,
-    defaults: { level: "unit", tags: ["unit", "driver"] },
+    kernelEnvironment: environment,
+    defaults: { scope: 'regression', tags: ["unit", "driver"] },
   });
 
   return driverUnitTest({

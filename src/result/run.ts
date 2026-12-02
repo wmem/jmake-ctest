@@ -91,7 +91,7 @@ export async function executeRun(config: TestConfig, options: RunExecutionOption
     const current = snapshot();
     // 先保存本轮快照，收集器可以读取实际 artifact、gcov 和 summary。
     await writeRunDirectory(current, path.dirname(resultDir));
-    const job = testJob({ id: collector.id, level: "system", policy: { resultMode: "steps" }, workflow: [
+    const job = testJob({ id: collector.id, policy: { resultMode: "steps" }, workflow: [
       defineStep({ kind: "runCollect", name: collector.id, phase: "collect", runWhen: "always",
         timeoutMs: collector.timeoutMs ?? config.defaults.stepTimeoutMs, details: collector.details ?? {},
         async execute(context) { await collector.collect({ run: current, resultDir, signal: context.signal, output: context.output,

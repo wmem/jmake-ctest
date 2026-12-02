@@ -18,8 +18,8 @@ export function driverUnitJob(f, baseDir = ".") {
   });
 
   const driverUnitTest = kernelCTestJobFactory({
-    environment,
-    defaults: { level: "unit", tags: ["unit", "driver"] },
+    kernelEnvironment: environment,
+    defaults: { scope: 'regression', tags: ["unit", "driver"] },
   });
 
   return driverUnitTest({

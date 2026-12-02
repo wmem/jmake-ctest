@@ -26,7 +26,7 @@ import { planConfig } from "../dist/config/plan.js";
 const run = defineStep({ kind: "fixtureRun", phase: "run", execute() {} });
 
 test("公共默认项与命名空间只展开为普通 Test Job", () => {
-  const factory = withJobDefaults(testJob, { level: "unit", tags: ["unit"], workflow: [run] });
+  const factory = withJobDefaults(testJob, { scope: 'regression', tags: ["unit"], workflow: [run] });
   const jobs = jobNamespace({
     namespace: "unit.utils",
     source: import.meta.url,
@@ -45,15 +45,15 @@ test("公共默认项与命名空间只展开为普通 Test Job", () => {
 
 test("Fragment 可嵌套，并能按 Phase 合并标准 Job Workflow", async () => {
   const calls = [];
-  const first = testJob({ id: "unit.fragment.first", level: "unit", workflow: [
+  const first = testJob({ id: "unit.fragment.first", scope: 'regression', workflow: [
     defineStep({ kind: "firstBuild", phase: "build", execute() { calls.push("first-build"); } }),
     defineStep({ kind: "firstRun", phase: "run", execute() { calls.push("first-run"); return { testResults: [{ name: "first", cases: [{ name: "ok", status: "PASS", assertions: [], diagnostics: [] }] }] }; } }),
   ] });
-  const second = testJob({ id: "unit.fragment.second", level: "unit", workflow: [
+  const second = testJob({ id: "unit.fragment.second", scope: 'regression', workflow: [
     defineFragment([defineStep({ kind: "secondBuild", phase: "build", execute() { calls.push("second-build"); } })]),
     defineStep({ kind: "secondRun", phase: "run", execute() { calls.push("second-run"); return { testResults: [{ name: "second", cases: [{ name: "ok", status: "PASS", assertions: [], diagnostics: [] }] }] }; } }),
   ] });
-  const composed = testJob({ id: "unit.fragment.composed", level: "unit", workflow: [composeJobWorkflows(first, second)] });
+  const composed = testJob({ id: "unit.fragment.composed", scope: 'regression', workflow: [composeJobWorkflows(first, second)] });
   const { executeWorkflow } = await import("../dist/workflow/engine.js");
   const result = await executeWorkflow(composed);
   assert.equal(result.status, "SUCCESS");
@@ -63,8 +63,8 @@ test("Fragment 可嵌套，并能按 Phase 合并标准 Job Workflow", async () 
 test("标准 Job Fragment 暴露 Native/Kernel/BusyBox/Module/Guest/Rootfs/UML/MCU 能力", () => {
   const environment = umlKernelEnvironment({ kernel: { sourceDir: "vendor/linux" }, busybox: { sourceDir: "vendor/busybox" } });
   const native = nativeCTestJob({ id: "unit.fragment.native", tests: ["native.c"] });
-  const kernel = kernelCTestJob({ id: "unit.fragment.kernel", environment, tests: ["kernel.c"], extraModules: [{ name: "product", sourceDir: "driver", output: "product.ko" }], guestPrograms: [{ name: "helper", sources: ["helper.c"] }] });
-  const driver = driverAbiCTestJob({ id: "integration.fragment.driver", environment, drivers: [{ name: "driver", sourceDir: "driver", output: "driver.ko" }], guest: { tests: ["guest.c"] } });
+  const kernel = kernelCTestJob({ id: "unit.fragment.kernel", kernelEnvironment: environment, tests: ["kernel.c"], extraModules: [{ name: "product", sourceDir: "driver", output: "product.ko" }], guestPrograms: [{ name: "helper", sources: ["helper.c"] }] });
+  const driver = driverAbiCTestJob({ id: "integration.fragment.driver", kernelEnvironment: environment, drivers: [{ name: "driver", sourceDir: "driver", output: "driver.ko" }], guest: { tests: ["guest.c"] } });
   const mcu = mcuCTestJob({ id: "component.fragment.mcu", firmware: { kind: "existing", file: "firmware.bin" } });
   assert.deepEqual(standardJobFragment(native).entries.map((step) => step.kind), ["nativeCompile", "cTestRun"]);
   const kernelKinds = standardJobFragment(kernel, { phases: ["build", "provision"] }).entries.map((step) => step.kind);
@@ -105,7 +105,7 @@ async function writeConfigTree(parent, extraComment = "") {
   await writeFile(path.join(fragments, "factory.mjs"), `import { defineStep, testJob, withJobDefaults } from ${JSON.stringify(api)};
 ${extraComment}
 const run = defineStep({ kind: 'hashFixture', phase: 'run', execute() {} });
-export default withJobDefaults(testJob, { level: 'unit', workflow: [run] });
+export default withJobDefaults(testJob, { scope: 'regression', workflow: [run] });
 `);
   await writeFile(path.join(fragments, "jobs.mjs"), `import { jobNamespace } from ${JSON.stringify(api)};
 import factory from './factory.mjs';
@@ -140,20 +140,20 @@ test("configHash 描述最终配置，忽略源码注释与检出位置", async 
 });
 
 test("XT-001: common defaults remain shallow and explicit tags replace helper defaults", () => {
-  const base = withJobDefaults(testJob, { level: "unit", env: { KEEP: "base", REPLACE: "base" }, tags: ["base"], workflow: [run] });
+  const base = withJobDefaults(testJob, { scope: 'regression', env: { KEEP: "base", REPLACE: "base" }, tags: ["base"], workflow: [run] });
   const job = base({ id: "unit.shallow", env: { REPLACE: "local" }, tags: ["local"] });
   assert.deepEqual(job.env, { REPLACE: "local" });
   assert.deepEqual(job.tags, ["local"]);
   assert.equal(job.enabled, true);
   assert.deepEqual(job.policy, { resultMode: "cases", stopOnTestFailure: false, allowEmpty: false });
-  assert.deepEqual(nativeCTestJob({ id: "unit.default", tests: ["unused.c"] }).tags, ["unit"]);
-  const native = nativeCTestJob({ id: "integration.native", level: "integration", tests: ["unused.c"] });
-  assert.equal(native.level, "integration");
-  assert.deepEqual(native.tags, ["integration"]);
-  const mcu = mcuCTestJob({ id: "unit.mcu", level: "unit", firmware: { kind: "existing", file: "unused.bin" } });
-  assert.equal(mcu.level, "unit");
-  // This historical default is intentionally not normalized by the new selector.
-  assert.deepEqual(mcu.tags, ["component", "mcu"]);
+  assert.deepEqual(nativeCTestJob({ id: "unit.default", tests: ["unused.c"] }).tags, []);
+  const native = nativeCTestJob({ id: "integration.native", scope: 'regression', tests: ["unused.c"] });
+  assert.equal(native.scope, "regression");
+  assert.deepEqual(native.tags, []);
+  const mcu = mcuCTestJob({ id: "unit.mcu", scope: 'regression', firmware: { kind: "existing", file: "unused.bin" } });
+  assert.equal(mcu.scope, "regression");
+  // 所有 Factory 统一默认分类，不再根据执行器自动生成标签。
+  assert.deepEqual(mcu.tags, []);
   assert.deepEqual(mcuCTestJob({ id: "unit.mcu.explicit", tags: ["spi"], firmware: { kind: "existing", file: "unused.bin" } }).tags, ["spi"]);
 });
 

@@ -25,9 +25,9 @@ export interface ExecutedWorkflow {
   readonly jobId: string;
   readonly resultMode?: "cases" | "steps";
   readonly description: string;
-  readonly level: TestJob["level"];
-  readonly testEnvironment?: string;
-  readonly collections?: readonly string[];
+  readonly scope: TestJob["scope"];
+  readonly tags: readonly string[];
+  readonly environment?: string;
   readonly status: WorkflowStatus;
   readonly startedAt: string;
   readonly endedAt: string;
@@ -235,9 +235,9 @@ export async function executeWorkflow(job: TestJob, options: WorkflowExecutionOp
     jobId: job.id,
     resultMode: job.policy.resultMode,
     description: job.description ?? "",
-    level: job.level,
-    ...(job.testEnvironment === undefined ? {} : { testEnvironment: job.testEnvironment }),
-    ...(job.collections === undefined ? {} : { collections: job.collections }),
+    scope: job.scope,
+    tags: job.tags,
+    ...(job.environment === undefined ? {} : { environment: job.environment }),
     status,
     startedAt: startedAt.toISOString(),
     endedAt: endedAt.toISOString(),

@@ -15,7 +15,7 @@
 | MCU 应用 Runtime、Board、SPI 模型 | [MCU 模拟](../usage/scenarios/mcu-simulated.md)、[实机边界](../usage/scenarios/mcu-real.md) | `src/jmake/mcu-runtime.ts`、`src/jobs/mcu.ts`、`src/integration/mcu-provider.ts`、`assets/cautest-c/target/mcu` | `test/mcu.test.js`、`test/mcu-failure-matrix.test.js`、`test/mcu-board-lifecycle.test.js`、`test/jmake-parity.test.js` |
 | System、组合、资源与 cleanup | [System](../usage/scenarios/system-script.md)、[Workflow](../usage/writing/workflow.md) | `src/system`、`src/workflow`、`src/integration/resource-lock.ts` | `test/system-steps.test.js`、`test/workflow.test.js`、`test/resource-lock.test.js`、`test/run-collector.test.js` |
 | JSON/JUnit/HTML、首因、GCOV | [结果](../usage/reference/results.md)、[GCOV](../usage/reference/coverage.md) | `src/reporters`、`src/result`、`src/jobs/native-coverage.ts` | `test/reporters.test.js`、`test/schema.test.js`、`test/jmake-command.test.js` |
-| Job/集合/环境/Profile | [选择规则](../usage/reference/selection.md)、[配置 API](../usage/reference/config.md) | `src/config/select.ts`、`src/config` | `test/selection.test.js`、`test/config.test.js`、`test/factory.test.js` |
+| Job 范围/标签/环境/Profile | [选择规则](../usage/reference/selection.md)、[配置 API](../usage/reference/config.md) | `src/config/select.ts`、`src/config` | `test/selection.test.js`、`test/config.test.js`、`test/factory.test.js` |
 
 ## 选择验证范围
 

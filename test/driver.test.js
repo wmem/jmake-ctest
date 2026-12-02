@@ -13,7 +13,7 @@ test("Driver ABI Job 使用唯一 Schema 展开 Driver、Guest 和 UML Workflow"
     kernel: { sourceDir: "linux", timeoutMs: 20 * 60_000 },
     busybox: { sourceDir: "busybox", timeoutMs: 10 * 60_000 },
   });
-  const job = driverAbiCTestJobFactory({ environment })({ id: "integration.driver.demo", drivers: [{ name: "demo", sourceDir: "driver", output: "demo.ko" }], guest: { tests: ["test/driver_test.c"] } });
+  const job = driverAbiCTestJobFactory({ kernelEnvironment: environment })({ id: "integration.driver.demo", drivers: [{ name: "demo", sourceDir: "driver", output: "demo.ko" }], guest: { tests: ["test/driver_test.c"] } });
   const plan = planConfig(testConfig({ jobs: [job] }))[0];
   assert.deepEqual(plan.workflow.map((step) => step.kind), ["kernelBuild", "busyboxBuild", "kernelModuleBuild", "driverGuestCTestBuild", "umlRootfsBuild", "umlStart", "cTestRun", "umlLogs"]);
   assert.equal(plan.workflow[0].timeoutMs, 20 * 60_000);

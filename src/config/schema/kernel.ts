@@ -277,7 +277,7 @@ export interface KernelCoverageInput {
 /** `kernelCTestJob()` 的完整参数 Schema。 */
 export interface KernelCTestJobInput extends TestJobCommonInput {
   /** 复用的 Kernel、BusyBox、Rootfs 和 UML 环境。 */
-  readonly environment: UmlKernelEnvironment;
+  readonly kernelEnvironment: UmlKernelEnvironment;
 
   /** Kernel Test C 源码；支持路径和 Glob，至少匹配一个文件。 */
   readonly tests: NonEmptyReadonlyArray<FilePattern>;
@@ -312,16 +312,16 @@ export type KernelCTestJobConstructor = TestJobFactory<KernelCTestJobInput>;
 
 /** `kernelCTestJobFactory()` 的参数 Schema。 */
 export interface KernelCTestJobFactoryInput {
-  readonly environment: UmlKernelEnvironment;
+  readonly kernelEnvironment: UmlKernelEnvironment;
 
   /**
    * 所有具体 Job 共用的默认值。文件集合和 Flag 依次拼接并去重，宏浅合并，
    * 其他字段由具体 Job 覆盖。
    */
-  readonly defaults?: Omit<Partial<KernelCTestJobInput>, "id" | "environment" | "tests">;
+  readonly defaults?: Omit<Partial<KernelCTestJobInput>, "id" | "kernelEnvironment" | "tests">;
 }
 
 /** `kernelCTestJobFactory()` 的返回类型。 */
 export type KernelCTestJobFactory = (
-  input: Omit<KernelCTestJobInput, "environment">,
+  input: Omit<KernelCTestJobInput, "kernelEnvironment">,
 ) => TestJob;

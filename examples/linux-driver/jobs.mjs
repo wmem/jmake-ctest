@@ -16,7 +16,7 @@ export function driverAbiJob(f, baseDir = ".") {
 
   return driverAbiCTestJob({
     id: "integration.example-driver",
-    environment,
+    kernelEnvironment: environment,
     probe: {},
     drivers: [{ name: "example_driver", sourceDir: fromExample("driver"), sandboxRoot: baseDir, output: "example_driver.ko" }],
     guest: {

@@ -35,7 +35,7 @@ const service = testJob({
 
 return testConfig({ jobs: [testJob({
   id: "system.composed-local",
-  level: "system",
+  scope: 'regression',
   description: "在一个 Job 中组合 Native C 与 Script System Test",
   workflow: [composeJobWorkflows(native, service)],
 })] });

@@ -1,80 +1,64 @@
 import { CautestError } from "../model/error.js";
 import { globMatcher } from "../pattern/glob.js";
-import type { TestJob, TestSelectionPolicy } from "./schema/common.js";
-import { normalizeSelectionPolicy } from "./define.js";
+import type { TestJob, TestScope, TestSelectionPolicy } from "./schema/common.js";
+import { normalizeSelectionPolicy, testScopes, validateJobClassification } from "./define.js";
 
-/** Job-level selection shared by frontends; does not alter C Suite/Case selection. */
+/** Job 分类选择；不会展开、修改或执行 Workflow，也不参与 Suite/Case 选择。 */
 export interface JobSelectionInput {
-  /** Job ID glob patterns. Multiple patterns are OR'ed. */
+  /** 多个 Job ID/Glob 之间 OR；显式提供后不施加隐式 scope。 */
   readonly selectors?: readonly string[];
-  /** Exact categorical levels, OR'ed; integration does not imply unit. */
-  readonly levels?: readonly string[];
-  /** Required tags. All tags must match (AND). */
+  /** 包含本级与更小范围；没有 ID/Glob 时默认 regression。 */
+  readonly scope?: TestScope;
+  /** 每个字符串以 | 表达 OR，数组元素之间 AND；Tag 精确匹配。 */
   readonly tags?: readonly string[];
-  /** Inspection may include disabled jobs. Execution must leave this false. */
+  /** 单个环境表达式，| 表达 OR，单独的 * 表示全部环境。 */
+  readonly environment?: string;
+  /** 仅供查询包含 disabled Job；执行时必须为 false。 */
   readonly includeDisabled?: boolean;
-  readonly collections?: readonly string[];
-  readonly environments?: readonly string[];
   readonly policy?: TestSelectionPolicy;
 }
 
-const fields = new Set(["selectors", "levels", "tags", "includeDisabled", "collections", "environments", "policy"]);
-const levels = new Set(["unit", "component", "integration", "system"]);
-
+const fields = new Set(["selectors", "scope", "tags", "environment", "includeDisabled", "policy"]);
+function fail(message: string): never { throw new CautestError(message, {code: "config_error"}); }
 function strings(value: unknown, label: string): readonly string[] {
   if (value === undefined) return [];
-  if (!Array.isArray(value) || value.some((item) => typeof item !== "string")) {
-    throw new CautestError(`Job selection ${label} 必须是字符串数组`, { code: "config_error" });
-  }
+  if (!Array.isArray(value) || value.some(item => typeof item !== "string" || !item.trim())) fail(`${label} 必须是非空字符串数组`);
   return value as readonly string[];
 }
 
-/**
- * Select existing Job objects in their original order, without running a Step,
- * loading modules or modifying Job metadata. Dimensions are AND'ed. Disabled
- * jobs remain excluded even when their ID is explicitly selected.
- *
- * CLI adapters are responsible for splitting their own comma/repeated options;
- * this API deliberately treats each array entry as one exact value/pattern.
- */
+/** 不拆逗号、不把 Tag 当 Glob，也不把未知环境名称扩大为全部环境。 */
+function alternatives(value: unknown, label: string): readonly string[] {
+  if (typeof value !== "string" || !value.trim()) fail(`${label} 必须是非空字符串`);
+  const parts = value.split("|");
+  if (parts.some(part => !part.trim())) fail(`${label} 的 | 两侧必须有值`);
+  return parts;
+}
+
 export function selectJobs(jobs: readonly TestJob[], input: JobSelectionInput = {}): readonly TestJob[] {
-  if (typeof input !== "object" || input === null || Array.isArray(input)) {
-    throw new CautestError("Job selection 必须是对象", { code: "config_error" });
+  if (typeof input !== "object" || input === null || Array.isArray(input)) fail("Job selection 必须是对象");
+  const unknown = Object.keys(input).filter(field => !fields.has(field));
+  if (unknown.length) fail(`Job selection 包含未知字段: ${unknown.join(", ")}`);
+  if (input.includeDisabled !== undefined && typeof input.includeDisabled !== "boolean") fail("includeDisabled 必须是布尔值");
+  if (input.scope !== undefined && !testScopes.includes(input.scope)) fail(`--scope 无效: ${String(input.scope)}`);
+  const matchers = strings(input.selectors, "selectors").map(selector => globMatcher(selector));
+  const scope = input.scope ?? (matchers.length ? undefined : "regression");
+  const groups = strings(input.tags, "tags").map(value => alternatives(value, "--tags"));
+  const policy = normalizeSelectionPolicy(input.policy);
+  const configuredEnvironment = input.environment === undefined ? policy?.defaultEnvironment : input.environment;
+  const environments = configuredEnvironment === undefined ? [] : alternatives(configuredEnvironment, "--env");
+  if (environments.includes("*") && environments.length !== 1) fail("--env '*' 必须单独使用");
+  for (const name of environments) {
+    if (name !== "*" && (!/^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/u.test(name) || name.includes(".."))) fail(`--env 无效: ${name}`);
   }
-  const unknown = Object.keys(input).filter((field) => !fields.has(field));
-  if (unknown.length > 0) throw new CautestError(`Job selection 包含未知字段: ${unknown.join(", ")}`, { code: "config_error" });
-  if (input.includeDisabled !== undefined && typeof input.includeDisabled !== "boolean") {
-    throw new CautestError("Job selection includeDisabled 必须是布尔值", { code: "config_error" });
-  }
-  const selectedLevels = strings(input.levels, "levels");
-  for (const level of selectedLevels) {
-    // Preserve the diagnostic of the original JS CLI.
-    if (!levels.has(level)) throw new CautestError(`--level 无效: ${level}`, { code: "config_error" });
-  }
-  const matchers = strings(input.selectors, "selectors").map((selector) => globMatcher(selector));
-  const tags = strings(input.tags, "tags");
-  const environments = strings(input.environments, "environments");
-  const policy = normalizeSelectionPolicy(input.policy, jobs);
-  const selectedEnvironments = environments.length > 0 ? environments
-    : matchers.length > 0 ? [] : (policy?.defaultEnvironments ?? []);
-  for (const name of selectedEnvironments) {
-    if (name !== "*" && !jobs.some(job => job.testEnvironment === name)) throw new CautestError(`未知 environment: ${name}`, { code: "config_error" });
-  }
-  const collections = strings(input.collections, "collections");
-  const expanded = new Set<string>();
-  const graph = policy?.collections ?? {};
-  const expand = (name: string, active: Set<string>): void => {
-    if (name === "*") { expanded.add(name); return; }
-    if (!Object.hasOwn(graph, name)) throw new CautestError(`未知 collection: ${name}`, { code: "config_error" });
-    if (active.has(name)) throw new CautestError(`collection 继承循环: ${name}`, { code: "config_error" });
-    expanded.add(name);
-    for (const child of graph[name]!) expand(child, new Set([...active, name]));
-  };
-  for (const name of collections) expand(name, new Set());
-  return Object.freeze(jobs.filter((job) => (input.includeDisabled === true || job.enabled)
-    && (matchers.length === 0 || matchers.some((match) => match(job.id)))
-    && (selectedLevels.length === 0 || selectedLevels.includes(job.level))
-    && tags.every((tag) => job.tags.includes(tag))
-    && (selectedEnvironments.length === 0 || selectedEnvironments.includes("*") || (job.testEnvironment !== undefined && selectedEnvironments.includes(job.testEnvironment)))
-    && (collections.length === 0 || expanded.has("*") || job.collections?.some(name => expanded.has(name)))));
+  const selected = new Set<string>();
+  for (const job of jobs) validateJobClassification(job);
+  return Object.freeze(jobs.filter(job => {
+    if ((!job.enabled && !input.includeDisabled) || selected.has(job.id)) return false;
+    if (matchers.length && !matchers.some(match => match(job.id))) return false;
+    if (scope !== undefined && testScopes.indexOf(job.scope) > testScopes.indexOf(scope)) return false;
+    if (!groups.every(group => group.some(tag => job.tags.includes(tag)))) return false;
+    if (job.environment !== undefined && !environments.includes("*") && !environments.includes(job.environment)) return false;
+    selected.add(job.id);
+    return true;
+  }));
 }

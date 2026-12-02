@@ -10,7 +10,7 @@ import type {
   TestJobInput,
   TestJobFactory,
   TestJobPolicyInput,
-  TestLevel,
+  TestScope,
   TestProfileInput,
   TestSelectionPolicy,
 } from "./schema/common.js";
@@ -21,8 +21,8 @@ import { isRunCollector } from "./collector.js";
 
 const TEST_JOB = Symbol.for("@cautest/config/test-job");
 const TEST_CONFIG = Symbol.for("@cautest/config/test-config");
-const levels: readonly TestLevel[] = ["unit", "component", "integration", "system"];
-const jobFields = new Set(["id", "level", "description", "tags", "enabled", "timeoutMs", "env", "policy", "workflow", "collections", "testEnvironment"]);
+export const testScopes: readonly TestScope[] = Object.freeze(["smoke", "regression", "release", "full"]);
+const jobFields = new Set(["id", "scope", "description", "tags", "enabled", "timeoutMs", "env", "policy", "workflow", "environment"]);
 const configFields = new Set(["jobs", "defaults", "profiles", "collectors", "selection"]);
 const defaultFields = new Set(["resultDir", "cacheDir", "generatedDir", "workDir", "stepTimeoutMs", "jobTimeoutMs"]);
 const profileFields = new Set(["id", "reporters", "env"]);
@@ -90,19 +90,19 @@ export function testJob(input: TestJobInput): TestJob {
   object(input, "testJob() 参数");
   rejectUnknown(input, jobFields, "Test Job");
   safeIdentity(input.id, "Test Job ID");
-  if (!levels.includes(input.level)) throw new CautestError(`无效 Test Job level: ${String(input.level)}`, { code: "config_error" });
+  const scope = input.scope === undefined ? "regression" : input.scope;
+  if (!testScopes.includes(scope)) throw new CautestError(`无效 Test Job scope: ${String(scope)}`, { code: "config_error" });
   if (input.description !== undefined && typeof input.description !== "string") throw new CautestError("description 必须是字符串", { code: "config_error" });
   if (input.enabled !== undefined && typeof input.enabled !== "boolean") throw new CautestError("enabled 必须是 boolean", { code: "config_error" });
   if (input.timeoutMs !== undefined) positive(input.timeoutMs, "Job timeoutMs");
-  if (input.testEnvironment !== undefined) safeIdentity(input.testEnvironment, "testEnvironment");
+  if (input.environment !== undefined) safeIdentity(input.environment, "environment");
   return Object.freeze({
     [TEST_JOB]: true,
     id: input.id,
-    level: input.level,
+    scope,
     description: input.description ?? "",
     tags: strings(input.tags, "tags"),
-    ...(input.collections === undefined ? {} : { collections: strings(input.collections, "collections") }),
-    ...(input.testEnvironment === undefined ? {} : { testEnvironment: input.testEnvironment }),
+    ...(input.environment === undefined ? {} : { environment: input.environment }),
     enabled: input.enabled ?? true,
     ...(input.timeoutMs === undefined ? {} : { timeoutMs: input.timeoutMs }),
     env: environment(input.env, "Job env"),
@@ -124,6 +124,7 @@ export function withJobDefaults<
   if (typeof factory !== "function") throw new CautestError("withJobDefaults() factory 必须是函数", { code: "config_error" });
   object(defaults, "withJobDefaults() defaults");
   if ("id" in defaults) throw new CautestError("withJobDefaults() 不能设置公共 Job ID", { code: "config_error" });
+  rejectLegacyClassification(defaults);
   const frozenDefaults = Object.freeze({ ...defaults });
   return (input) => {
     object(input, "绑定默认项后的 Job 参数");
@@ -192,6 +193,7 @@ export function testConfig(input: TestConfigInput): TestConfig {
   });
   const jobs = input.jobs.map((job, index) => {
     if (!isTestJob(job)) throw new CautestError(`jobs[${index}] 必须由 Test Job 构造函数创建`, { code: "config_error" });
+    validateJobClassification(job);
     const first = jobsById.get(job.id);
     if (first !== undefined) {
       throw new CautestError(
@@ -202,7 +204,7 @@ export function testConfig(input: TestConfigInput): TestConfig {
     jobsById.set(job.id, job);
     return job;
   });
-  const selection = normalizeSelectionPolicy(input.selection, jobs);
+  const selection = normalizeSelectionPolicy(input.selection);
   return Object.freeze({
     [TEST_CONFIG]: true,
     jobs: Object.freeze(jobs),
@@ -213,32 +215,37 @@ export function testConfig(input: TestConfigInput): TestConfig {
   }) as InternalTestConfig;
 }
 
-export function normalizeSelectionPolicy(value: TestSelectionPolicy | undefined, jobs: readonly TestJob[]): TestSelectionPolicy | undefined {
+/** 项目环境默认值只参与选择，不取得资源或执行 Workflow。 */
+export function normalizeSelectionPolicy(value: TestSelectionPolicy | undefined): TestSelectionPolicy | undefined {
   if (value === undefined) return undefined;
   object(value, "selection");
-  rejectUnknown(value, new Set(["defaultEnvironments", "collections"]), "selection");
-  const defaults = strings(value.defaultEnvironments, "selection.defaultEnvironments");
-  const graph = value.collections ?? {};
-  object(graph, "selection.collections");
-  const collections: Record<string, readonly string[]> = {};
-  for (const [name, children] of Object.entries(graph)) {
-    safeIdentity(name, "collection");
-    collections[name] = strings(children, `collection.${name}`);
+  rejectUnknown(value, new Set(["defaultEnvironment"]), "selection");
+  if (value.defaultEnvironment !== undefined) safeIdentity(value.defaultEnvironment, "selection.defaultEnvironment");
+  return Object.freeze({...value});
+}
+
+/** 各种标准 Factory 在投影公共字段前拒绝已移除的配置，避免静默忽略。 */
+export function rejectLegacyClassification(input: object): void {
+  for (const key of ["level", "collections", "testEnvironment"]) {
+    if (Object.hasOwn(input, key)) throw new CautestError(`Job 分类字段 ${key} 已移除，请使用 scope、tags、environment`, {code: "config_error"});
   }
-  const visit = (name: string, active: Set<string>): void => {
-    if (name === "*") return;
-    if (!Object.hasOwn(collections, name)) throw new CautestError(`未知 collection: ${name}`, { code: "config_error" });
-    if (active.has(name)) throw new CautestError(`collection 继承循环: ${name}`, { code: "config_error" });
-    for (const child of collections[name]!) visit(child, new Set([...active, name]));
-  };
-  for (const name of Object.keys(collections)) visit(name, new Set());
-  for (const job of jobs) for (const name of job.collections ?? []) {
-    if (!Object.hasOwn(collections, name)) throw new CautestError(`${job.id}: 未登记 collection ${name}`, { code: "config_error" });
-  }
-  for (const name of defaults) {
-    if (name !== "*" && !jobs.some(job => job.testEnvironment === name)) throw new CautestError(`默认环境不存在: ${name}`, { code: "config_error" });
-  }
-  return Object.freeze({ defaultEnvironments: defaults, collections: Object.freeze(collections) });
+}
+
+/** 全局 Job 标记不能证明对象来自当前 Schema；拒绝旧 SDK 对象绕过环境保护。 */
+export function validateJobClassification(job: TestJob): void {
+  rejectLegacyClassification(job);
+  if (!testScopes.includes(job.scope)) throw new CautestError(`无效或缺失 Job scope: ${String(job.scope)}`, {code: "config_error"});
+  if (!Array.isArray(job.tags)) throw new CautestError("已构造 Job 的 tags 必须是数组", {code: "config_error"});
+  strings(job.tags, "tags");
+  if (job.environment !== undefined) safeIdentity(job.environment, "environment");
+}
+
+/** Factory 只传递 Job 公共元数据，具体构建/执行参数仍由各 Factory 处理。 */
+export function jobCommon(input: TestJobCommonInput): TestJobCommonInput {
+  object(input, "Job 参数");
+  rejectLegacyClassification(input);
+  return Object.fromEntries(["id", "scope", "tags", "environment", "description", "enabled", "timeoutMs", "env", "policy"]
+    .filter(key => Object.hasOwn(input, key)).map(key => [key, input[key as keyof TestJobCommonInput]])) as unknown as TestJobCommonInput;
 }
 
 export function isTestConfig(value: unknown): value is TestConfig {

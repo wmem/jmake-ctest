@@ -68,7 +68,7 @@ test("generic Steps reconcile Job counts from actual results, summarize passes a
   const root = await mkdtemp(path.join(os.tmpdir(), "cautest-progress-"));
   try {
     let output = "";
-    const make = id => testJob({id, level: "unit", workflow: [defineStep({kind: "external", phase: "run", execute() {return {testResults: [{name: "external", cases: [{name: "passed", status: "PASS", assertions: [], diagnostics: []}, {name: "failed", status: "FAIL", assertions: [], diagnostics: []}]}]};}})]});
+    const make = id => testJob({id, scope: 'regression', workflow: [defineStep({kind: "external", phase: "run", execute() {return {testResults: [{name: "external", cases: [{name: "passed", status: "PASS", assertions: [], diagnostics: []}, {name: "failed", status: "FAIL", assertions: [], diagnostics: []}]}]};}})]});
     const jobs = [make("first"), make("second")];
     const progress = new TerminalProgress({write(text) {output += text;}}, jobs);
     const run = await executeRun(testConfig({jobs}), {configDir: root, failFast: true, ...progress.callbacks});

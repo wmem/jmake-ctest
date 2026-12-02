@@ -7,7 +7,7 @@ import type {TestJob} from '../config/schema/common.js';
 export type BuiltinKind='native'|'kernel'|'driver'|'mcu'|'kernel-artifact'|'driver-artifact';
 export interface BuiltinDescription {kind:BuiltinKind;input:Record<string,any>}
 export function builtin(description:BuiltinDescription):TestJob {
- const input={...description.input};if(input.environment)input.environment=umlKernelEnvironment(input.environment);
+ const input={...description.input};if(input.kernelEnvironment)input.kernelEnvironment=umlKernelEnvironment(input.kernelEnvironment);
  const unavailable={async build(){throw Error('The source-build worker must not invoke an external BuildProvider');}};
  switch(description.kind){case 'native':return nativeCTestJob(input as any);case 'kernel':return kernelCTestJob(input as any);case 'driver':return driverAbiCTestJob(input as any);case 'mcu':return mcuCTestJob(input as any);case 'kernel-artifact':return kernelArtifactJob({...input,provider:unavailable} as any);case 'driver-artifact':return driverArtifactJob({...input,provider:unavailable} as any);}
 }

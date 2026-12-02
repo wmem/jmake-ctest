@@ -9,7 +9,7 @@
 
 ```js
 export const ctest={jobs(f){
-  return [f.testJob({id:'system.check',level:'system',policy:{resultMode:'steps'},workflow:[
+  return [f.testJob({id:'system.check',scope: 'regression',policy:{resultMode:'steps'},workflow:[
     f.execStep({name:'node',program:process.execPath,args:['--version']}),
     f.defineStep({kind:'evidence',phase:'collect',runWhen:'always',execute(ctx){
       ctx.output('stderr','collected\n');
@@ -56,7 +56,7 @@ export const ctest={jobs(f){
     f.processStart({name:'server',program:process.execPath,args:['server.mjs'],ready:{kind:'file',path:'ready'}}),
     ...script.workflow,f.collectLogs({from:'server'})
   ]});
-  return [f.testJob({id:'system.composed',level:'system',workflow:[f.composeJobWorkflows(native,service)]})];
+  return [f.testJob({id:'system.composed',scope: 'regression',workflow:[f.composeJobWorkflows(native,service)]})];
 }};
 export default()=>{};
 ```

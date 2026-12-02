@@ -8,7 +8,7 @@ import {defineStep, testJob, testConfig, executeRun, executeWorkflow, writeRunDi
 import {TerminalProgress} from "../dist/runtime/progress.js";
 
 const step = (name, phase, execute = () => {}) => defineStep({kind: "generic", name, phase, execute, ...(phase === "collect" ? {runWhen: "always"} : {})});
-const generic = (workflow, policy = {}) => testJob({id: "task.package", level: "system", policy: {resultMode: "steps", ...policy}, workflow});
+const generic = (workflow, policy = {}) => testJob({id: "task.package", scope: 'regression', policy: {resultMode: "steps", ...policy}, workflow});
 async function fixture(callback) {
   const root = await mkdtemp(path.join(os.tmpdir(), "cautest-generic-"));
   try {await callback(root);} finally {await rm(root, {recursive: true, force: true});}
@@ -21,8 +21,8 @@ test("generic jobs succeed from steps without creating Cases, while default test
   assert.equal(result.resultMode, "steps");
   assert.deepEqual(result.groups, []);
   assert.deepEqual(result.steps.map(value => value.status), ["SUCCESS", "SUCCESS", "SUCCESS"]);
-  assert.equal((await executeWorkflow(testJob({id: "test.empty", level: "unit", workflow}))).status, "ERROR");
-  assert.equal((await executeWorkflow(testJob({id: "test.allowed", level: "unit", policy: {allowEmpty: true}, workflow}))).status, "SKIP");
+  assert.equal((await executeWorkflow(testJob({id: "test.empty", scope: 'regression', workflow}))).status, "ERROR");
+  assert.equal((await executeWorkflow(testJob({id: "test.allowed", scope: 'regression', policy: {allowEmpty: true}, workflow}))).status, "SKIP");
   assert.throws(() => generic(workflow, {resultMode: "automatic"}), /resultMode/);
   const skipped = generic([defineStep({kind: "conditional", phase: "collect", runWhen: "on-failure", execute() {throw new Error("must not run");}})]);
   assert.equal((await executeWorkflow(skipped)).status, "SKIP");
@@ -64,7 +64,7 @@ test("generic errors skip downstream work, collect and clean up, update step pro
 
 test("generic FAIL outcomes keep diagnostics and failure indexes; mixed Jobs retain Case results", () => fixture(async root => {
   const job = generic([step("verify", "run", () => ({outcome: "FAIL", diagnostics: [{message: "checksum mismatch"}]}))]);
-  const caseJob = testJob({id: "unit.case", level: "unit", workflow: [step("test", "run", () => ({testResults: [{name: "suite", cases: [{name: "pass", status: "PASS", assertions: [], diagnostics: []}]}]}))]});
+  const caseJob = testJob({id: "unit.case", scope: 'regression', workflow: [step("test", "run", () => ({testResults: [{name: "suite", cases: [{name: "pass", status: "PASS", assertions: [], diagnostics: []}]}]}))]});
   const run = await executeRun(testConfig({jobs: [job, caseJob]}), {configDir: root});
   assert.equal(run.status, "FAIL");
   const directory = await writeRunDirectory(run, path.join(root, "reports"));

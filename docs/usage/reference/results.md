@@ -79,7 +79,7 @@ Resource 快照会移除不可序列化 Handle，只保留 kind、name、owner�
 | 对象 | 字段与语义 |
 | --- | --- |
 | Run | schemaVersion, id, status, startedAt/endedAt（ISO 时间）, durationMs, metadata, jobs, 可选 collectors, events |
-| Job/ExecutedWorkflow | jobId, resultMode, description, level, testEnvironment/collections, status, 时间, steps, groups, cleanup, errors, artifacts, resources |
+| Job/ExecutedWorkflow | jobId, resultMode, description, scope, tags, environment, status, 时间, steps, groups, cleanup, errors, artifacts, resources |
 | ExecutedStep | id, kind, name, phase, status（SUCCESS/FAIL/ERROR/SKIPPED）, durationMs, diagnostics, testResults, 可选 error |
 | Suite/Group | name, description, source, cases |
 | Case | name, description, expectedBehavior, source, status（PASS/FAIL/ERROR/SKIP）, assertions, diagnostics, 可选 durationMs/failures/logs/attachments/error |

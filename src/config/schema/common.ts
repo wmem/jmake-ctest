@@ -5,8 +5,8 @@ import type { ExecutedRun } from "../../result/run.js";
 import type { ScriptExec } from "../../system/script-test.js";
 import type { ArtifactStore, ResourceStore, ResultRecorder } from "../../workflow/lifecycle.js";
 
-/** Test Job 的测试层级。 */
-export type TestLevel = "unit" | "component" | "integration" | "system";
+/** Job 的执行范围；按 smoke、regression、release、full 逐级包含。 */
+export type TestScope = "smoke" | "regression" | "release" | "full";
 
 /** Suite 内遇到失败或错误后的执行策略。 */
 export type SuitePolicy = "CONTINUE" | "STOP_ON_FAIL" | "STOP_ON_ERROR";
@@ -63,19 +63,17 @@ export interface TestJobCommonInput {
    */
   readonly id: string;
 
-  /** 测试层级；各 Job 构造函数可以提供自己的默认值。 */
-  readonly level?: TestLevel;
+  /** Job 执行范围。@defaultValue "regression" */
+  readonly scope?: TestScope;
 
   /** 面向使用者的用途说明。 */
   readonly description?: string;
 
-  /** 用于 `--tag` 过滤的标签。 */
+  /** 用于 `--tags` 精确匹配的标签。@defaultValue [] */
   readonly tags?: readonly string[];
 
-  /** 项目执行目的集合，区别于 C Test Suite。 */
-  readonly collections?: readonly string[];
-  /** 执行条件的逻辑标识；不是环境变量或 kernel environment。 */
-  readonly testEnvironment?: string;
+  /** 逻辑运行环境；省略表示适用于所有环境。 */
+  readonly environment?: string;
 
   /** 是否参与执行。@defaultValue true */
   readonly enabled?: boolean;
@@ -313,11 +311,10 @@ declare const TEST_JOB_TYPE: unique symbol;
 export interface TestJob {
   readonly [TEST_JOB_TYPE]: true;
   readonly id: string;
-  readonly level: TestLevel;
+  readonly scope: TestScope;
   readonly description: string;
   readonly tags: readonly string[];
-  readonly collections?: readonly string[];
-  readonly testEnvironment?: string;
+  readonly environment?: string;
   readonly enabled: boolean;
   readonly timeoutMs?: number;
   readonly env: EnvironmentVariables;
@@ -327,7 +324,6 @@ export interface TestJob {
 
 /** 通用 `testJob()` 的参数 Schema。 */
 export interface TestJobInput extends TestJobCommonInput {
-  readonly level: TestLevel;
   readonly workflow: readonly WorkflowInput[];
 }
 
@@ -379,10 +375,8 @@ export interface TestConfigInput {
 }
 
 export interface TestSelectionPolicy {
-  /** 没有显式 Job ID/环境时使用；level/collection 不解除这个默认值。 */
-  readonly defaultEnvironments?: readonly string[];
-  /** 集合到所包含子集合的映射；["*"] 表示所有已启用测试。 */
-  readonly collections?: Readonly<Record<string, readonly string[]>>;
+  /** 无 --env 时使用的项目默认环境；未设置时只匹配未声明环境的 Job。 */
+  readonly defaultEnvironment?: string;
 }
 
 /** 运行结束收集器收到的本轮快照和独立超时信号。 */

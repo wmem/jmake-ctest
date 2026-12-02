@@ -25,7 +25,7 @@ test("Ready Probe 支持 Process、File、TCP 和 HTTP", async (t) => {
 test("processStart Ready 后收集日志且 Cleanup 不泄漏进程", async (t) => {
   const directory = await mkdtemp(path.join(os.tmpdir(), "cautest-process-")); t.after(() => rm(directory, { recursive: true, force: true }));
   const ready = path.join(directory, "port");
-  const job = testJob({ id: "system.server", level: "system", policy: { allowEmpty: true }, workflow: [
+  const job = testJob({ id: "system.server", scope: 'regression', policy: { allowEmpty: true }, workflow: [
     processStart({ name: "server", program: process.execPath, args: [fixture("server.js"), ready], ready: { kind: "file", path: ready }, readyTimeoutMs: 2_000 }),
     // The fixture publishes its Ready file before emitting stdout. File readiness
     // is not a guarantee that a different pipe's data event has reached the Host.
@@ -41,7 +41,7 @@ test("processStart Ready 后收集日志且 Cleanup 不泄漏进程", async (t) 
 
 test("Ready 失败仍收集启动日志并立即 Cleanup", async (t) => {
   const directory = await mkdtemp(path.join(os.tmpdir(), "cautest-process-failed-")); t.after(() => rm(directory, { recursive: true, force: true }));
-  const job = testJob({ id: "system.bad", level: "system", policy: { allowEmpty: true }, workflow: [
+  const job = testJob({ id: "system.bad", scope: 'regression', policy: { allowEmpty: true }, workflow: [
     processStart({ name: "bad", program: process.execPath, args: ["-e", "process.stdout.write('startup stdout\\n'); process.stderr.write('startup stderr\\n'); setInterval(() => {}, 1000)"], ready: { type: "custom", check: () => false }, readyTimeoutMs: 100, intervalMs: 5 }),
     collectLogs({ from: "bad" }),
   ] });
@@ -53,7 +53,7 @@ test("Ready 失败仍收集启动日志并立即 Cleanup", async (t) => {
 
 test("Attach Ownership 决定是否清理", async () => {
   let stopped = 0; const borrowed = { child: { exitCode: null, signalCode: null }, stop: () => { stopped += 1; } };
-  const result = await executeWorkflow(testJob({ id: "system.attach", level: "system", policy: { allowEmpty: true }, workflow: [
+  const result = await executeWorkflow(testJob({ id: "system.attach", scope: 'regression', policy: { allowEmpty: true }, workflow: [
     processAttach({ name: "borrowed", handle: borrowed, ownership: "borrowed", ready: { type: "process-alive" } }),
     processAttach({ name: "owned", handle: borrowed, ownership: "owned", ready: { type: "process-alive" } }),
   ] }));
@@ -62,7 +62,7 @@ test("Attach Ownership 决定是否清理", async () => {
 
 test("External JUnit/JSON Adapter 保持 FAIL 与 ERROR Case 语义", async () => {
   assert.equal(parseJUnit('<testsuite name="x"><testcase name="a"><failure message="bad"/></testcase></testsuite>')[0].cases[0].status, "FAIL");
-  const json = await executeWorkflow(testJob({ id: "system.json", level: "system", workflow: [externalTest({ program: process.execPath, args: [fixture("external-json.js")], resultAdapter: "json" })] }), { project: { configDir: projectRoot } });
-  const junit = await executeWorkflow(testJob({ id: "system.junit", level: "system", workflow: [externalTest({ program: process.execPath, args: [fixture("external-junit.js")], resultAdapter: "junit" })] }), { project: { configDir: projectRoot } });
+  const json = await executeWorkflow(testJob({ id: "system.json", scope: 'regression', workflow: [externalTest({ program: process.execPath, args: [fixture("external-json.js")], resultAdapter: "json" })] }), { project: { configDir: projectRoot } });
+  const junit = await executeWorkflow(testJob({ id: "system.junit", scope: 'regression', workflow: [externalTest({ program: process.execPath, args: [fixture("external-junit.js")], resultAdapter: "junit" })] }), { project: { configDir: projectRoot } });
   assert.equal(json.status, "FAIL"); assert.equal(junit.status, "ERROR");
 });

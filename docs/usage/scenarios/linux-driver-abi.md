@@ -9,7 +9,7 @@ Driver ABI Test 会真实构建并加载产品 Driver，在 UML Guest Userspace 
 ```js {% process=false %}
 driverAbiCTestJob({
   id: "integration.driver",
-  environment,
+  kernelEnvironment: environment,
   drivers: [{ name: "driver", sourceDir: "driver", output: "driver.ko" }],
   guest: { tests: ["test/driver_abi_test.c"] },
 });
@@ -63,7 +63,7 @@ export function driverAbiJob(f, baseDir = ".") {
 
   return driverAbiCTestJob({
     id: "integration.example-driver",
-    environment,
+    kernelEnvironment: environment,
     probe: {},
     drivers: [{ name: "example_driver", sourceDir: fromExample("driver"), sandboxRoot: baseDir, output: "example_driver.ko" }],
     guest: {

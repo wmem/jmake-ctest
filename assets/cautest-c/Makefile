@@ -1,4 +1,4 @@
-CAUTEST_C_VERSION := 0.1.4
+CAUTEST_C_VERSION := 0.2.0
 
 CC ?= cc
 AR ?= ar

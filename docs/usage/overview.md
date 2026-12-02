@@ -25,7 +25,7 @@ Phase 顺序固定。普通 Step 失败后不再启动后续普通 Step；`runWh
 
 C 源码用 `CAUTEST_CASE`/`CAUTEST_PARAM_CASE` 定义 Case，用 `CAUTEST_SUITE` 组合。Native、Kernel Test Module 与 Driver Guest 根据 `suites` 生成 Registry；MCU 固件可显式提供 Registry。`suites` 是合法 C 符号，运行时 `run.suite` 才用于筛选。
 
-Job 的 ID、level、tag、collection、environment 先决定运行哪些环境；Suite/Case/parameter 再决定该 Job 内执行什么断言。精确 AND/OR 与默认环境规则集中在[选择参考](reference/selection.md)。Script System Test 使用 `defineScriptTest()`，结果仍是 PASS/FAIL/SKIP/ERROR Case。
+Job 的 ID/Glob、scope、tags、environment 先决定运行哪些环境；Suite/Case/parameter 再决定该 Job 内执行什么断言。精确 AND/OR 与默认环境规则集中在[选择参考](reference/selection.md)。Script System Test 使用 `defineScriptTest()`，结果仍是 PASS/FAIL/SKIP/ERROR Case。
 
 ## 配置和结果的边界
 

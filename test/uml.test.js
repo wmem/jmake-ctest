@@ -112,7 +112,7 @@ console.log("fake uml ready");
   const image = { kernelPath: kernel, rootfsPath: rootfs, buildId: "image-1", endpoints: new Map(), cacheHit: false };
   const provision = defineStep({ kind: "umlStart", name: "fixture", phase: "provision", async execute(context) { context.state.set("image:fixture", image); await startUml("fixture", image, { kernel: { sourceDir: "linux" }, busybox: { sourceDir: "busybox" } }, context); return {}; } });
   const collect = defineStep({ kind: "umlLogs", name: "fixture", phase: "collect", runWhen: "always", async execute(context) { return { diagnostics: await collectUml("fixture", context) }; } });
-  const result = await executeRun(testConfig({ jobs: [testJob({ id: "integration.uml.lifecycle", level: "integration", policy: { allowEmpty: true }, workflow: [provision, collect] })] }), { configDir: root, resultDir: path.join(root, "results") });
+  const result = await executeRun(testConfig({ jobs: [testJob({ id: "integration.uml.lifecycle", scope: 'regression', policy: { allowEmpty: true }, workflow: [provision, collect] })] }), { configDir: root, resultDir: path.join(root, "results") });
   assert.equal(result.jobs[0].status, "SKIP", JSON.stringify(result.jobs[0].errors));
   assert.equal(result.jobs[0].resources[0].state, "closed");
   assert.deepEqual(result.jobs[0].artifacts.map((item) => `${item.kind}:${item.name}`), ["log:fixture-console", "log:fixture-host-stderr"]);

@@ -1,3 +1,4 @@
+import {jobCommon} from '../config/define.js';
 import {assertCurrentProduct} from '../jmake/scope.js';
 import {markBuiltin} from "../jmake/descriptors.js";
 import {hashBytes, stableSerialize} from "../cache/fingerprint.js";
@@ -176,5 +177,5 @@ export function mcuCTestJob(input: McuCTestJobInput, options: {readonly onProvis
   const boardName = input.boardName ?? "board";
   const build = defineStep({ kind: "mcuFirmwareBuild", name: firmwareName, phase: "build", details: { ...input.firmware }, ...(("timeoutMs" in input.firmware && input.firmware.timeoutMs !== undefined) ? { timeoutMs: input.firmware.timeoutMs } : {}), async execute(context) { const artifact = await firmware(input, context); context.state.set(`firmware:${firmwareName}`, artifact); context.artifacts.publish({ kind: "mcu-firmware", name: firmwareName, path: artifact.path, buildId: artifact.buildId, metadata: { source: input.firmware.kind } }); return { diagnostics: [{ code: "firmware_ready", message: artifact.path }] }; } });
   const runtime = mcuRuntimeSteps(input, { ...options, artifact: (context) => context.state.get(`firmware:${firmwareName}`) as FirmwareArtifact | undefined });
-  return markBuiltin(testJob({ id: input.id, level: input.level ?? "component", tags: input.tags ?? ["component", "mcu"], workflow: [build, ...runtime], ...(input.collections === undefined ? {} : {collections: input.collections}), ...(input.testEnvironment === undefined ? {} : {testEnvironment: input.testEnvironment}), ...(input.description === undefined ? {} : { description: input.description }), ...(input.enabled === undefined ? {} : { enabled: input.enabled }), ...(input.timeoutMs === undefined ? {} : { timeoutMs: input.timeoutMs }), ...(input.env === undefined ? {} : { env: input.env }), ...(input.policy === undefined ? {} : { policy: input.policy }) }), "mcu", input);
+  return markBuiltin(testJob({...jobCommon(input), workflow: [build, ...runtime]}), "mcu", input);
 }

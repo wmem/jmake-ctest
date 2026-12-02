@@ -29,7 +29,7 @@ wait "$child"
  const env={kernel:{sourceDir:'not-used'},busybox:{sourceDir:'not-used'},machine:{readyTimeoutMs:mode==='timeout'?1000:3000}};
  const start=defineStep({kind:'umlStart',name:'emulator',phase:'provision',timeoutMs:5000,async execute(context){await startUml('emulator',image,env,context);}});
  const collect=defineStep({kind:'umlLogs',name:'emulator',phase:'collect',runWhen:'always',async execute(context){return {diagnostics:await collectUml('emulator',context)};}});
- const before=Date.now();const result=await executeWorkflow(testJob({id:`unit.${mode}`,level:'unit',policy:{allowEmpty:true},workflow:[start,collect]}),{signal:controller.signal,project:{configDir:root,resultDir:path.join(root,'results')},onOutput(event){if(mode==='abort'&&event.text.includes('descendant-ready'))controller.abort(new Error('cancel-agent'));}});
+ const before=Date.now();const result=await executeWorkflow(testJob({id:`unit.${mode}`,scope: 'regression',policy:{allowEmpty:true},workflow:[start,collect]}),{signal:controller.signal,project:{configDir:root,resultDir:path.join(root,'results')},onOutput(event){if(mode==='abort'&&event.text.includes('descendant-ready'))controller.abort(new Error('cancel-agent'));}});
  assert.equal(result.status,'ERROR',JSON.stringify(result));assert.equal(result.resources[0].state,'closed');assert.ok(result.cleanup.every(item=>item.status==='SUCCESS'));assert.equal(result.artifacts.filter(item=>item.kind==='log').length,2);assert.ok(Date.now()-before<6000,'Cancellation must not wait for the full Ready timeout');
  const pid=Number(await readFile(pidFile,'utf8'));assert.ok(await stopped(pid),'owned descendant must not continue running');
  if(mode==='wrong-id')assert.match(JSON.stringify(result.errors),/Build ID/);if(mode==='abort')assert.match(JSON.stringify(result.errors),/cancel-agent/);
@@ -37,7 +37,7 @@ wait "$child"
 test('UML spawn errors are collected without unhandled errors; pre-aborted start spawns nothing',async t=>{
  const root=await mkdtemp(path.join(tmpdir(),'ct-uml-spawn-'));t.after(()=>rm(root,{recursive:true,force:true}));const image={kernelPath:path.join(root,'missing'),rootfsPath:'unused',buildId:'image',endpoints:new Map(),cacheHit:false},env={kernel:{sourceDir:'unused'},busybox:{sourceDir:'unused'}};
  const start=defineStep({kind:'umlStart',phase:'provision',async execute(context){await startUml('missing',image,env,context);}}), collect=defineStep({kind:'umlLogs',phase:'collect',runWhen:'always',async execute(context){return{diagnostics:await collectUml('missing',context)};}});
- const result=await executeWorkflow(testJob({id:'unit.spawn',level:'unit',workflow:[start,collect]}),{project:{configDir:root,resultDir:path.join(root,'results')}});assert.equal(result.status,'ERROR');assert.match(JSON.stringify(result.errors),/ENOENT/);assert.equal(result.resources[0].state,'closed');assert.ok(result.cleanup.every(item=>item.status==='SUCCESS'));
+ const result=await executeWorkflow(testJob({id:'unit.spawn',scope: 'regression',workflow:[start,collect]}),{project:{configDir:root,resultDir:path.join(root,'results')}});assert.equal(result.status,'ERROR');assert.match(JSON.stringify(result.errors),/ENOENT/);assert.equal(result.resources[0].state,'closed');assert.ok(result.cleanup.every(item=>item.status==='SUCCESS'));
  const c=new AbortController();c.abort(new Error('already-aborted'));await assert.rejects(startUml('missing',image,env,{signal:c.signal}),/already-aborted/);
 });
 test('expired or cancelled control waiters cannot consume a later command response',async()=>{
@@ -56,7 +56,7 @@ test('UML early loader failure retains host stderr even if the control pipe clos
  const image={kernelPath:script,rootfsPath:'unused',buildId:'image',endpoints:new Map(),cacheHit:false};
  const start=defineStep({kind:'umlStart',phase:'provision',async execute(context){await startUml('loader',image,{kernel:{sourceDir:'unused'},busybox:{sourceDir:'unused'}},context);}});
  const collect=defineStep({kind:'umlLogs',phase:'collect',runWhen:'always',async execute(context){return{diagnostics:await collectUml('loader',context)};}});
- const result=await executeWorkflow(testJob({id:'unit.loader',level:'unit',workflow:[start,collect]}),{project:{configDir:root,resultDir:path.join(root,'results')}});
+ const result=await executeWorkflow(testJob({id:'unit.loader',scope: 'regression',workflow:[start,collect]}),{project:{configDir:root,resultDir:path.join(root,'results')}});
  assert.equal(result.status,'ERROR');assert.match(result.errors[0].message,/required GLIBC_fixture not found/);
  assert.equal(result.resources[0].state,'closed');assert.ok(result.cleanup.every(item=>item.status==='SUCCESS'));
  const log=result.artifacts.find(a=>a.kind==='log'&&a.name==='loader-host-stderr');

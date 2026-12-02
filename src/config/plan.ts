@@ -15,11 +15,10 @@ export interface PlannedStep {
 
 export interface PlannedJob {
   readonly id: string;
-  readonly level: TestJob["level"];
+  readonly scope: TestJob["scope"];
   readonly description: string;
   readonly tags: readonly string[];
-  readonly collections?: readonly string[];
-  readonly testEnvironment?: string;
+  readonly environment?: string;
   readonly enabled: boolean;
   readonly origin?: TestJobOrigin;
   readonly workflow: readonly PlannedStep[];
@@ -52,11 +51,10 @@ export function planConfig(config: TestConfig, selectors: readonly string[] = []
     const origin = getJobOrigin(job);
     return Object.freeze({
       id: job.id,
-      level: job.level,
+      scope: job.scope,
       description: job.description,
       tags: job.tags,
-      ...(job.collections === undefined ? {} : { collections: job.collections }),
-      ...(job.testEnvironment === undefined ? {} : { testEnvironment: job.testEnvironment }),
+      ...(job.environment === undefined ? {} : { environment: job.environment }),
       enabled: job.enabled,
       ...(origin === undefined ? {} : { origin }),
       workflow: Object.freeze(job.workflow.map(plannedStep)),

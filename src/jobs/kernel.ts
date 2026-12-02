@@ -1,3 +1,4 @@
+import {jobCommon} from '../config/define.js';
 import {sourceDirectory} from "../uml/source-directory.js";
 import {markBuiltin} from "../jmake/descriptors.js";
 import {withBuildLock} from "../cache/build-lock.js";
@@ -163,13 +164,13 @@ async function generatedModule(input: KernelCTestJobInput, defaults: KernelModul
     const defines = { ...(defaults.defines ?? {}), ...(input.module?.defines ?? {}) };
     const flags = [...Object.entries(defines).map(([key, value]) => `-D${key}${value === null ? "" : `=${value === true ? 1 : value === false ? 0 : value}`}`), ...(defaults.cflags ?? []), ...(input.module?.cflags ?? [])];
     await writeChanged(path.join(moduleDir, "Makefile"), `obj-m += ${moduleName}.o\n${moduleName}-y := ${objects.join(" ")}\n${input.coverage === undefined ? "" : "GCOV_PROFILE := y\n"}ccflags-y += -I${path.join(kitRoot, "include")} -I${path.join(kitRoot, "target/linux-kernel/include")} -I$(src)/include ${includeDirs.join(" ")} ${flags.join(" ")}\n`);
-    return await buildIsolatedKernelModule({ module: { name: moduleName, sourceDir: ".", sandboxRoot: ".", output: `${moduleName}.ko`, ...(defaults.make === undefined ? {} : { make: defaults.make }), ...((input.module?.jobs ?? defaults.jobs) === undefined ? {} : { jobs: input.module?.jobs ?? defaults.jobs }), ...(input.module?.makeVariables === undefined ? {} : { makeVariables: input.module.makeVariables }), ...(input.module?.makeArgs === undefined ? {} : { makeArgs: input.module.makeArgs }), ...((input.module?.cache ?? defaults.cache) === undefined ? {} : { cache: input.module?.cache ?? defaults.cache }) }, kernelOutput, configDir: moduleDir, cacheDir: path.join(context.project.cacheDir, "kernel-modules"), workDir: path.join(context.project.workDir, "kernel-modules"), arch: environmentValue(input.environment).kernel.arch ?? "um", ...(environmentValue(input.environment).kernel.crossCompile === undefined ? {} : { crossCompile: environmentValue(input.environment).kernel.crossCompile }), env: context.job.env, dependencySymbols: dependencies, signal: context.signal, output: context.output });
+    return await buildIsolatedKernelModule({ module: { name: moduleName, sourceDir: ".", sandboxRoot: ".", output: `${moduleName}.ko`, ...(defaults.make === undefined ? {} : { make: defaults.make }), ...((input.module?.jobs ?? defaults.jobs) === undefined ? {} : { jobs: input.module?.jobs ?? defaults.jobs }), ...(input.module?.makeVariables === undefined ? {} : { makeVariables: input.module.makeVariables }), ...(input.module?.makeArgs === undefined ? {} : { makeArgs: input.module.makeArgs }), ...((input.module?.cache ?? defaults.cache) === undefined ? {} : { cache: input.module?.cache ?? defaults.cache }) }, kernelOutput, configDir: moduleDir, cacheDir: path.join(context.project.cacheDir, "kernel-modules"), workDir: path.join(context.project.workDir, "kernel-modules"), arch: environmentValue(input.kernelEnvironment).kernel.arch ?? "um", ...(environmentValue(input.kernelEnvironment).kernel.crossCompile === undefined ? {} : { crossCompile: environmentValue(input.kernelEnvironment).kernel.crossCompile }), env: context.job.env, dependencySymbols: dependencies, signal: context.signal, output: context.output });
   });
 }
 
 /** 创建完整 Kernel C Test Job；公共环境与 Module 配置保持独立指纹边界。 */
 export function kernelCTestJob(input: KernelCTestJobInput): TestJob {
-  const environment = environmentValue(input.environment);
+  const environment = environmentValue(input.kernelEnvironment);
   const name = safe(input.id);
   const moduleDefaults = environment.moduleDefaults ?? {};
   const { kernel, busybox } = umlEnvironmentBuildSteps(environment, name, input.coverage !== undefined);
@@ -210,13 +211,13 @@ export function kernelCTestJob(input: KernelCTestJobInput): TestJob {
       return { diagnostics: [{ code: "kernel_coverage_collected", message: `${reports.length} reports: ${report}` }] };
     },
   })];
-  return markBuiltin(testJob({ id: input.id, level: input.level ?? "unit", tags: input.tags ?? [input.level ?? "unit", "kernel", "uml"], workflow: [kernel, busybox, runtime, ...extras, testModule, ...guestPrograms, rootfs, start, run, ...coverage, collect], ...(input.collections === undefined ? {} : {collections: input.collections}), ...(input.testEnvironment === undefined ? {} : {testEnvironment: input.testEnvironment}), ...(input.description === undefined ? {} : { description: input.description }), ...(input.enabled === undefined ? {} : { enabled: input.enabled }), ...(input.timeoutMs === undefined ? {} : { timeoutMs: input.timeoutMs }), ...(input.env === undefined ? {} : { env: input.env }), ...(input.policy === undefined ? {} : { policy: input.policy }) }), "kernel", input);
+  return markBuiltin(testJob({...jobCommon(input), workflow: [kernel, busybox, runtime, ...extras, testModule, ...guestPrograms, rootfs, start, run, ...coverage, collect]}), "kernel", input);
 }
 
 /** 绑定 UML Environment 和公共 Module 默认项。 */
-export function kernelCTestJobFactory(options: KernelCTestJobFactoryInput): (input: Omit<KernelCTestJobInput, "environment">) => TestJob {
-  environmentValue(options.environment);
-  return (input) => kernelCTestJob({ ...options.defaults, ...input, environment: options.environment, headers: unique([...(options.defaults?.headers ?? []), ...(input.headers ?? [])]), sources: unique([...(options.defaults?.sources ?? []), ...(input.sources ?? [])]), module: { ...options.defaults?.module, ...input.module, defines: { ...options.defaults?.module?.defines, ...input.module?.defines }, includeDirs: unique([...(options.defaults?.module?.includeDirs ?? []), ...(input.module?.includeDirs ?? [])]), cflags: unique([...(options.defaults?.module?.cflags ?? []), ...(input.module?.cflags ?? [])]) } });
+export function kernelCTestJobFactory(options: KernelCTestJobFactoryInput): (input: Omit<KernelCTestJobInput, "kernelEnvironment">) => TestJob {
+  environmentValue(options.kernelEnvironment);
+  return (input) => kernelCTestJob({ ...options.defaults, ...input, kernelEnvironment: options.kernelEnvironment, headers: unique([...(options.defaults?.headers ?? []), ...(input.headers ?? [])]), sources: unique([...(options.defaults?.sources ?? []), ...(input.sources ?? [])]), module: { ...options.defaults?.module, ...input.module, defines: { ...options.defaults?.module?.defines, ...input.module?.defines }, includeDirs: unique([...(options.defaults?.module?.includeDirs ?? []), ...(input.module?.includeDirs ?? [])]), cflags: unique([...(options.defaults?.module?.cflags ?? []), ...(input.module?.cflags ?? [])]) } });
 }
 
 /** Shared transitional environment build: never builds product Driver sources. */

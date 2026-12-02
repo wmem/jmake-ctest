@@ -7,7 +7,7 @@ import { defineStep, testConfig, testJob, runCollector, executeRun, formatJUnitR
 import { runCli } from "../dist/runtime/cli.js";
 
 function job(status = "PASS") {
-  return testJob({ id: "unit.fixture", level: "unit", workflow: [defineStep({ kind: "fixture", phase: "run", execute() {
+  return testJob({ id: "unit.fixture", scope: 'regression', workflow: [defineStep({ kind: "fixture", phase: "run", execute() {
     if (status === "ERROR") throw new Error("build infrastructure failed");
     return { testResults: [{ name: "fixture", cases: [{ name: "case", status, assertions: [], diagnostics: [] }] }] };
   } })] });
@@ -82,7 +82,7 @@ test("Run Collector 声明严格校验", () => {
 test("fail-fast 只汇总已执行 Job，不启动后续测试", async () => {
   const root = await mkdtemp(path.join(tmpdir(), "ct-collector-fast-"));
   try {
-    const never = testJob({id: "unit.never", level: "unit", workflow: [defineStep({kind: "never", phase: "run", execute() { throw new Error("不得运行"); }})]});
+    const never = testJob({id: "unit.never", scope: 'regression', workflow: [defineStep({kind: "never", phase: "run", execute() { throw new Error("不得运行"); }})]});
     let ids;
     const config = testConfig({jobs: [job("FAIL"), never], collectors: [runCollector({id: "summary", collect({run}) { ids = run.jobs.map(j => j.jobId); }})]});
     const result = await executeRun(config, {configDir: root, failFast: true});

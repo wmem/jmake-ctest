@@ -31,7 +31,7 @@ async function fixture(t,name,body){
 }
 
 test('installed CLI maps approved System --case to4 and keeps no-case unsupported overrides2 before any Step',async t=>{
- const f=await fixture(t,'system',`f.testJob({id:'plain',level:'system',policy:{resultMode:'steps'},workflow:[f.defineStep({kind:'marker',phase:'run',execute:async()=>{await fs.appendFile(new URL('./marker',import.meta.url),'X');}})]})`);
+ const f=await fixture(t,'system',`f.testJob({id:'plain',scope: 'regression',policy:{resultMode:'steps'},workflow:[f.defineStep({kind:'marker',phase:'run',execute:async()=>{await fs.appendFile(new URL('./marker',import.meta.url),'X');}})]})`);
  const r=await f.run(['ctest','plain','--case','not-supported','--json'],4);
  assert.match(r.stderr,/selection_error: 所选 Job 没有标准 C Test Run Step/);
  const suite=await f.run(['ctest','plain','--suite','not-supported','--json'],2);
@@ -42,7 +42,7 @@ test('installed CLI maps approved System --case to4 and keeps no-case unsupporte
  await assert.rejects(fs.access(path.join(f.directory,'build')));
  const normal=await f.run(['ctest','plain','--json'],0);assert.equal(JSON.parse(normal.stdout).status,'SUCCESS');
  assert.equal(await fs.readFile(path.join(f.directory,'marker'),'utf8'),'X');
- await f.run(['ctest','--tag','nothing-selected','--json'],4);
+ await f.run(['ctest','--tags','nothing-selected','--json'],4);
  assert.equal(await fs.readFile(path.join(f.directory,'marker'),'utf8'),'X');
 });
 

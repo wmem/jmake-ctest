@@ -1,3 +1,4 @@
+import {jobCommon} from '../config/define.js';
 import {markBuiltin} from "../jmake/descriptors.js";
 import path from "node:path";
 import {mkdir, readFile, rename, writeFile} from "node:fs/promises";
@@ -15,7 +16,7 @@ import type {KernelModuleArtifact} from "../kernel/module-build.js";
 import {buildRootfs, type BusyBoxArtifact, type GuestProgramArtifact} from "../uml/runtime.js";
 
 export interface UmlArtifactJobInput extends TestJobCommonInput {
-  readonly environment: UmlKernelEnvironment;
+  readonly kernelEnvironment: UmlKernelEnvironment;
   readonly provider: BuildProvider;
   readonly context?: BuildContext;
   readonly buildTimeoutMs?: number;
@@ -35,11 +36,7 @@ function kernelContext(context: StepExecutionContext): KernelArtifactContext {
 function requireUml(environment: Readonly<UmlKernelEnvironmentInput>): void {
   if ((environment.kernel.arch ?? "um") !== "um" || environment.kernel.crossCompile) throw new CautestError("Artifact UML jobs currently support native x86_64 ARCH=um only; host/SSH and cross-architecture require explicit providers", {code: "config_error"});
 }
-function common(input: UmlArtifactJobInput): TestJobCommonInput {
-  const {id, description, enabled, timeoutMs, env, policy, collections, testEnvironment} = input;
-  return {id, ...(collections === undefined ? {} : {collections}), ...(testEnvironment === undefined ? {} : {testEnvironment}), ...(description === undefined ? {} : {description}), ...(enabled === undefined ? {} : {enabled}),
-    ...(timeoutMs === undefined ? {} : {timeoutMs}), ...(env === undefined ? {} : {env}), ...(policy === undefined ? {} : {policy})};
-}
+
 function identityStep(environment: Readonly<UmlKernelEnvironmentInput>, name: string): WorkflowStep {
   return defineStep({kind: "kernelArtifactContext", name, phase: "build", details: {arch: "um", schemaVersion: 1}, async execute(context) {
     const output = context.state.get("kernelOutput");
@@ -113,7 +110,7 @@ function rootfsStep(input: UmlArtifactJobInput, environment: Readonly<UmlKernelE
 }
 /** Internal Kernel tests: external .ko + shared Cautest Kernel Runtime, never a host executable. */
 export function kernelArtifactJob(input: KernelArtifactJobInput): TestJob {
-  const environment = environmentValue(input.environment); requireUml(environment);
+  const environment = environmentValue(input.kernelEnvironment); requireUml(environment);
   const name = input.id.replace(/[^A-Za-z0-9_-]/gu, "_");
   const env = umlEnvironmentBuildSteps(environment, name), provider = contextualProvider(input.provider, environment);
   const runtime = kernelRuntimeBuildStep(environment);
@@ -123,7 +120,7 @@ export function kernelArtifactJob(input: KernelArtifactJobInput): TestJob {
   const {start, run, collect} = umlRuntimeSteps({name, environment, endpoint: "kernel", label: "Kernel C Test", transportDetail: true,
     sourceFiles: context => getArtifact(context, "test-module").receipt.sourceFiles ?? [],
     ...(input.run === undefined ? {} : {run: input.run}), allowEmpty: input.policy?.allowEmpty === true});
-  return markBuiltin(testJob({...common(input), level: input.level ?? "unit", tags: input.tags ?? ["unit", "kernel", "uml"],
+  return markBuiltin(testJob({...jobCommon(input),
     workflow: [env.kernel, env.busybox, identityStep(environment, name), runtime, registerRuntime, ...moduleSteps(input, provider, input.artifact, "test-module"), rootfsStep(input, environment, name), start, run, collect]}), "kernel-artifact", input);
 }
 /** Driver ABI: product .ko refs and a separate static CTP Guest executable ref. */
@@ -131,7 +128,7 @@ export function driverArtifactJob(input: DriverArtifactJobInput): TestJob {
   if (!Array.isArray(input.drivers) || input.drivers.length === 0) throw new CautestError("driverArtifactJob.drivers must be nonempty", {code: "config_error"});
   const references = input.drivers.map(ref => `${ref.target}\0${ref.profile??"@default"}\0${ref.role??ref.output ?? "ko"}`);
   if (new Set(references).size !== references.length) throw new CautestError("Duplicate Driver artifact reference", {code: "config_error"});
-  const environment = environmentValue(input.environment); requireUml(environment);
+  const environment = environmentValue(input.kernelEnvironment); requireUml(environment);
   const name = input.id.replace(/[^A-Za-z0-9_-]/gu, "-"), guestName = "driver-guest";
   const env = umlEnvironmentBuildSteps(environment, name), provider = contextualProvider(input.provider, environment);
   const guest = artifactBuildStep({name: guestName, ref: input.guest, provider: input.provider,
@@ -145,6 +142,6 @@ export function driverArtifactJob(input: DriverArtifactJobInput): TestJob {
   const {start, run, collect} = umlRuntimeSteps({name, environment, endpoint: guestName, label: "Driver Guest C Test",
     sourceFiles: context => getArtifact(context, guestName).receipt.sourceFiles ?? [],
     ...(input.run === undefined ? {} : {run: input.run}), allowEmpty: input.policy?.allowEmpty === true});
-  return markBuiltin(testJob({...common(input), level: input.level ?? "integration", tags: input.tags ?? ["integration", "driver", "uml"],
+  return markBuiltin(testJob({...jobCommon(input),
     workflow: [env.kernel, env.busybox, identityStep(environment, name), ...input.drivers.flatMap((ref, index) => moduleSteps(input, provider, ref, `driver-${index + 1}`)), guest, validateGuest, rootfsStep(input, environment, name, guestName), start, run, collect]}), "driver-artifact", input);
 }

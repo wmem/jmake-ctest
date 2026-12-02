@@ -1,3 +1,4 @@
+import {jobCommon} from '../config/define.js';
 import {markBuiltin} from "../jmake/descriptors.js";
 import { umlRuntimeSteps } from "./uml-runtime.js";
 import { expandFilePatterns } from "../config/file-pattern.js";
@@ -23,7 +24,7 @@ function publishModule(context: Parameters<Parameters<typeof defineStep>[0]["exe
 export function driverAbiCTestJob(input: DriverAbiCTestJobInput): TestJob {
   if (!Array.isArray(input.drivers) || input.drivers.length === 0) throw new CautestError("driverAbiCTestJob.drivers 必须非空", { code: "config_error" });
   if (typeof input.guest !== "object" || input.guest === null || !Array.isArray(input.guest.tests) || input.guest.tests.length === 0) throw new CautestError("driverAbiCTestJob.guest.tests 必须非空", { code: "config_error" });
-  const environment = environmentValue(input.environment);
+  const environment = environmentValue(input.kernelEnvironment);
   const driverNames = new Set<string>();
   for (const driver of input.drivers) { if (driverNames.has(driver.name)) throw new CautestError(`Driver Module 名称重复: ${driver.name}`, { code: "config_error" }); driverNames.add(driver.name); }
   const name = safe(input.id);
@@ -71,11 +72,11 @@ export function driverAbiCTestJob(input: DriverAbiCTestJobInput): TestJob {
   });
   const { start, run, collect } = umlRuntimeSteps({ name, environment, endpoint: input.guest.endpoint ?? guestName, label: "Driver Guest C Test", ...(input.run === undefined ? {} : {run: input.run}), allowEmpty: input.policy?.allowEmpty === true,
     sourceFiles: async context => await expandFilePatterns(input.guest.tests, {baseDir: context.project.configDir, label: `jobs.${input.id}.guest.tests`}) });
-  return markBuiltin(testJob({ id: input.id, level: input.level ?? "integration", tags: input.tags ?? ["integration", "driver", "uml"], workflow: [kernelBuild, busyboxBuild, ...probe, ...modules, guest, rootfs, start, run, collect], ...(input.collections === undefined ? {} : {collections: input.collections}), ...(input.testEnvironment === undefined ? {} : {testEnvironment: input.testEnvironment}), ...(input.description === undefined ? {} : { description: input.description }), ...(input.enabled === undefined ? {} : { enabled: input.enabled }), ...(input.timeoutMs === undefined ? {} : { timeoutMs: input.timeoutMs }), ...(input.env === undefined ? {} : { env: input.env }), ...(input.policy === undefined ? {} : { policy: input.policy }) }), "driver", input);
+  return markBuiltin(testJob({...jobCommon(input), workflow: [kernelBuild, busyboxBuild, ...probe, ...modules, guest, rootfs, start, run, collect]}), "driver", input);
 }
 
 /** 绑定 Driver Job 公共 UML Environment。 */
-export function driverAbiCTestJobFactory(options: DriverAbiCTestJobFactoryInput): (input: Omit<DriverAbiCTestJobInput, "environment">) => TestJob {
-  environmentValue(options.environment);
-  return (input) => driverAbiCTestJob({ ...options.defaults, ...input, environment: options.environment, run: { ...options.defaults?.run, ...input.run } });
+export function driverAbiCTestJobFactory(options: DriverAbiCTestJobFactoryInput): (input: Omit<DriverAbiCTestJobInput, "kernelEnvironment">) => TestJob {
+  environmentValue(options.kernelEnvironment);
+  return (input) => driverAbiCTestJob({ ...options.defaults, ...input, kernelEnvironment: options.kernelEnvironment, run: { ...options.defaults?.run, ...input.run } });
 }

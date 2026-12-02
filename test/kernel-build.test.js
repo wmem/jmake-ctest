@@ -154,8 +154,8 @@ if (target === "busybox") write(path.join(output, "busybox"), readFileSync(path.
     await writeFile(path.join(projectB,'jmake.js'),`export const install={modules:{'@wmem/jmake-ctest':${JSON.stringify(packageFile)}}};
 export const ctest={jobs:factory=>{
  const environment=factory.umlKernelEnvironment({kernel:{make:${JSON.stringify(make)}},busybox:{make:${JSON.stringify(make)}}});
- const original=factory.kernel({id:'environment',environment,tests:['unused.c'],env:{CAUTEST_FAKE_MAKE_LOG:${JSON.stringify(path.join(projectB,'cli-make.log'))}}});
- return [factory.testJob({id:'environment-build',level:'system',env:{CAUTEST_FAKE_MAKE_LOG:${JSON.stringify(path.join(projectB,'cli-make.log'))}},policy:{resultMode:'steps'},workflow:original.workflow.slice(0,2)})];
+ const original=factory.kernel({id:'environment',kernelEnvironment: environment,tests:['unused.c'],env:{CAUTEST_FAKE_MAKE_LOG:${JSON.stringify(path.join(projectB,'cli-make.log'))}}});
+ return [factory.testJob({id:'environment-build',scope: 'regression',env:{CAUTEST_FAKE_MAKE_LOG:${JSON.stringify(path.join(projectB,'cli-make.log'))}},policy:{resultMode:'steps'},workflow:original.workflow.slice(0,2)})];
 }};`);
     for(const args of [['install'],['ctest','environment-build','--json']]){
       const result=spawnSync(process.execPath,[cli,'-P',projectB,...args],{cwd:root,encoding:'utf8'});

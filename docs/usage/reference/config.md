@@ -23,7 +23,7 @@ export default()=>{};
 | `withJobDefaults()` | `TestJobFactory`、`JobInputWithDefaults` | `dist/config/schema/common.d.ts` |
 | `jobNamespace()` | `JobNamespaceInput`、`NamedJobDefinition` | `dist/config/schema/common.d.ts` |
 
-所有标准 Job 的 `id`、`level`、`tags`、`enabled`、`timeoutMs`、`env` 和 `policy` 都来自 `TestJobCommonInput`。
+所有标准 Job 的 `id`、`scope`、`tags`、`environment`、`enabled`、`timeoutMs`、`env` 和 `policy` 都来自 `TestJobCommonInput`。分类默认值为 `scope: 'regression'`、`tags: []`；省略 `environment` 表示通用 Job。范围、OR/AND 和默认环境见[分类与选择](selection.md)。Kernel/Driver 构建对象使用 `kernelEnvironment`。
 
 `policy.resultMode` 默认为 `"cases"`：没有任何用例结果时返回 ERROR，显式 `allowEmpty: true` 时返回 SKIP。
 不产生 Case 的通用任务可设置 `policy: {resultMode: "steps"}`。步骤正常执行完成后返回 SUCCESS，
