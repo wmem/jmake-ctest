@@ -8,7 +8,7 @@ jmake-ctest 构建 UML Kernel 和 BusyBox，把产品源码与测试源码编入
 
 最小 Job 需要可复用的 UML Environment 和至少一个测试源码：
 
-下列 Job 片段放在 `ctest.jobs(f)` 中，从 `f` 取得同名构造器。安装与完整空工程入口见[README](../../../README.md)。
+下列 Job 片段放在 `ctest.jobs(factory)` 中，从 `factory` 取得同名构造器。安装与完整空工程入口见[README](../../../README.md)。
 
 ```js {% process=false %}
 const environment = umlKernelEnvironment({
@@ -46,7 +46,7 @@ examples/kernel-lib/
 // jmake.js
 import {kernelCounterJob} from './jobs.mjs';
 export const install={modules:{'@wmem/jmake-ctest':process.env.JMAKE_CTEST_TGZ}};
-export const ctest={jobs:f=>[kernelCounterJob(f)]};
+export const ctest={jobs:factory=>[kernelCounterJob(factory)]};
 export default()=>{};
 ```
 
@@ -55,8 +55,8 @@ Job 声明保存在 `jobs.mjs`：
 ```js
 
 
-export function kernelCounterJob(f, baseDir = ".") {
-  const {kernelCTestJob, testConfig, umlKernelEnvironment}=f;
+export function kernelCounterJob(factory, baseDir = ".") {
+  const {kernelCTestJob, testConfig, umlKernelEnvironment}=factory;
   const fromExample = (relative) => baseDir === "." ? relative : `${baseDir}/${relative}`;
   const environment = umlKernelEnvironment({
     kernel: {
@@ -118,6 +118,27 @@ jmake ctest component.kernel-counter
 应根据机器性能和源码配置调整。CLI 的 `--run-timeout` 只控制 C Test Run，不能延长 Kernel、BusyBox 或 Module 的构建时间。
 
 `doctor` 报 Kernel 源码污染时，不要让 jmake-ctest 清理源码树；换用未进行 in-tree 构建的源码树。缺少 `cpio`、静态链接能力或 UML ptrace 支持时，按诊断补齐宿主环境。
+
+## 环境和 Job 参数速查
+
+`factory.kernel()` 接源码时使用下列配置；环境可在多个 Job 之间复用，分类 environment 与构建对象 kernelEnvironment 是不同字段。
+
+| 配置 | 常用字段、默认值和作用 |
+| --- | --- |
+| `kernelEnvironment` | 必填，由 factory.umlKernelEnvironment() 创建，包含 kernel、busybox 及可选的下列配置 |
+| `kernel` | sourceDir 或 preparedOutput；arch 默认 um，make 默认 make，configTarget 默认 x86_64_defconfig，target 默认 linux，prepareModules 默认 true，jobs 默认 4；可设 configFragments、makeArgs、env、cache、timeoutMs |
+| `busybox` | sourceDir 或 preparedBinary；static 默认 true，make 默认 make，jobs 默认 4；可设 configFragments、makeArgs、env、cache、timeoutMs |
+| `moduleDefaults` | 自动 Test Module 和 CTest Kernel Runtime 的公共 headers/includeDirs/defines/cflags，以及 make/jobs/cache/timeoutMs；jobs 默认 4 |
+| `runtime` | maxRegistries 默认 16，eventCapacity 默认 128，workspaceSize 默认 16384 字节 |
+| `rootfs` | overlays 数组及 cpio（默认 cpio）、cache、timeoutMs |
+| `machine` | UML memory 字符串、kernelArgs，以及 readyTimeoutMs/startTimeoutMs/collectTimeoutMs |
+| `tests/sources/headers/suites` | tests 至少一个测试文件；源码和头文件支持 Glob，suites 省略时从 Job ID 推导 |
+| `module` | 当前自动 Test Module 的配置，可覆盖 includeDirs/defines/cflags/make/jobs/cache/timeoutMs 等，license 默认 GPL |
+| `run` | C Test 选择、超时和 suitePolicy，见[公共运行参数](../reference/config.md#公共-c-test-运行参数) |
+
+上述 timeoutMs 字段均为毫秒，只约束各自 Step；jobs 是该构建器内部并行度，不是修改 Core 的公开默认值。显式 sourceDir 空字符串会报错；源码未配置时，在需要构建对应产物的阶段提示 JMAKE_CTEST_KERNEL_SRC 或 JMAKE_CTEST_BUSYBOX_SRC。
+
+消费已有 Core 模块目标时，使用 factory.kernel 的 artifact 形式，仍需要共享 UML 环境并核对 kernel-context；见[构建交接](../build-provider.md)和[Kernel/Driver 产物角色](../reference/kernel-driver-artifacts.md)。
 
 `umlKernelEnvironment()` → `UmlKernelEnvironmentInput`、`kernelCTestJob()` → `KernelCTestJobInput`，均位于 `dist/config/schema/kernel.d.ts`；完整映射见[配置 API 索引](../reference/config.md)。
 

@@ -4,7 +4,17 @@ Driver ABI Test 会真实构建并加载产品 Driver，在 UML Guest Userspace 
 
 最小 Job 需要 UML Environment、至少一个 Driver Module 和一个 Guest 测试源码：
 
-下列 Job 片段放在 `ctest.jobs(f)` 中，从 `f` 取得同名构造器。安装与完整空工程入口见[README](../../../README.md)。
+| 参数 | 用途与查询位置 |
+| --- | --- |
+| `kernelEnvironment` | 必填共享 UML 环境，源码、缓存、并行度和超时见[Kernel 参数](kernel-uml.md#环境和-job-参数速查) |
+| `drivers` | 非空 Module 对象数组；每项必填 name/sourceDir/output，可设 sandboxRoot、inputs/inputRoots、extraSymbols/extraModules、makeVariables/makeArgs、make/jobs/timeoutMs/cache |
+| `guest` | tests 必填；可提供 sources/headers/suites、includeDirs/defines/cflags/ldflags、compiler/static/name/endpoint/timeoutMs/cache；默认静态链接 |
+| `probe` | 可选的 makeVariables，用于 test-only Probe 构建 |
+| `run` | Guest C Test 选择、策略和超时，见[公共参数](../reference/config.md#公共-c-test-运行参数) |
+
+Driver Module 的 output 相对其构建目录，sourceDir 指向包含 Makefile/Kbuild 的源码目录。通过 factory.driver 消费已有目标时，drivers 和 guest 改为目标角色引用，不能混用源码字段；产物及 ABI 检查见[角色参考](../reference/kernel-driver-artifacts.md)。通用 scope/tags/environment、enabled 和 Job 超时见[配置参考](../reference/config.md)。
+
+下列 Job 片段放在 `ctest.jobs(factory)` 中，从 `factory` 取得同名构造器。安装与完整空工程入口见[README](../../../README.md)。
 
 ```js {% process=false %}
 driverAbiCTestJob({
@@ -38,7 +48,7 @@ examples/linux-driver/
 // jmake.js
 import {driverAbiJob} from './jobs.mjs';
 export const install={modules:{'@wmem/jmake-ctest':process.env.JMAKE_CTEST_TGZ}};
-export const ctest={jobs:f=>[driverAbiJob(f)]};
+export const ctest={jobs:factory=>[driverAbiJob(factory)]};
 export default()=>{};
 ```
 
@@ -47,8 +57,8 @@ Job 声明保存在 `jobs.mjs`：
 ```js
 
 
-export function driverAbiJob(f, baseDir = ".") {
-  const {driverAbiCTestJob, testConfig, umlKernelEnvironment}=f;
+export function driverAbiJob(factory, baseDir = ".") {
+  const {driverAbiCTestJob, testConfig, umlKernelEnvironment}=factory;
   const fromExample = (relative) => baseDir === "." ? relative : `${baseDir}/${relative}`;
   const environment = umlKernelEnvironment({
     kernel: {

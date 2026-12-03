@@ -4,7 +4,7 @@
 
 | 阶段/症状 | 检查与处理 |
 | --- | --- |
-| 无法加载模块/未安装 | jmake.js 保持 install 普通静态导出；先 jmake install，模块 API 由 jobs(f)/await use 取得，根 Node 无需偶然找到插件 |
+| 无法加载模块/未安装 | jmake.js 保持 install 普通静态导出；先 jmake install，模块 API 由 jobs(factory)/await use 取得，根 Node 无需偶然找到插件 |
 | Job/Case 空选择 | ID/Glob、scope、tags、environment 与 Suite/Case/parameter 分开；纯空选 4，真实错误 2，见 I023 |
 | Pattern 缺输入 | Pattern 相对工程根；必填正向模式不得空匹配，生成文件应由生产 Rule/resolve 明确声明 |
 | 构建或 after 失败，旧 ELF 仍存在 | 读当前 BuildResult/首因；无当前 request+实例生命周期成功不运行，重新发起完整成功请求 |

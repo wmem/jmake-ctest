@@ -4,7 +4,7 @@
 文件是编译输入，Suite 是 C Test 注册和筛选单位，Job 是构建、运行环境、缓存、超时和结果的隔离边界。共享 Compiler/宏/运行环境的多份产品与测试文件可放同一个 Job：
 
 ```js
-export const ctest={jobs:f=>[f.native({
+export const ctest={jobs:factory=>[factory.native({
   id:'unit.math',tests:['test/unit/math/**/*_test.c'],
   sources:['src/math/**/*.c','!src/math/main.c'],headers:['include/math/**/*.h'],
   suites:['math_arithmetic','math_limits']
@@ -20,9 +20,9 @@ tests 与 sources 均编译；前者表达测试入口，后者表达产品实�
 
 ```js
 // test/config/native-jobs.mjs
-export function nativeJobs(f){
-  const native=f.nativeCTestJobFactory({defaults:{scope: 'regression',tags:['unit','native'],build:{cflags:['-Werror']}}});
-  return f.jobNamespace({namespace:'unit',source:import.meta.url,factory:native,definitions:[
+export function nativeJobs(factory){
+  const native=factory.nativeCTestJobFactory({defaults:{scope: 'regression',tags:['unit','native'],build:{cflags:['-Werror']}}});
+  return factory.jobNamespace({namespace:'unit',source:import.meta.url,factory:native,definitions:[
     {name:'math',tests:['test/unit/math/*_test.c'],sources:['src/math/*.c'],suites:['math']},
     {name:'queue',tests:['test/unit/queue/*_test.c'],sources:['src/queue/*.c'],suites:['queue']}
   ]});
@@ -32,7 +32,7 @@ export function nativeJobs(f){
 ```js
 // jmake.js
 import {nativeJobs} from './test/config/native-jobs.mjs';
-export const ctest={jobs:f=>nativeJobs(f)};
+export const ctest={jobs:factory=>nativeJobs(factory)};
 export default()=>{};
 ```
 

@@ -4,7 +4,7 @@ Driver Unit Test 适合验证 Driver 内部算法、状态转换或可与模块�
 
 最小配置与普通 `kernelCTestJob()` 相同；同类 Driver Unit Job 通常通过 `kernelCTestJobFactory()` 共享 UML Environment：
 
-下列 Job 片段放在 `ctest.jobs(f)` 中，从 `f` 取得同名构造器。安装与完整空工程入口见[README](../../../README.md)。
+下列 Job 片段放在 `ctest.jobs(factory)` 中，从 `factory` 取得同名构造器。安装与完整空工程入口见[README](../../../README.md)。
 
 ```js {% process=false %}
 const driverUnitTest = kernelCTestJobFactory({ kernelEnvironment: environment });
@@ -37,7 +37,7 @@ examples/linux-driver-unit/
 // jmake.js
 import {driverUnitJob} from './jobs.mjs';
 export const install={modules:{'@wmem/jmake-ctest':process.env.JMAKE_CTEST_TGZ}};
-export const ctest={jobs:f=>[driverUnitJob(f)]};
+export const ctest={jobs:factory=>[driverUnitJob(factory)]};
 export default()=>{};
 ```
 
@@ -46,10 +46,10 @@ Job 声明保存在 `jobs.mjs`：
 ```js
 
 
-export function driverUnitJob(f, baseDir = ".") {
+export function driverUnitJob(factory, baseDir = ".") {
   const {kernelCTestJobFactory,
   testConfig,
-  umlKernelEnvironment,}=f;
+  umlKernelEnvironment,}=factory;
   const fromExample = (relative) => baseDir === "." ? relative : `${baseDir}/${relative}`;
   const environment = umlKernelEnvironment({
     kernel: {

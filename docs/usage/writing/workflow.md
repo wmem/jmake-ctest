@@ -8,10 +8,10 @@
 异常、基础设施错误和超时会跳过后续普通 Step，always/on-failure Collect 继续。Case FAIL 默认保留失败但允许后续 Run Step；`policy.stopOnTestFailure:true` 可停止后续普通 Step。Job 默认 `resultMode:'cases'`，无用例 ERROR；显式 allowEmpty 为 SKIP。没有 Case 的任务用 `resultMode:'steps'`，不会伪造 Suite/Case。
 
 ```js
-export const ctest={jobs(f){
-  return [f.testJob({id:'system.check',scope: 'regression',policy:{resultMode:'steps'},workflow:[
-    f.execStep({name:'node',program:process.execPath,args:['--version']}),
-    f.defineStep({kind:'evidence',phase:'collect',runWhen:'always',execute(ctx){
+export const ctest={jobs(factory){
+  return [factory.testJob({id:'system.check',scope: 'regression',policy:{resultMode:'steps'},workflow:[
+    factory.execStep({name:'node',program:process.execPath,args:['--version']}),
+    factory.defineStep({kind:'evidence',phase:'collect',runWhen:'always',execute(ctx){
       ctx.output('stderr','collected\n');
     }})
   ]})];
@@ -42,21 +42,21 @@ execute 返回 void 或 `{diagnostics?,outcome?:'SUCCESS'|'FAIL'|'ERROR',testRes
 
 `processStart` 支持 process-alive、file、TCP、HTTP 和 custom Ready Probe，保存 stdout/stderr，owned 进程组在清理时终止。`processAttach` 默认 borrowed，仅明确 owned 才由指定 stop 释放。`waitReady`/`waitForReady` 可独立等待资源。`execStep`、`shellExec` 执行命令；`externalTest` 解析 JSON/JUnit 并保留外部 PASS/FAIL/ERROR/SKIP。`collectLogs` 和自定义 collectStep 可在失败路径收集。
 
-通用受管产物可通过 `f.artifactBuildStep({name:'app',ref:{target:'app',role:'primary'},protocolRequired:false})` 构建，后续用 `f.getArtifact(ctx,'app')`。它绑定当前 Core Context，完整请求和实例生命周期成功才提供角色。普通非 CTP 产物无需编造协议身份。
+通用受管产物可通过 `factory.artifactBuildStep({name:'app',ref:{target:'app',role:'primary'},protocolRequired:false})` 构建，后续用 `factory.getArtifact(ctx,'app')`。它绑定当前 Core Context，完整请求和实例生命周期成功才提供角色。普通非 CTP 产物无需编造协议身份。
 
 ## 组合标准 Workflow
 
 完整可执行示例为 `examples/workflow/jmake.js`、`jobs.mjs`：一个 Job 组合真实 Native C 与服务启动后的 Script Case。核心写法：
 
 ```js
-export const ctest={jobs(f){
-  const native=f.nativeCTestJob({id:'source.math',tests:['math_test.c'],suites:['math']});
-  const script=f.scriptSystemTestJob({id:'source.api',file:'api.test.mjs'});
-  const service=f.testJob({...script,workflow:[
-    f.processStart({name:'server',program:process.execPath,args:['server.mjs'],ready:{kind:'file',path:'ready'}}),
-    ...script.workflow,f.collectLogs({from:'server'})
+export const ctest={jobs(factory){
+  const native=factory.nativeCTestJob({id:'source.math',tests:['math_test.c'],suites:['math']});
+  const script=factory.scriptSystemTestJob({id:'source.api',file:'api.test.mjs'});
+  const service=factory.testJob({...script,workflow:[
+    factory.processStart({name:'server',program:process.execPath,args:['server.mjs'],ready:{kind:'file',path:'ready'}}),
+    ...script.workflow,factory.collectLogs({from:'server'})
   ]});
-  return [f.testJob({id:'system.composed',scope: 'regression',workflow:[f.composeJobWorkflows(native,service)]})];
+  return [factory.testJob({id:'system.composed',scope: 'regression',workflow:[factory.composeJobWorkflows(native,service)]})];
 }};
 export default()=>{};
 ```
@@ -65,7 +65,7 @@ composeJobWorkflows 按阶段合并，保留各来源同阶段顺序及原 env�
 
 ## Run Collector
 
-`ctest.collectors` 放置 `f.runCollector({id,timeoutMs?,details?,collect})` 描述；可在 jobs(f) 构造时把已创建的 collector 放到共享声明对象，或在普通 API 先创建 TestConfig。collector 的 `collect({run,resultDir,signal,output,exec})` 在所有已执行 Job 后运行，含失败和取消后的收集；list/plan/doctor 不执行。collector 结果独立于测试 Job/Case 计数，首个 collector 失败不阻止后续收集。不要在 collector 中重新打开已经清理的 borrowed 资源。
+`ctest.collectors` 放置 `factory.runCollector({id,timeoutMs?,details?,collect})` 描述；可在 jobs(factory) 构造时把已创建的 collector 放到共享声明对象，或在普通 API 先创建 TestConfig。collector 的 `collect({run,resultDir,signal,output,exec})` 在所有已执行 Job 后运行，含失败和取消后的收集；list/plan/doctor 不执行。collector 结果独立于测试 Job/Case 计数，首个 collector 失败不阻止后续收集。不要在 collector 中重新打开已经清理的 borrowed 资源。
 
 [结果结构](../reference/results.md) · [API 表](../reference/config.md) · [项目组织](project-organization.md)
 
@@ -73,12 +73,12 @@ Collector 延迟构造示例（每次调用先重置数组，避免程序化重�
 
 ```js
 const collectors=[];
-export const ctest={collectors,jobs(f){
+export const ctest={collectors,jobs(factory){
   collectors.length=0;
-  collectors.push(f.runCollector({id:'summary',collect({run,output}){
+  collectors.push(factory.runCollector({id:'summary',collect({run,output}){
     output('stderr','executed jobs: '+run.jobs.length+'\n');
   }}));
-  return [f.system({id:'check',steps:[{program:'node',args:['check.mjs']}]})];
+  return [factory.system({id:'check',steps:[{program:'node',args:['check.mjs']}]})];
 }};
 export default()=>{};
 ```

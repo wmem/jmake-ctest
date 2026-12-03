@@ -4,13 +4,13 @@
 ## Native 源码 Job
 
 ```js
-export const ctest={jobs:f=>[f.native({id:'math',tests:['math_test.c'],suites:['math'],coverage:{}})]};
+export const ctest={jobs:factory=>[factory.native({id:'math',tests:['math_test.c'],suites:['math'],coverage:{}})]};
 export default()=>{};
 ```
 
 coverage 只接受 `tool?:string`、`timeoutMs?:positive number`，默认 gcov；不是布尔开关。编译器加入 coverage instrumentation，当前 nativeTarget/源码 build Step 把每个当前 `.gcno` 作为 `gcov-note-N` 角色。运行前清理本轮 raw 目录，设置 GCOV_PREFIX/GCOV_PREFIX_STRIP，让每次 Run 的 `.gcda` 与历史构建数据隔离。
 
-静态产物形式使用 `nativeTarget({...coverage:{}})`，消费 Job 使用 `f.native({artifact:{target:'tests',role:'executable'},coverage:{}})`。消费外部 Target 时，生产者必须实际启用 GCC coverage 并声明当前 note 角色；仅写 `coverage:{}` 不能给一个未插桩 ELF 补出覆盖率。缺 note、工具不存在、gcov 失败或无报告均明确 ERROR，不拿历史 receipt 继续。
+静态产物形式使用 `nativeTarget({...coverage:{}})`，消费 Job 使用 `factory.native({artifact:{target:'tests',role:'executable'},coverage:{}})`。消费外部 Target 时，生产者必须实际启用 GCC coverage 并声明当前 note 角色；仅写 `coverage:{}` 不能给一个未插桩 ELF 补出覆盖率。缺 note、工具不存在、gcov 失败或无报告均明确 ERROR，不拿历史 receipt 继续。
 
 ## 配对和输出
 

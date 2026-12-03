@@ -2,9 +2,11 @@
 
 Native C Test 适合在开发机直接编译和运行的 C 代码。jmake-ctest 会生成 Registry 和程序入口，把产品源码、测试源码及 C Runtime 编译为本机程序，再通过 CTP3 收集 Suite、Case、Assertion 和日志。它不适合必须依赖 Kernel API、真实 Driver 或硬件外设的代码。
 
+查 tests、sources、headers、build、run 和覆盖率的默认值时，直接看[Native 参数参考](../reference/native.md)；本页按一个完整工程解释使用步骤。
+
 最小 Job 只要求 ID 和至少一个测试源码：
 
-下列 Job 片段放在 `ctest.jobs(f)` 中，从 `f` 取得同名构造器。安装与完整空工程入口见[README](../../../README.md)。
+下列 Job 片段放在 `ctest.jobs(factory)` 中，从 `factory` 取得同名构造器。安装与完整空工程入口见[README](../../../README.md)。
 
 ```js {% process=false %}
 nativeCTestJob({
@@ -36,7 +38,7 @@ examples/c-lib/
 // jmake.js
 import {exampleMathJob} from './jobs.mjs';
 export const install={modules:{'@wmem/jmake-ctest':process.env.JMAKE_CTEST_TGZ}};
-export const ctest={jobs:f=>[exampleMathJob(f)]};
+export const ctest={jobs:factory=>[exampleMathJob(factory)]};
 export default()=>{};
 ```
 
@@ -45,8 +47,8 @@ Job 声明保存在 `jobs.mjs`：
 ```js
 
 
-export function exampleMathJob(f, baseDir = ".") {
-  const {nativeCTestJob, testConfig}=f;
+export function exampleMathJob(factory, baseDir = ".") {
+  const {nativeCTestJob, testConfig}=factory;
   const fromExample = (relative) => baseDir === "." ? relative : `${baseDir}/${relative}`;
   return nativeCTestJob({
     id: "unit.example-math",
@@ -95,7 +97,7 @@ jmake ctest run unit.example-math
 
 如果 `doctor` 报 Compiler 或静态链接错误，先安装可用的 C99 Compiler；如果报告 Pattern 未匹配，确认命令在示例目录执行，或使用 `jmake -P /absolute/project ctest` 指定工程。
 
-这里的两个测试文件共享 Compiler、构建产物和运行进程，因此属于同一个 Job；新增同边界测试时继续匹配相同 Glob，并把新 Suite 加入 `suites`。需要不同宏、Level、隔离或 CI 选择时再拆 Job，详见[组织典型项目](../writing/project-organization.md)。
+这里的两个测试文件共享 Compiler、构建产物和运行进程，因此属于同一个 Job；新增同边界测试时继续匹配相同 Glob，并把新 Suite 加入 `suites`。需要不同宏、执行范围、隔离或 CI 选择时再拆 Job，详见[组织典型项目](../writing/project-organization.md)。
 
 组件测试仍使用 `nativeCTestJob()` 并增加相应产品输入；scope 按执行目的选择，组件层次可通过显式 `tags: ["component"]` 描述。`nativeCTestJob()` → `NativeCTestJobInput` → `dist/config/schema/native.d.ts`；公共 Job 字段位于 `common.d.ts`。完整索引见[配置 API 索引](../reference/config.md)。
 

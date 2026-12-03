@@ -21,9 +21,9 @@ export default async api => {
   const {nativeTarget} = await api.use('@wmem/jmake-ctest')
   api.target('math-tests', nativeTarget({tests: ['math_test.c'], suites: ['math']}))
 }
-export const ctest = {jobs: f => [
-  f.native({id: 'math', artifact: {target: 'math-tests', role: 'executable'}}),
-  f.native({id: 'math-add', artifact: {target: 'math-tests', role: 'executable'}, run: {case: ['add']}})
+export const ctest = {jobs: factory => [
+  factory.native({id: 'math', artifact: {target: 'math-tests', role: 'executable'}}),
+  factory.native({id: 'math-add', artifact: {target: 'math-tests', role: 'executable'}, run: {case: ['add']}})
 ]}
 ```
 
@@ -59,6 +59,6 @@ mcuRuntime 只生成稳定 identity、cautest_config.h 和 cautest_mcu_registry�
 
 ## 非 CTP 产物
 
-通用 Workflow 可直接使用 `f.artifactBuildStep({name:'app',ref:{target:'app',role:'primary'},protocolRequired:false})`，工厂自动绑定当前 Context 的 provider；后续 Step 通过 `f.getArtifact(ctx,'app')` 读取当前角色。普通非 CTP 产物无需伪造 protocolBuildId。直接导入的普通 artifactBuildStep 仍接受显式 BuildProvider。
+通用 Workflow 可直接使用 `factory.artifactBuildStep({name:'app',ref:{target:'app',role:'primary'},protocolRequired:false})`，工厂自动绑定当前 Context 的 provider；后续 Step 通过 `factory.getArtifact(ctx,'app')` 读取当前角色。普通非 CTP 产物无需伪造 protocolBuildId。直接导入的普通 artifactBuildStep 仍接受显式 BuildProvider。
 
 {% /section %}

@@ -32,7 +32,7 @@ Suite 分散在多个翻译单元时，在组合 Registry 的文件使用 `CAUTE
 
 ## 测试目的与预期行为
 
-Job 的 `description` 在 `jmake.js` 的 `ctest.jobs(f)` 声明中填写。Suite、Case 的说明可写在紧邻定义宏之前的块注释中：
+Job 的 `description` 在 `jmake.js` 的 `ctest.jobs(factory)` 声明中填写。Suite、Case 的说明可写在紧邻定义宏之前的块注释中：
 
 ```c {% process=false %}
 /**

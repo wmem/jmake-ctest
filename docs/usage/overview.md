@@ -4,16 +4,16 @@ jmake-ctest 用 Job 隔离构建、运行环境、超时和结果。一个 Job �
 
 ## 从配置到结果
 
-在 `jmake.js` 导出 `ctest`，用 `jobs(f)` 构造普通 TestJob。`list` 展示 Job，`plan` 展示 Workflow；`run` 才执行并产生 Result。查询不会构建或取得探针、串口、UML 等资源。
+在 `jmake.js` 导出 `ctest`，用 `jobs(factory)` 构造普通 TestJob。`list` 展示 Job，`plan` 展示 Workflow；`run` 才执行并产生 Result。查询不会构建或取得探针、串口、UML 等资源。
 
 ```text
-ctest.jobs(f)
+ctest.jobs(factory)
   → TestJob
     → prepare → build → provision → run → collect
       → JobResult → Suite/Group → Case → Assertion/Diagnostic
 ```
 
-标准构造器 `f.native/kernel/driver/mcu/system` 展开为相同的 Step 执行模型。只有需要共享一次状态、生命周期和失败传播时才组合 Workflow；独立测试直接登记多个 Job 即可。详细构造器与多文件声明见[配置 API](reference/config.md)和[项目组织](writing/project-organization.md)。
+标准构造器 `factory.native/kernel/driver/mcu/system` 展开为相同的 Step 执行模型。只有需要共享一次状态、生命周期和失败传播时才组合 Workflow；独立测试直接登记多个 Job 即可。详细构造器与多文件声明见[配置 API](reference/config.md)和[项目组织](writing/project-organization.md)。
 
 ## Step 的失败和资源归属
 

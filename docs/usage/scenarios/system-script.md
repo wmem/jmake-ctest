@@ -4,7 +4,7 @@ Script System Test 适合从进程外部验证服务、CLI 或系统集成行为
 
 只执行已有 Script Test 文件时，最小 Job 是：
 
-下列 Job 片段放在 `ctest.jobs(f)` 中，从 `f` 取得同名构造器。安装与完整空工程入口见[README](../../../README.md)。
+下列 Job 片段放在 `ctest.jobs(factory)` 中，从 `factory` 取得同名构造器。安装与完整空工程入口见[README](../../../README.md)。
 
 ```js {% process=false %}
 scriptSystemTestJob({
@@ -30,7 +30,7 @@ examples/system-script/
 // jmake.js
 import {systemExampleJob} from './jobs.mjs';
 export const install={modules:{'@wmem/jmake-ctest':process.env.JMAKE_CTEST_TGZ}};
-export const ctest={jobs:f=>[systemExampleJob(f)]};
+export const ctest={jobs:factory=>[systemExampleJob(factory)]};
 export default()=>{};
 ```
 
@@ -39,8 +39,8 @@ Job 声明保存在 `jobs.mjs`：
 ```js
 
 
-export function systemExampleJob(f, baseDir = ".") {
-  const {collectLogs, processStart, scriptSystemTestJob, testConfig, testJob}=f;
+export function systemExampleJob(factory, baseDir = ".") {
+  const {collectLogs, processStart, scriptSystemTestJob, testConfig, testJob}=factory;
   const fromExample = (relative) => baseDir === "." ? relative : `${baseDir}/${relative}`;
   const port = Number(process.env.CAUTEST_EXAMPLE_PORT ?? 18765);
   const url = `http://127.0.0.1:${port}`;

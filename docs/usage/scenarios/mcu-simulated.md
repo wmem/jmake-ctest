@@ -4,7 +4,7 @@ MCU Host Simulation 用本机进程模拟 Firmware 与 Board Transport，适合�
 
 最小 Host 模拟 Job 只要求输出路径和至少一个 Firmware 源码：
 
-下列 Job 片段放在 `ctest.jobs(f)` 中，从 `f` 取得同名构造器。安装与完整空工程入口见[README](../../../README.md)。
+下列 Job 片段放在 `ctest.jobs(factory)` 中，从 `factory` 取得同名构造器。安装与完整空工程入口见[README](../../../README.md)。
 
 ```js {% process=false %}
 mcuCTestJob({
@@ -37,7 +37,7 @@ examples/mcu-sim/
 // jmake.js
 import {mcuSimJob} from './jobs.mjs';
 export const install={modules:{'@wmem/jmake-ctest':process.env.JMAKE_CTEST_TGZ}};
-export const ctest={jobs:f=>[mcuSimJob(f)]};
+export const ctest={jobs:factory=>[mcuSimJob(factory)]};
 export default()=>{};
 ```
 
@@ -46,8 +46,8 @@ Job 声明保存在 `jobs.mjs`：
 ```js
 
 
-export function mcuSimJob(f, baseDir = ".") {
-  const {mcuCTestJob, testConfig}=f;
+export function mcuSimJob(factory, baseDir = ".") {
+  const {mcuCTestJob, testConfig}=factory;
   const fromExample = (relative) => baseDir === "." ? relative : `${baseDir}/${relative}`;
   return mcuCTestJob({
     id: "component.mcu-sim",
