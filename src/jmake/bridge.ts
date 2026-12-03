@@ -11,6 +11,7 @@ import type {StepExecutionContext,TestJob,WorkflowStep} from '../config/schema/c
 import type {Artifact} from '../workflow/lifecycle.js';
 import type {JmakeContext,JmakeTarget} from './types.js';
 import {receiptFor} from './provider.js';
+import {withBuildOutput} from './build-output.js';
 import {builtin,decode,encode,type BuiltinDescription,type BuiltinKind} from './builtin.js';
 const helper=fileURLToPath(new URL('./build-worker.js',import.meta.url));
 const kinds=new Set(['nativeCompile','kernelBuild','busyboxBuild','kernelModuleBuild','generatedKernelTestModule','driverGuestCTestBuild','umlGuestProgramBuild','umlRootfsBuild','mcuFirmwareBuild','kernelArtifactContext']);
@@ -42,13 +43,13 @@ async function execute(core:JmakeContext,description:BuiltinDescription,index:nu
  }};
  try{
   return await core.withProjectLock(async()=>{
-   const signal=AbortSignal.any([core.signal,context.signal]);const result=await core.buildTransient({[name]:target},[name],{signal});signal.throwIfAborted();const receipt=await receiptFor(result,{target:name},core);signal.throwIfAborted();
+   const signal=AbortSignal.any([core.signal,context.signal]);const result=await withBuildOutput(context,name,onOutput=>core.buildTransient({[name]:target},[name],{signal,onOutput}));signal.throwIfAborted();const receipt=await receiptFor(result,{target:name},core);signal.throwIfAborted();
    const snapshot=decode(await readFile(roles.state!,'utf8'));for(const [key,value]of snapshot.state)context.state.set(key,value);for(const artifact of snapshot.artifacts)if(!context.artifacts.has(artifact.kind,artifact.name))context.artifacts.publish(artifact);
    const directory=path.join(context.project.resultDir,context.job.id);await mkdir(directory,{recursive:true});const receiptFile=path.join(directory,'receipt-'+safe(step.kind+'-'+step.name)+'.json');await writeFile(receiptFile,JSON.stringify(receipt,null,2)+'\n');context.artifacts.publish({kind:'build-receipt',name:step.kind+'-'+step.name,path:receiptFile,metadata:{requestId:receipt.requestId,instanceKey:receipt.instanceKey}});
    context.artifacts.publish({kind:'log',name:'build-'+step.kind+'-'+step.name,path:roles.log!});return snapshot.result;
   });
  }catch(cause){
-  const text=roles.log?await readFile(roles.log,'utf8').catch(()=>''):'';if(text)context.output('stderr',text);
+  const text=roles.log?await readFile(roles.log,'utf8').catch(()=>''):'';
   throw new CautestError('Jmake source build failed in '+step.kind+'/'+step.name+': '+(cause instanceof Error?cause.message:String(cause)),{code:'build_error',cause,details:{result:(cause as any)?.result??(cause as CautestError)?.details,step:step.kind,log:text,cause:serializeError(cause)}});
  }
 }

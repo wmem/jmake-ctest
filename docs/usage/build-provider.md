@@ -33,6 +33,10 @@ export const ctest = {jobs: factory => [
 
 源码 Job 的标准 build Step 显式创建临时 Target，经公开 ctx.buildTransient 执行完整 Project/Target 生命周期。构建缓存保留自己的业务 key 与元数据增量；这些 key 不替代 Core 默认文件语义。临时目标不永久加入工程 Registry。准备好的外部文件是输入，复制后的真实受管角色由当前请求确认。子 worker 在 Rule 内执行构建算法，并在中断后使被写过的私有 scratch 失效；Core pending/确认负责最终产物组。源码构建写入路径应位于 buildRoot 或显式测试 cache/work/generated 目录，固件 output 推荐 build 下的路径。
 
+## 构建日志交接
+
+普通 Target 的 provider 和源码临时 Target 的 bridge 都将 Core onOutput 接入当前 Step.output，并把完整输出保存为当前 Job 的 log Artifact。界面显示策略由 CTest 决定，Core 保持通用构建层；日志回调不会替代 BuildResult/receipt 成功校验。日志位置、默认显示及 verbose 行为见[进度与构建日志](reference/results.md#进度与构建日志)。单独执行 jmake build 继续使用 Core 原有终端输出。
+
 ## MCU/RTOS 的公共 Runtime 片段
 
 真实应用保留自己的入口，以下片段只生成测试 Runtime 所需文件；它不打开 Board，也不代表实机验收：

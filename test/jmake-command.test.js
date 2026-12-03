@@ -126,3 +126,18 @@ test('安装后的分类筛选保留环境保护，重复单值参数拒绝且�
  assert.equal(JSON.parse((await jmake(p,['ctest','board','--list','--env','board','--json'])).stdout)[0].scope,'release');
  await assert.rejects(stat(p+'/MUST_NOT_RUN'));await assert.rejects(stat(p+'/hooks'));await assert.rejects(stat(p+'/build'));
 });
+
+test('真实 TTY 的 Core 编译日志不覆盖进度，verbose 显示且结果日志完整',{timeout:30000},async t=>{
+ const p=await fixture(t,'progress-output');await writeFile(p+'/tests.c',(await readFile(p+'/tests.c','utf8'))+'\n#pragma message("COMPILE_PROGRESS_MARKER")\n');
+ await config(p,`f.native({id:'first',tests:['tests.c'],suites:['smoke'],run:{case:['passes']}}),f.native({id:'second',tests:['tests.c'],suites:['smoke'],run:{case:['passes']}})`);
+ await writeFile(p+'/jmake.js',(await readFile(p+'/jmake.js','utf8')).replace("export const beforeBuild=ctx=>fs.appendFile(ctx.paths.projectDir+'/hooks','before\\n');",`export const beforeBuild=async ctx=>{ctx.log('HOOK_PROGRESS_MARKER');await ctx.exec(process.execPath,['-e',"process.stdout.write('EXEC_PROGRESS_MARKER')"])};`));
+ await install(p);
+ const quote=value=>"'"+value.replaceAll("'","'\\''")+"'";
+ const tty=async flags=>exec(['script','-q','-e','-c',[process.execPath,cli,'-P',p,'ctest',...flags].map(quote).join(' '),'/dev/null']);
+ const normal=await tty([]);assert.equal(normal.code,0,normal.stdout+normal.stderr);assert.match(normal.stdout,/\u001b\[2K/);assert.match(normal.stdout,/构建中/);assert.match(normal.stdout,/first/);assert.match(normal.stdout,/second/);assert.doesNotMatch(normal.stdout,/COMPILE_PROGRESS_MARKER|HOOK_PROGRESS_MARKER|EXEC_PROGRESS_MARKER/);
+ const runs=p+'/build/.ctest/results',run=JSON.parse(await readFile(path.join(runs,(await readdir(runs)).sort().at(-1),'result.json'),'utf8'));
+ for(const job of run.jobs){const log=job.artifacts.find(a=>a.kind==='log'&&a.name.startsWith('core-build-'));assert(log,job.id);const text=await readFile(log.path,'utf8');for(const marker of ['COMPILE_PROGRESS_MARKER','HOOK_PROGRESS_MARKER','EXEC_PROGRESS_MARKER'])assert(text.includes(marker),text);}
+ const verbose=await tty(['first','--verbose']);assert.equal(verbose.code,0,verbose.stdout+verbose.stderr);assert.match(verbose.stdout,/HOOK_PROGRESS_MARKER/);assert.match(verbose.stdout,/EXEC_PROGRESS_MARKER/);assert.match(verbose.stdout,/\u001b\[2K/);
+ const json=await jmake(p,['ctest','first','--json']);assert.equal(JSON.parse(json.stdout).status,'SUCCESS');assert.doesNotMatch(json.stderr,/HOOK_PROGRESS_MARKER|EXEC_PROGRESS_MARKER/);
+ await writeFile(p+'/tests.c',(await readFile(p+'/tests.c','utf8'))+'\n#error CORE_LOG_FAILURE_MARKER\n');const failed=await tty(['first']);assert.equal(failed.code,2,failed.stdout+failed.stderr);assert.match(failed.stdout,/CORE_LOG_FAILURE_MARKER/);assert.match(failed.stdout,/完整构建日志/);
+});

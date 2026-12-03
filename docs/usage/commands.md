@@ -23,7 +23,7 @@ clean 在工程共锁内清理配置的测试目录，不删除 Core 所有权�
 | Job | 位置参数是 ID/Glob；`--scope`、`--env` 只能指定一次，`--tags` 可重复，组合规则见[选择参考](reference/selection.md) |
 | Reporter | `--reporter` 可重复，支持 json/junit/html/console；显式值可覆盖 Job profile 的默认 Reporter |
 | 运行配置与目录 | `--profile` 选择测试配置，`--output-dir` 覆盖结果根 |
-| 进度与失败策略 | `--verbose` 展开日志，`--fail-fast` 在首个 Job 问题后停止后续 Job |
+| 进度与失败策略 | 默认进度及失败摘要，完整编译日志落盘；`--verbose` 展开日志，`--fail-fast` 在首个 Job 问题后停止后续 Job |
 | C Test 选择 | `--include/--exclude/--suite/--case/--parameter` 可重复；`--step` 与 `--case` 同用，限定一个 Run Step |
 | C 会话 | `--case-timeout/--run-timeout`，`--suite-policy CONTINUE`，也可选 STOP_ON_FAIL 或 STOP_ON_ERROR |
 | 结构化 stdout | `--json` 只在 stdout 输出最终数据，构建和进度在 stderr |

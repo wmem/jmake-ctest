@@ -64,6 +64,22 @@ JUnit 将这些步骤映射为带 `workflowStep=true` 属性的 testcase，保�
 添加 `--generic` 可查看无 Case 的通用任务，并生成 Console、HTML 和 JUnit 报告；
 `--generic --fail` 注入构建步骤错误，预期退出码为 2，后续普通步骤跳过，收集和清理仍执行。
 
+## 进度与构建日志
+
+CTest 通过 Core 的 onOutput 接管编译日志，再交给自己的进度管理器。此前 Ninja/Kbuild 直接写终端，可能冲乱动态状态区；现在普通 Target 与源码 Job 的临时 Target 均使用同一输出通道。
+
+| 运行方式 | 终端显示与保存 |
+| --- | --- |
+| 默认运行 | 保留构建/测试进度；成功构建日志写文件，不刷满终端 |
+| 构建失败 | 显示错误、最近最多 40 行/8000 字符及完整日志路径 |
+| --verbose | 实时显示收到的完整输出，清除旧面板后写日志，再重画进度 |
+| --json | stdout 保持最终 JSON，进度和诊断走 stderr |
+| CI/重定向 | 沿用逐行阶段进度，不写终端光标控制符 |
+
+完整 Core 输出保存在本次结果目录 `<runId>/<Job ID>/core-build-*.log`，并以 log Artifact 登记，成功和失败都可追溯。每次实际构建请求独立保存；静态 Target 复用已有请求时不重复构建。已有 source worker 的构建日志也保留其原产物角色。
+
+Core 在请求结束前收尽输出，避免尾部日志落入下一个 Job；UTF8 跨块字符保持完整。Ninja 自身可能缓冲 Rule 内的输出，因此 verbose 展示的是 Core 实际收到的输出。显式 ctx.exec 的 stdio:pipe 仍由调用者消费；工程直接 console/process 写终端的内容不经过此回调，应通过 ctx.log/ctx.exec 输出以配合进度管理。日志接管不改变测试判定、构建 receipt、取消或锁。
+
 ## Artifact 和 Resource
 
 Artifact 指向具体构建产物、日志、Coverage 或外部报告，并携带 fingerprint、Build ID 与必要 metadata。路径属于本次结果目录或明确的受管缓存目录。

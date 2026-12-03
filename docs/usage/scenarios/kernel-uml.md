@@ -147,7 +147,7 @@ jmake ctest component.kernel-counter
 
 ```js
 export const install = {
-  modules: {'@wmem/jmake-ctest': process.env.JMAKE_CTEST_PACKAGE ?? '0.3.0'}
+  modules: {'@wmem/jmake-ctest': process.env.JMAKE_CTEST_PACKAGE ?? '0.3.1'}
 }
 export default async ({use, target}) => {
   const {kernelModule} = await use('@jmake/linux')

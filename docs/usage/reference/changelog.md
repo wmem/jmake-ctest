@@ -1,6 +1,12 @@
 {% section id="jmake-ctest:use:reference:changelog" title="版本与兼容范围" %}
 
-jmake-ctest 独立版本为 0.3.0，保持 C API 2.2、CTP 3.1、Kernel ABI 3.0、Probe ABI 1.0。机器可读版本见包内 `versions.json`。
+jmake-ctest 独立版本为 0.3.1，保持 C API 2.2、CTP 3.1、Kernel ABI 3.0、Probe ABI 1.0。机器可读版本见包内 `versions.json`。
+
+## 0.3.1 — 2026-12-03
+
+CTest 通过 Core 0.7.0 的构建输出回调统一显示进度。默认将完整编译输出保存为 Job 日志，失败时显示诊断和日志路径；`--verbose` 实时显示输出并重绘进度，`--json` 的标准输出保持纯 JSON。普通 Target 和临时 Target 构建采用相同方式，取消后的剩余输出仍写入原 Job 日志。
+
+Job 分类、Suite/Case 筛选、失败判定、C API、CTP 和 Kernel/Probe ABI 保持不变。输出范围和日志位置见[构建提供者](../build-provider.md)。
 
 ## 0.3.0 — 2026-12-03
 
