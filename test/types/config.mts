@@ -127,3 +127,10 @@ kernelCTestJobFactory({environment:uml});
 selectJobs([], {scope:['smoke','regression']});
 // @ts-expect-error environment 是单个环境表达式。
 selectJobs([], {environment:['host','board']});
+
+driverAbiCTestJobFactory({kernelEnvironment:uml})({
+ id:'integration.target-driver',drivers:[{target:'consumer',profile:'test',role:'ko'},{name:'legacy',sourceDir:'driver',output:'legacy.ko'}],
+ guest:{tests:['guest_test.c'],sources:['helper.c'],headers:['api.h'],includeDirs:['include'],defines:{TESTING:1},cflags:['-Wall'],ldflags:[]}
+});
+// @ts-expect-error 源码 Guest 入口不能使用 Guest Target。
+driverAbiCTestJobFactory({kernelEnvironment:uml})({id:'invalid.guest',drivers:[{target:'driver'}],guest:{target:'guest'}});

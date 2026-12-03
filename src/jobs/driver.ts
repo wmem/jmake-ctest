@@ -1,3 +1,4 @@
+import {extraModuleName,extraModuleArtifacts,targetModuleStep} from '../kernel/target-module.js';
 import {jobCommon} from '../config/define.js';
 import {markBuiltin} from "../jmake/descriptors.js";
 import { umlRuntimeSteps } from "./uml-runtime.js";
@@ -26,7 +27,14 @@ export function driverAbiCTestJob(input: DriverAbiCTestJobInput): TestJob {
   if (typeof input.guest !== "object" || input.guest === null || !Array.isArray(input.guest.tests) || input.guest.tests.length === 0) throw new CautestError("driverAbiCTestJob.guest.tests 必须非空", { code: "config_error" });
   const environment = environmentValue(input.kernelEnvironment);
   const driverNames = new Set<string>();
-  for (const driver of input.drivers) { if (driverNames.has(driver.name)) throw new CautestError(`Driver Module 名称重复: ${driver.name}`, { code: "config_error" }); driverNames.add(driver.name); }
+  for(const driver of input.drivers){
+    if(!driver||typeof driver!=='object'||Array.isArray(driver))throw new CautestError('drivers 必须包含模块声明或 Target 引用',{code:'config_error'});
+    const name=extraModuleName(driver);
+    if(typeof name!=='string'||!name||driverNames.has(name)||input.probe!==undefined&&name==='cautest_probe')throw new CautestError(`Driver Module 名称重复、为空或占用 Probe 名称: ${name}`,{code:'config_error'});
+    driverNames.add(name);
+  }
+  if(input.probe?.makeVariables&&Object.keys(input.probe.makeVariables).length&&input.drivers.every(driver=>'target' in driver))throw new CautestError('probe.makeVariables 仅适用于 Makefile 模块；Target 编译参数请在 Target 或 Profile 中声明',{code:'config_error'});
+  if('target' in input.guest)throw new CautestError('源码 Guest 不能同时配置 tests 和 target',{code:'config_error'});
   const name = safe(input.id);
   const { kernel: kernelBuild, busybox: busyboxBuild } = umlEnvironmentBuildSteps(environment, name);
   const probe = input.probe === undefined ? [] : [defineStep({
@@ -37,7 +45,7 @@ export function driverAbiCTestJob(input: DriverAbiCTestJobInput): TestJob {
       context.state.set("module:cautest_probe", artifact); publishModule(context, artifact); return { diagnostics: [{ code: artifact.cacheHit ? "cache_hit" : "cache_miss", message: artifact.module }] };
     },
   })];
-  const modules = input.drivers.map((driver) => defineStep({
+  const modules = input.drivers.map((driver,index) => 'target' in driver?targetModuleStep(driver,[...driverNames][index]!,environment,[...driverNames].slice(0,index),input.probe===undefined?[]:['cautest_probe']):defineStep({
     kind: "kernelModuleBuild", name: driver.name, phase: "build", details: { ...driver, probe: input.probe ?? {} }, ...(driver.timeoutMs === undefined ? {} : { timeoutMs: driver.timeoutMs }),
     async execute(context) {
       const kernelOutput = context.state.get("kernelOutput");
@@ -64,7 +72,7 @@ export function driverAbiCTestJob(input: DriverAbiCTestJobInput): TestJob {
     async execute(context) {
       const kernelOutput = context.state.get("kernelOutput"); const busybox = context.state.get("busybox") as BusyBoxArtifact | undefined; const program = context.state.get(`guest:${guestName}`) as GuestProgramArtifact | undefined;
       if (typeof kernelOutput !== "string" || busybox === undefined || program === undefined) throw new CautestError("Driver Rootfs 输入 Artifact 不完整", { code: "build_error" });
-      const driverArtifacts = [...(input.probe === undefined ? [] : ["cautest_probe"]), ...driverNames].map((driver) => { const artifact = context.state.get(`module:${driver}`) as KernelModuleArtifact | undefined; if (artifact === undefined) throw new CautestError(`Driver Artifact 不存在: ${driver}`, { code: "build_error" }); return artifact; });
+      const driverArtifacts = extraModuleArtifacts(context,[...(input.probe===undefined?[]:['cautest_probe']),...driverNames]);
       const image = await buildRootfs({ name, environment, kernelOutput, busybox, modules: driverArtifacts, programs: [program] }, context); context.state.set(`image:${name}`, image);
       context.artifacts.publish({ kind: "uml-image", name, path: image.rootfsPath, fingerprint: image.buildId, buildId: image.buildId, metadata: { cacheHit: image.cacheHit, kernelPath: image.kernelPath, rootfsPath: image.rootfsPath, endpoints: [...image.endpoints.entries()].map(([endpoint, value]) => ({ endpoint, ...value })) } });
       return { diagnostics: [{ code: image.cacheHit ? "cache_hit" : "cache_miss", message: image.rootfsPath }] };

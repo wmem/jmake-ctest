@@ -13,7 +13,7 @@ Kernel 源码 Job：Environment → jmake-ctest Kernel Runtime → 生成测试 
 
 构建前后重新捕获当前 Environment，必须与该上下文严格一致；`.ko` 为 x86_64 ET_REL，并且 vermagic首段匹配实际 kernel.release。普通现代 Linux角色路径仍要求完整当前Core receipt，不能拿历史ABI JSON给旧文件补成功。
 
-源码 Kernel 的 extraModules 目标引用通过 BuildOptions.parameters.linux 传递内核配置和 Runtime 符号表；先前额外模块的符号表通过 extraSymbolsByTarget 只传给当前根目标，避免 symbolDeps 形成反向文件依赖。由 Core 内置 Linux 模块读取，Core 不依赖测试插件。artifact Job 继续要求生产目标显式配置匹配的内核。
+源码 Kernel 的 extraModules 目标引用通过 BuildOptions.parameters.linux 传递内核配置和 Runtime 符号表；先前额外模块的符号表通过 extraSymbolsByTarget 只传给当前根目标，避免 symbolDeps 形成反向文件依赖。同一个源码 Job 还统一传入稳定的 variant，让直接目标和递归 symbolDeps 使用独立构建目录，不同 Job 的模块产物分别维护。由 Core 内置 Linux 模块读取，Core 不依赖测试插件。artifact Job 继续要求生产目标显式配置匹配的内核。
 
 兼容自定义 BuildProvider 的 Contextual Provider 另外传递 CAUTEST_KERNEL_BUILD、CAUTEST_KERNEL_CONTEXT、CAUTEST_KERNEL_ARCH、CAUTEST_KERNEL_CROSS_COMPILE、CAUTEST_EXTRA_SYMBOLS 的派生构建上下文，不修改全局process.env；Job/profile不得以冲突值覆盖保留字段。Jmake 的目标构建选项应显式进入生产Target Profile/配置，不能把Job env当第二套隐式工程配置。
 
@@ -21,7 +21,7 @@ Kernel 源码 Job：Environment → jmake-ctest Kernel Runtime → 生成测试 
 
 Guest 角色是真正静态 x86_64 ELF可执行程序（ET_EXEC或允许的ET_DYN静态形式），拒绝PT_INTERP、DT_NEEDED、模块冒充程序、坏ELF头或缺protocolBuildId。它使用当前生产者给出的CTP ID，rootfs catalog与实际HELLO再核对一次。Module没有CTP ID不需要伪造，Guest或Kernel endpoint才有协议身份。
 
-源码Driver Job的guest字段保留自动Registry/entry、Probe Client与静态链接；自定义Core guest生产目标须提供等价真实程序、当前角色和producer metadata。准备好的外部程序只能作为Rule输入，复制/stage后的当前受管角色再签receipt。
+源码 Driver Job 的 drivers 支持 Target/Makefile 及混用，guest 字段保留自动 Registry/entry、Probe Client 与静态链接；Target 目标按 Job 独立构建，Probe 可选且符号表自动传入，不额外要求 Kernel CTest Runtime。自定义Core guest生产目标须提供等价真实程序、当前角色和producer metadata。准备好的外部程序只能作为Rule输入，复制/stage后的当前受管角色再签receipt。
 
 仅编出ko不表示Driver ABI通过。真实验收要在匹配ARCH=um客体insmod并执行设备read/ioctl等Case；错符号、ABI、Build ID、endpoint、早退/READY超时和取消都必须保留准确阶段及console/host-stderr/协议事件，清理owned进程组及后代。当前证据是Linux6.8.12 UML，不是发行Ubuntu另一ABI；MCU/真实宿主设备不由此推定通过。
 

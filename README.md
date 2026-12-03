@@ -8,7 +8,7 @@ Jmake 的 C 测试插件：在 `jmake.js` 声明 Native、Kernel/UML、Driver、
 | --- | --- | --- |
 | 本机 C 单测 | factory.native，自动生成 Registry 和入口 | [Native](docs/usage/scenarios/native-c.md)、[编译与运行参数](docs/usage/reference/native.md) |
 | Kernel 上下文源码单测 | factory.kernel，需要 Linux 与 BusyBox；extraModules 可直接引用声明的内核模块 Target | [Kernel/UML](docs/usage/scenarios/kernel-uml.md) |
-| 驱动逻辑或设备 ABI | 源码单测，或 UML 中的 Driver/Guest/Probe | [驱动源码](docs/usage/scenarios/linux-driver-unit.md)、[Driver ABI](docs/usage/scenarios/linux-driver-abi.md) |
+| 驱动逻辑或设备 ABI | 源码单测；Driver Target 或 Makefile + Guest 源码，支持可选 Probe | [驱动源码](docs/usage/scenarios/linux-driver-unit.md)、[Driver ABI](docs/usage/scenarios/linux-driver-abi.md) |
 | MCU 协议和板卡接入 | factory.mcu、模拟 Board 或用户提供的硬件 Adapter | [MCU 模拟](docs/usage/scenarios/mcu-simulated.md)、[实机接入](docs/usage/scenarios/mcu-real.md) |
 | JS、进程、服务和 CLI | factory.system，或组合 prepare/build/run/collect Step | [System](docs/usage/scenarios/system-script.md)、[Workflow](docs/usage/writing/workflow.md) |
 | 使用已有 Jmake Target | artifact 引用和当前请求 receipt | [构建交接](docs/usage/build-provider.md) |
@@ -79,7 +79,11 @@ JMAKE_CTEST_BUSYBOX_SRC=/path/to/busybox
 
 测试独立产品模块时，`extraModules: [{target: 'cmoe'}]` 自动用测试内核构建目标、传递符号表并装载，再执行测试。完整声明和可运行例子见 [Kernel UML](docs/usage/scenarios/kernel-uml.md#直接测试已声明的内核模块)。
 
+多个源码 Kernel Job 可引用同一 Target 声明；各 Job 独立编译和保存模块产物，同一 Job 重复运行增量复用。详见[多 Job 模块隔离](docs/usage/scenarios/kernel-uml.md#多个-job-引用同一个模块)。
+
 默认构建产物与报告位于 `build/.ctest/`。完整配置见[Kernel UML](docs/usage/scenarios/kernel-uml.md)和[Driver ABI](docs/usage/scenarios/linux-driver-abi.md)。
+
+Driver 接口测试也可写 `drivers: [{target: 'device'}]` 配合 `guest: {tests: ['guest_test.c']}`。驱动由 Target 编译，Guest 入口和 Registry 由插件生成；见 [Driver ABI](docs/usage/scenarios/linux-driver-abi.md)。
 
 ## API 与限制
 

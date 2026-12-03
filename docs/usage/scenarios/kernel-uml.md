@@ -185,6 +185,23 @@ export const ctest = {
 
 当前目标桥接适用于 Linux x86_64 上的原生 64-bit UML。错内核 ABI、缺失符号、构建或 after 失败会阻止 Rootfs 和执行；文件存在不能替代本次请求成功。跨架构和真实宿主加载不由这条链路提供。
 
+## 多个 Job 引用同一个模块
+
+基础驱动的源码和 Target 只需声明一次，多个源码 Kernel Job 可以在 extraModules 中引用它。CTest 自动为每个 Job 传入稳定的 `parameters.linux.variant = 'ctest.' + Job ID`，该 Job 的直接目标与递归 symbolDeps 都使用同一变体。
+
+例如 first 和 second 都引用 provider/consumer 时，会分别生成：
+
+```text
+build/provider/base/kernels/<内核标识>/variants/ctest.first/kbuild/provider.ko
+build/provider/base/kernels/<内核标识>/variants/ctest.second/kbuild/provider.ko
+```
+
+各 Job 首次执行独立编译，不共享同一份模块产物；重复运行同一 Job 时，输入未变则增量复用原目录。修改基础驱动源码后，执行哪个 Job 就更新哪个 Job 的产物，其他 Job 的文件不被覆盖；其他 Job 下次执行时按自己的依赖重建。这会增加首次编译和磁盘开销，但允许不同 Job 独立维护编译上下文。
+
+此行为替代先前按内核路径共用模块目录的方式，工程配置无需修改。旧目录不再作为本入口的运行产物，消费者应使用当前回执中的角色路径。已有 Makefile 的内部输出仍需通过其 outputDir/makeVars 隔离；普通 artifact Job 的显式构建路线保持不变。
+
+本功能需要配套使用包含 variant 支持的 Core 和 CTest。真实多 Job、重复运行和源码变化回归位于 `test/jmake-uml.test.js` 的 CT6；查询仍不构建模块或启动 UML。
+
 `umlKernelEnvironment()` → `UmlKernelEnvironmentInput`、`kernelCTestJob()` → `KernelCTestJobInput`，均位于 `dist/config/schema/kernel.d.ts`；完整映射见[配置 API 索引](../reference/config.md)。
 
 

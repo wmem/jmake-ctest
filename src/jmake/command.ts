@@ -31,7 +31,13 @@ export function jobFactory(context:JmakeContext){
   artifactBuildStep:(input:any)=>api.artifactBuildStep({...input,provider:input.provider??provider}),
   native:(input:any)=>input.artifact?nativeArtifactJob({...input,provider}):bridgeJob(nativeCTestJob(input),'native',input,context),
   kernel:(input:any)=>input.artifact?bridgeJob(kernelArtifactJob({...input,provider}),'kernel-artifact',input,context):bridgeJob(kernelCTestJob(input),'kernel',input,context),
-  driver:(input:any)=>input.drivers?.some((driver:any)=>driver.target)?bridgeJob(driverArtifactJob({...input,provider}),'driver-artifact',input,context):bridgeJob(driverAbiCTestJob(input),'driver',input,context),
+  driver:(input:any)=>{
+   if(input.guest&&typeof input.guest==='object'&&'target' in input.guest){
+    if('tests' in input.guest)throw new CautestError('guest 不能同时配置 tests 和 target',{code:'config_error'});
+    return bridgeJob(driverArtifactJob({...input,provider}),'driver-artifact',input,context);
+   }
+   return bridgeJob(driverAbiCTestJob(input),'driver',input,context);
+  },
   mcu:(input:any)=>input.artifact?mcuArtifactJob({...input,provider}):bridgeJob(mcuCTestJob(input),'mcu',input,context),
   system:(input:any)=>{if(input.file)return scriptSystemTestJob(input);const {steps=[],...common}=input;return testJob({...common,policy:input.policy??{resultMode:'steps'},workflow:steps.map((step:any,index:number)=>execStep({name:step.name??'command-'+index,...step}))});},
   mcuProvider:(input:any)=>api.mcuProviderJob({...input,provider}),

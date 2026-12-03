@@ -95,3 +95,22 @@ test("Driver Guest 构建兑现自定义缓存目录、禁用缓存和 fingerpri
     else process.env[environmentName] = previous;
   }
 });
+
+test('Driver 源码 Guest 支持 Target、Makefile 和混用，按 Guest 模式分派且不构建',async()=>{
+ const {driverAbiCTestJob}=await import('../dist/config/index.js');const {jobFactory}=await import('../dist/jmake/command.js');
+ let builds=0;const factory=jobFactory({paths:{projectDir:process.cwd(),buildRoot:process.cwd()+'/build'},async build(){builds++;throw Error('query must not build');}});
+ const kernelEnvironment=umlKernelEnvironment({kernel:{},busybox:{}}),guest={tests:['guest_test.c'],sources:['helper.c'],headers:['api.h'],includeDirs:['include'],defines:{TESTING:1},cflags:['-Wall'],ldflags:['-lm']};
+ for(const probe of [undefined,{}])for(const drivers of [[{target:'consumer'}],[{name:'legacy',sourceDir:'driver',output:'legacy.ko'},{target:'consumer'}]]){
+  for(const make of [input=>driverAbiCTestJob(input),input=>factory.driver(input)]){
+   const job=make({id:'driver.targets',kernelEnvironment,drivers,guest,...(probe===undefined?{}:{probe})});
+   assert(job.workflow.some(step=>step.kind==='kernelTargetModule'));assert(!job.workflow.some(step=>step.name==='cautest_kernel'));
+   const step=job.workflow.find(step=>step.kind==='driverGuestCTestBuild');const {provider,...details}=step.details;assert.deepEqual(details,guest);assert.equal(job.workflow.filter(step=>step.name==='cautest_probe').length,probe===undefined?0:1);
+  }
+ }
+ assert.equal(builds,0);
+ assert.throws(()=>factory.driver({id:'bad',kernelEnvironment,drivers:[{target:'consumer'}],guest:{target:'guest',tests:['test.c']}}),/不能同时/);
+ assert.throws(()=>driverAbiCTestJob({id:'bad',kernelEnvironment,drivers:[{target:'same'},{target:'same'}],guest}),/重复/);
+ assert.throws(()=>driverAbiCTestJob({id:'bad',kernelEnvironment,drivers:[{target:'consumer',sourceDir:'bad'}],guest}),/unknown fields/);
+ assert.throws(()=>driverAbiCTestJob({id:'bad',kernelEnvironment,drivers:[{target:'consumer'}],guest,probe:{makeVariables:{CUSTOM:1}}}),/仅适用于 Makefile/);
+ const artifact=factory.driver({id:'artifact',kernelEnvironment,drivers:[{target:'consumer'}],guest:{target:'guest'}});assert(artifact.workflow.some(step=>step.kind==='artifactBuild'));assert(!artifact.workflow.some(step=>step.kind==='driverGuestCTestBuild'));
+});

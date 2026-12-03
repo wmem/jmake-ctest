@@ -1,3 +1,4 @@
+import type {ArtifactRef} from '../../artifacts/index.js';
 import type {
   BuildCacheInput,
   CDefines,
@@ -57,8 +58,8 @@ export interface DriverAbiCTestJobInput extends TestJobCommonInput {
   /** 与 Kernel C Test 共享的 UML 环境。 */
   readonly kernelEnvironment: UmlKernelEnvironment;
 
-  /** 被测 Driver Module，至少一个；不接受字符串简写。 */
-  readonly drivers: NonEmptyReadonlyArray<KernelModuleInput>;
+  /** 被测 Driver 的 Target 引用或 Makefile Module，可混用，至少一个；不接受字符串简写。 */
+  readonly drivers: NonEmptyReadonlyArray<KernelModuleInput | ArtifactRef>;
 
   /** 在 UML Guest Userspace 执行的 C Test。 */
   readonly guest: DriverGuestCTestInput;

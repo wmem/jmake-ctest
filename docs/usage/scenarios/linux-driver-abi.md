@@ -7,12 +7,12 @@ Driver ABI Test 会真实构建并加载产品 Driver，在 UML Guest Userspace 
 | 参数 | 用途与查询位置 |
 | --- | --- |
 | `kernelEnvironment` | 必填共享 UML 环境，源码、缓存、并行度和超时见[Kernel 参数](kernel-uml.md#环境和-job-参数速查) |
-| `drivers` | 非空 Module 对象数组；每项必填 name/sourceDir/output，可设 sandboxRoot、inputs/inputRoots、extraSymbols/extraModules、makeVariables/makeArgs、make/jobs/timeoutMs/cache |
+| `drivers` | 非空数组，支持 Target 引用或已有 Makefile/Kbuild 模块，可混用；两种形式见下文 |
 | `guest` | tests 必填；可提供 sources/headers/suites、includeDirs/defines/cflags/ldflags、compiler/static/name/endpoint/timeoutMs/cache；默认静态链接 |
-| `probe` | 可选的 makeVariables，用于 test-only Probe 构建 |
+| `probe` | 可选，启用 test-only Probe；makeVariables 仅追加给 Makefile 驱动 |
 | `run` | Guest C Test 选择、策略和超时，见[公共参数](../reference/config.md#公共-c-test-运行参数) |
 
-Driver Module 的 output 相对其构建目录，sourceDir 指向包含 Makefile/Kbuild 的源码目录。通过 factory.driver 消费已有目标时，drivers 和 guest 改为目标角色引用，不能混用源码字段；产物及 ABI 检查见[角色参考](../reference/kernel-driver-artifacts.md)。通用 scope/tags/environment、enabled 和 Job 超时见[配置参考](../reference/config.md)。
+Driver Module 的 output 相对其构建目录，sourceDir 指向包含 Makefile/Kbuild 的源码目录。drivers 可直接使用 `{target: 'device'}`，guest 继续提供测试源码。guest 改为 Target 引用时，使用完整 artifact 路线；两种 Guest 形式不能写在同一个对象里。产物及 ABI 检查见[角色参考](../reference/kernel-driver-artifacts.md)。通用 scope/tags/environment、enabled 和 Job 超时见[配置参考](../reference/config.md)。
 
 下列 Job 片段放在 `ctest.jobs(factory)` 中，从 `factory` 取得同名构造器。安装与完整空工程入口见[README](../../../README.md)。
 
@@ -24,6 +24,54 @@ driverAbiCTestJob({
   guest: { tests: ["test/driver_abi_test.c"] },
 });
 ```
+
+## 用 Target 编译驱动，用源码编写接口测试
+
+产品驱动已由 Jmake 管理时，测试只引用它的 Target，不需要额外维护测试用的驱动 Makefile。guest 的 sources、headers、includeDirs、defines、cflags 和 ldflags 仍用于编译 Guest 测试程序，不会覆盖内核驱动的编译配置。
+
+```js
+export default async ({use, target}) => {
+  const {kernelModule} = await use('@jmake/linux')
+  target('foundation', kernelModule({default: false, files: ['src/foundation.c']}))
+  target('device', kernelModule({
+    default: false, files: ['src/device.c'],
+    includes: ['include'], symbolDeps: ['foundation']
+  }))
+}
+export const ctest = {
+  jobs: factory => {
+    const kernelEnvironment = factory.umlKernelEnvironment({kernel: {}, busybox: {}})
+    return [factory.driver({
+      id: 'driver.api', kernelEnvironment,
+      drivers: [{target: 'device'}],
+      guest: {
+        tests: ['guest/driver_test.c'], sources: ['guest/helper.c'],
+        includeDirs: ['include'], suites: ['driver_abi'],
+        cflags: ['-Wall'], ldflags: []
+      }
+    })]
+  }
+}
+```
+
+这是配置片段，需按 README 安装插件并准备相应 C 文件。完整可运行工程在 `examples/linux-driver-target/`，包含基础驱动、设备驱动、公开 Header、Guest 辅助源码与 read/ioctl Case。配置 Linux/BusyBox 源码后执行 `jmake install`、`jmake ctest driver.api`，应得到 PASS；本地插件包可通过 JMAKE_CTEST_PACKAGE 指定。
+
+CTest 自动用当前 UML 内核构建 device 及其显式 symbolDeps，先加载 foundation，再加载 device，最后运行 Guest。每个 Job 使用独立的模块构建目录，同一 Job 重复执行可增量复用；无需复制基础驱动源码或重复声明 Target。普通 deps 仍只构建，不自动加载。Target 引用需要 Jmake 执行上下文和配套的 Core 变体支持，当前限原生 x86_64 UML。
+
+| drivers 项的形式 | 用法 |
+| --- | --- |
+| Target | `{target: 'device', profile: 'probe', role: 'ko'}`；profile 可省略或 null，role 默认 ko，驱动编译配置由 Target/Profile 决定 |
+| Makefile 模块 | `{name: 'legacy', sourceDir: 'driver', output: 'legacy.ko'}`；保留 sandboxRoot、inputs/inputRoots、extraSymbols/extraModules、makeVariables/makeArgs、make/jobs/timeoutMs/cache |
+
+可以混用这两种声明，依赖应排在使用者前面，名称不能重复。额外符号表传给后续 Target；Target 的 symbolDeps 递归加载并按产物路径去重。构建、after 或 ABI 校验失败时，不启动 UML。
+
+Probe 是可选的：省略 probe 时不构建 Probe，也不要求 Kernel CTest Runtime。提供 `probe: {}` 时，工具构建并先加载 cautest_probe，将它的符号表传给 Target。驱动使用 Probe 所需的 CONFIG_CAUTEST 宏和头路径应在 Target/Profile 中明确配置；完整示例的 device:probe Profile 展示了这些参数，Guest 可用 defines 开启其 Probe 检查。
+
+probe.makeVariables 仍只追加到 Makefile 模块，不隐式覆盖 Target 的编译设置。全部 drivers 都是 Target 时，非空 probe.makeVariables 会报错并提示迁移到 Target/Profile；混用时该配置只作用于 Makefile 项。
+
+`factory.driver()` 根据 Guest 选择路线：guest.tests 使用上述源码构建，guest.target 使用原有 Driver artifact 路线。完整 artifact 路线要求 drivers 和 guest 都是角色引用，不再由 drivers 中是否出现 target 来决定 Guest 的构建方式。
+
+## 使用已有 Makefile 的驱动
 
 小而典型的多文件示例位于 `examples/linux-driver/`：
 
@@ -86,7 +134,7 @@ export function driverAbiJob(factory, baseDir = ".") {
 
 ```
 
-`probe: {}` 让 jmake-ctest 构建 Probe Module，并向 Driver Kbuild 注入 `CONFIG_CAUTEST=y` 和 `CAUTEST_C_ROOT`。示例 Makefile 只在该开关启用时包含 Probe Header，因此正常产品构建不依赖 jmake-ctest。
+对于 Makefile 模块，`probe: {}` 让 jmake-ctest 构建 Probe Module，并向 Driver Kbuild 注入 `CONFIG_CAUTEST=y` 和 `CAUTEST_C_ROOT`。示例 Makefile 只在该开关启用时包含 Probe Header，因此正常产品构建不依赖 jmake-ctest。
 
 源码路径可以写入当前测试工程根目录的 `.env`：
 

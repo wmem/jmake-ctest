@@ -29,22 +29,21 @@ export function extraModuleArtifacts(context:StepExecutionContext,names:readonly
  return result;
 }
 /** 声明目标在父执行器构建，避免在源码构建子进程中再次进入 Core。 */
-export function targetModuleStep(ref:ArtifactRef,name:string,environment:Readonly<UmlKernelEnvironmentInput>,previous:readonly string[]):WorkflowStep{
- if((environment.kernel.arch??'um')!=='um'||environment.kernel.crossCompile)throw new CautestError('Kernel target extraModules 只支持原生 x86_64 UML',{code:'config_error'});
+export function targetModuleStep(ref:ArtifactRef,name:string,environment:Readonly<UmlKernelEnvironmentInput>,previous:readonly string[],baseModules:readonly string[]=['cautest_kernel']):WorkflowStep{
+ if((environment.kernel.arch??'um')!=='um'||environment.kernel.crossCompile)throw new CautestError('模块 Target 桥接只支持原生 x86_64 UML',{code:'config_error'});
  validateArtifactRef(ref);const normalized=normalizeArtifact(ref);
  return defineStep({kind:'kernelTargetModule',name,phase:'build',details:{artifact:ref,dependencies:previous},async execute(context){
   const core=jmakeScope(),output=context.state.get('kernelOutput');
-  if(!core||typeof output!=='string')fail('Kernel target extraModules 需要 Jmake 执行上下文和已准备的测试内核');
+  if(!core||typeof output!=='string')fail('模块 Target 引用需要 Jmake 执行上下文和已准备的测试内核');
   const activeCore=core;
   return activeCore.withProjectLock(async()=>{
    const expected=await captureKernelContext(output,environment.kernel);
-   const runtime=context.state.get('module:cautest_kernel') as KernelModuleArtifact|undefined;
-   if(!runtime)fail('CTest Kernel Runtime was not built');
+   const baseSymbols=baseModules.map(name=>{const module=context.state.get(`module:${name}`) as KernelModuleArtifact|undefined;if(!module)fail('基础符号模块尚未构建: '+name);return module.symbols;});
    const symbols=extraModuleArtifacts(context,previous).map(artifact=>artifact.symbols);
    const selected={...ref,role:ref.role??ref.output??'ko'};
    const {receipt,result}=await new JmakeBuildProvider(activeCore).buildWithResult(selected,context,{parameters:{linux:{
-    kernelDir:expected.outputDir,arch:expected.arch,crossCompile:expected.crossCompile,
-    extraSymbols:[runtime.symbols],extraSymbolsByTarget:{[normalized.name+(normalized.profile===undefined?'':':'+(normalized.profile??''))]:symbols}
+    kernelDir:expected.outputDir,arch:expected.arch,crossCompile:expected.crossCompile,variant:'ctest.'+context.job.id,
+    extraSymbols:baseSymbols,extraSymbolsByTarget:{[normalized.name+(normalized.profile===undefined?'':':'+(normalized.profile??''))]:symbols}
    }}});
    const instances=new Map(result.instances.map(instance=>[instance.key,instance]));
    const ordered:ArtifactReceipt[]=[],visited=new Set<string>(),visiting=new Set<string>();

@@ -20,7 +20,7 @@ export default () => {}
 | --- | --- | --- |
 | `factory.native(input)` | tests 等源码参数，或 artifact 指向已有可执行目标；绑定当前构建上下文 | [Native 参数](native.md)、[构建交接](../build-provider.md) |
 | `factory.kernel(input)` | kernelEnvironment 和测试源码，或 kernel-context 下的模块产物 | [Kernel/UML](../scenarios/kernel-uml.md) |
-| `factory.driver(input)` | kernelEnvironment、drivers、guest；支持源码或当前目标角色 | [Driver ABI](../scenarios/linux-driver-abi.md) |
+| `factory.driver(input)` | kernelEnvironment、drivers、guest；Guest 源码可配合 Driver Target/Makefile，Guest Target 使用完整 artifact 路线 | [Driver ABI](../scenarios/linux-driver-abi.md) |
 | `factory.mcu(input)` | firmware 配置或 artifact，以及 Board/Transport | [MCU 模拟](../scenarios/mcu-simulated.md)、[实机接入](../scenarios/mcu-real.md) |
 | `factory.system(input)` | file 加载 JS 测试；steps 则创建按步骤结果判定的通用 Job | [System](../scenarios/system-script.md)、[Workflow](../writing/workflow.md) |
 | `factory.artifactBuildStep(input)` | 默认绑定当前 BuildProvider 的产物构建 Step | [构建交接](../build-provider.md) |
