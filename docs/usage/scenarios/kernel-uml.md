@@ -134,11 +134,56 @@ jmake ctest component.kernel-counter
 | `machine` | UML memory 字符串、kernelArgs，以及 readyTimeoutMs/startTimeoutMs/collectTimeoutMs |
 | `tests/sources/headers/suites` | tests 至少一个测试文件；源码和头文件支持 Glob，suites 省略时从 Job ID 推导 |
 | `module` | 当前自动 Test Module 的配置，可覆盖 includeDirs/defines/cflags/make/jobs/cache/timeoutMs 等，license 默认 GPL |
+| `extraModules` | 按装载顺序声明 Jmake Target 引用或已有 Makefile 模块，详见下文 |
 | `run` | C Test 选择、超时和 suitePolicy，见[公共运行参数](../reference/config.md#公共-c-test-运行参数) |
 
 上述 timeoutMs 字段均为毫秒，只约束各自 Step；jobs 是该构建器内部并行度，不是修改 Core 的公开默认值。显式 sourceDir 空字符串会报错；源码未配置时，在需要构建对应产物的阶段提示 JMAKE_CTEST_KERNEL_SRC 或 JMAKE_CTEST_BUSYBOX_SRC。
 
-消费已有 Core 模块目标时，使用 factory.kernel 的 artifact 形式，仍需要共享 UML 环境并核对 kernel-context；见[构建交接](../build-provider.md)和[Kernel/Driver 产物角色](../reference/kernel-driver-artifacts.md)。
+自动生成测试模块并复用独立产品模块时，用下文的 extraModules 目标引用；整个测试模块已经是现成 Target 时，仍使用 artifact 形式。两者都校验当前构建成功状态和匹配的内核 ABI，见[构建交接](../build-provider.md)和[产物角色](../reference/kernel-driver-artifacts.md)。
+
+## 直接测试已声明的内核模块
+
+产品已经用 Jmake 声明了 CMOE 等模块时，不需要再为测试复制一套 Makefile 或手动绑定内核目录。目标声明保留源码、头文件路径和编译配置，测试仅声明依赖：
+
+```js
+export const install = {
+  modules: {'@wmem/jmake-ctest': process.env.JMAKE_CTEST_PACKAGE ?? '0.3.0'}
+}
+export default async ({use, target}) => {
+  const {kernelModule} = await use('@jmake/linux')
+  target('cmoe', kernelModule({
+    default: false, files: ['src/cmoe.c'], includes: ['include']
+  }))
+}
+export const ctest = {
+  jobs: factory => {
+    const environment = factory.umlKernelEnvironment({kernel: {}, busybox: {}})
+    return [factory.kernel({
+      id: 'cmoe.kernel', kernelEnvironment: environment,
+      tests: ['test/cmoe_test.c'], suites: ['cmoe'],
+      module: {includeDirs: ['include']},
+      extraModules: [{target: 'cmoe'}]
+    })]
+  }
+}
+```
+
+这是工程配置片段，需要实际产品和测试 C 文件及前述 `.env`。可直接运行的完整文件在 `examples/kernel-module-target/`，从该目录执行 `jmake install` 和 `jmake ctest cmoe.kernel`；Case 应为 PASS。使用本地插件包时，先设置 `JMAKE_CTEST_PACKAGE` 为 tgz 的绝对路径。
+
+执行顺序为准备共享 UML Kernel 和 BusyBox、构建 CTest Runtime、依次构建 extraModules、生成测试模块、制作 Rootfs、装载 Runtime/额外模块/测试模块，最后执行 Case。每个目标都取得当前测试内核；前面模块的符号表传给后面的目标，全部额外符号表也传给自动测试模块。测试源码自己的头文件目录、宏等仍通过 module 配置，不继承产品的私有编译参数。目标内部已有的 `symbolDeps/extraSymbols` 继续生效。显式 symbolDeps 指向的模块递归校验并先装载，同一路径只装载一次；普通 deps 只构建，不自动装载。测试模块同时取得这些模块的符号表。
+
+`extraModules` 支持两种声明，可混用并按数组顺序装载：
+
+| 形式 | 配置与边界 |
+| --- | --- |
+| Jmake 目标 | `{target: 'cmoe', profile: 'test', role: 'ko'}`；profile 可省略或 null，role 默认 ko；目标应提供 Core Linux 的 ko/symvers/abi 角色 |
+| 已有 Makefile 模块 | `{name: 'driver', sourceDir: 'driver', output: 'driver.ko'}`；保持原来的 Sandbox 构建配置和 extraModules 名称依赖 |
+
+目标引用在父 Jmake 执行器中构建，单纯 list/plan 不构建或启动 UML。需要前置依赖的模块放在前面；名称不能重复或占用 Runtime/测试模块名称。目标引用的状态名由 target 和 profile 生成，Makefile 模块用自己的 name。
+
+构建请求通过 `parameters.linux` 提供内核路径、架构、交叉前缀和额外符号表，不修改全局环境。请求内核优先于目标声明中的 kernelDir；没有请求时，普通 `jmake build cmoe` 仍需目标自己配置实际内核。目标的 jobs/编译配置继续由目标控制，moduleDefaults 不覆盖它们。
+
+当前目标桥接适用于 Linux x86_64 上的原生 64-bit UML。错内核 ABI、缺失符号、构建或 after 失败会阻止 Rootfs 和执行；文件存在不能替代本次请求成功。跨架构和真实宿主加载不由这条链路提供。
 
 `umlKernelEnvironment()` → `UmlKernelEnvironmentInput`、`kernelCTestJob()` → `KernelCTestJobInput`，均位于 `dist/config/schema/kernel.d.ts`；完整映射见[配置 API 索引](../reference/config.md)。
 

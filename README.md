@@ -7,7 +7,7 @@ Jmake 的 C 测试插件：在 `jmake.js` 声明 Native、Kernel/UML、Driver、
 | 任务 | 入口和适用条件 | 详细说明 |
 | --- | --- | --- |
 | 本机 C 单测 | factory.native，自动生成 Registry 和入口 | [Native](docs/usage/scenarios/native-c.md)、[编译与运行参数](docs/usage/reference/native.md) |
-| Kernel 上下文源码单测 | factory.kernel，需要 Linux 与 BusyBox 源码或准备产物 | [Kernel/UML](docs/usage/scenarios/kernel-uml.md) |
+| Kernel 上下文源码单测 | factory.kernel，需要 Linux 与 BusyBox；extraModules 可直接引用声明的内核模块 Target | [Kernel/UML](docs/usage/scenarios/kernel-uml.md) |
 | 驱动逻辑或设备 ABI | 源码单测，或 UML 中的 Driver/Guest/Probe | [驱动源码](docs/usage/scenarios/linux-driver-unit.md)、[Driver ABI](docs/usage/scenarios/linux-driver-abi.md) |
 | MCU 协议和板卡接入 | factory.mcu、模拟 Board 或用户提供的硬件 Adapter | [MCU 模拟](docs/usage/scenarios/mcu-simulated.md)、[实机接入](docs/usage/scenarios/mcu-real.md) |
 | JS、进程、服务和 CLI | factory.system，或组合 prepare/build/run/collect Step | [System](docs/usage/scenarios/system-script.md)、[Workflow](docs/usage/writing/workflow.md) |
@@ -18,7 +18,7 @@ Job 是独立调度单位，内部可以有多个 Suite/Case。先用下面的 N
 
 ## 快速配置
 
-先安装 [Jmake CLI](https://github.com/wmem/jmake#readme)。下面的配置从 npm 安装。如需从 Git 安装，将版本值 `'0.2.0'` 换成 `'git+ssh://git@github.com/wmem/jmake-ctest.git'`。SSH 需要仓库读取权限，可在 URL 后加 `#<提交号>` 固定版本。
+先安装 [Jmake CLI](https://github.com/wmem/jmake#readme)。下面的配置从 npm 安装。如需从 Git 安装，将版本值 `'0.3.0'` 换成 `'git+ssh://git@github.com/wmem/jmake-ctest.git'`。SSH 需要仓库读取权限，可在 URL 后加 `#<提交号>` 固定版本。
 
 可以新建一个空目录试跑示例，也可以在已有 Jmake 工程中接入。工程根目录无需 `package.json` 或 `npm init`。运行 `jmake install` 时，Jmake 会在 `.jmake/modules/` 下管理插件依赖。
 
@@ -26,7 +26,7 @@ Job 是独立调度单位，内部可以有多个 Suite/Case。先用下面的 N
 
 ```js
 export const install = {
-  modules: {'@wmem/jmake-ctest': '0.2.0'}
+  modules: {'@wmem/jmake-ctest': '0.3.0'}
 }
 export const ctest = {
   jobs: factory => [factory.native({id: 'math', tests: ['math_test.c'], suites: ['math']})]
@@ -77,6 +77,8 @@ JMAKE_CTEST_BUSYBOX_SRC=/path/to/busybox
 
 每个源码路径按接口 `sourceDir`、同名进程环境变量、工程 `.env` 的顺序选择。相对路径以工程根目录为基准，使用 `jmake -P` 时读取所选工程的 `.env`。显式空字符串会报配置错误；缺少配置时，在实际构建内核或 BusyBox 时报告对应变量名。显式指定 `preparedOutput` 或 `preparedBinary` 时可以直接复用已准备的产物。
 
+测试独立产品模块时，`extraModules: [{target: 'cmoe'}]` 自动用测试内核构建目标、传递符号表并装载，再执行测试。完整声明和可运行例子见 [Kernel UML](docs/usage/scenarios/kernel-uml.md#直接测试已声明的内核模块)。
+
 默认构建产物与报告位于 `build/.ctest/`。完整配置见[Kernel UML](docs/usage/scenarios/kernel-uml.md)和[Driver ABI](docs/usage/scenarios/linux-driver-abi.md)。
 
 ## API 与限制
@@ -99,7 +101,7 @@ Git 安装失败时先确认 SSH 可以读取插件仓库；使用 tgz 时检查
 
 `npm test` 包含插件与 Core 的软件集成回归，也可用 `npm run test:core-integration` 单独运行这部分。默认使用相邻的 `../jmake`，其他位置通过 `JMAKE_ROOT` 指定。
 
-本包独立 Git/版本管理，当前版本 0.2.0。C 运行时授权见 `LICENSE`；来源与兼容历史见[导入记录](docs/development/source-origin.md)，不是当前配置入口。
+本包独立 Git/版本管理，当前版本 0.3.0。C 运行时授权见 `LICENSE`；来源与兼容历史见[导入记录](docs/development/source-origin.md)，不是当前配置入口。
 
 维护任务从[任务路线](docs/agent/routes.md)进入；仓库约定和使用文档均归入 docs/。
 

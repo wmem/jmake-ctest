@@ -5,7 +5,7 @@
 
 Kernel 源码 Job：Environment → jmake-ctest Kernel Runtime → 生成测试 `.ko` → rootfs → 客体 Kernel CTP endpoint。Driver 源码 Job：Environment → 可选 probe/多个Driver `.ko` → 静态Guest ELF → rootfs → Guest endpoint。每个 Job 独立启动、清理 UML，共享文件不等于共享VM会话。
 
-普通 artifact Job 只消费所声明目标/角色，构建请求成功和物理角色确认先于 rootfs/运行。普通 @jmake/linux 生产者导出 ko、symvers、abi，abi 包含实际 kernelDir/release/arch、各module的ko/vermagic/ELF machine；metadata.linux 与当前abi/选中ko/symvers互相一致才接受。需要额外符号时在生产目标显式 symbolDeps/extraSymbols 声明，消费Driver refs按加载顺序给出。
+普通 artifact Job 只消费所声明目标/角色，构建请求成功和物理角色确认先于 rootfs/运行。普通 @jmake/linux 生产者导出 ko、symvers、abi，abi 包含实际 kernelDir/release/arch、各module的ko/vermagic/ELF machine；metadata.linux 与当前abi/选中ko/symvers互相一致才接受。目标自己的依赖通过 symbolDeps/extraSymbols 声明。源码 Job 的 extraModules 另外把先前模块的符号表通过请求参数传给后续目标；消费 Driver refs 和 extraModules 都按加载顺序给出。
 
 ## 兼容普通 BuildProvider 的 KernelContext v2
 
@@ -13,7 +13,9 @@ Kernel 源码 Job：Environment → jmake-ctest Kernel Runtime → 生成测试 
 
 构建前后重新捕获当前 Environment，必须与该上下文严格一致；`.ko` 为 x86_64 ET_REL，并且 vermagic首段匹配实际 kernel.release。普通现代 Linux角色路径仍要求完整当前Core receipt，不能拿历史ABI JSON给旧文件补成功。
 
-Contextual Provider 传递CAUTEST_KERNEL_BUILD、CAUTEST_KERNEL_CONTEXT、CAUTEST_KERNEL_ARCH、CAUTEST_KERNEL_CROSS_COMPILE、CAUTEST_EXTRA_SYMBOLS 的派生构建上下文，不修改全局process.env；Job/profile不得以冲突值覆盖保留字段。Jmake 的目标构建选项应显式进入生产Target Profile/配置，不能把Job env当第二套隐式工程配置。
+源码 Kernel 的 extraModules 目标引用通过 BuildOptions.parameters.linux 传递内核配置和 Runtime 符号表；先前额外模块的符号表通过 extraSymbolsByTarget 只传给当前根目标，避免 symbolDeps 形成反向文件依赖。由 Core 内置 Linux 模块读取，Core 不依赖测试插件。artifact Job 继续要求生产目标显式配置匹配的内核。
+
+兼容自定义 BuildProvider 的 Contextual Provider 另外传递 CAUTEST_KERNEL_BUILD、CAUTEST_KERNEL_CONTEXT、CAUTEST_KERNEL_ARCH、CAUTEST_KERNEL_CROSS_COMPILE、CAUTEST_EXTRA_SYMBOLS 的派生构建上下文，不修改全局process.env；Job/profile不得以冲突值覆盖保留字段。Jmake 的目标构建选项应显式进入生产Target Profile/配置，不能把Job env当第二套隐式工程配置。
 
 ## 静态 Guest 与错误处理
 

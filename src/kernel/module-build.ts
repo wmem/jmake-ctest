@@ -1,3 +1,4 @@
+import {runCompiler} from '../build/compiler-command.js';
 import {noteWriteRoot} from "../jmake/transaction.js";
 import {withBuildLock} from "../cache/build-lock.js";
 import { createHash } from "node:crypto";
@@ -128,8 +129,8 @@ export async function buildIsolatedKernelModule(input: IsolatedKernelModuleBuild
   const compiler = compilerCommand(module, environment, crossCompile);
   const [makeVersion, compilerVersion, compilerTarget] = await Promise.all([
     runCommand({ program: make, args: ["--version"], cwd: configDir, env: environment, signal: input.signal }),
-    runCommand({ program: compiler, args: ["--version"], cwd: configDir, env: environment, signal: input.signal }),
-    runCommand({ program: compiler, args: ["-dumpmachine"], cwd: configDir, env: environment, signal: input.signal }),
+    runCompiler({ program: compiler, args: ["--version"], cwd: configDir, env: environment, signal: input.signal }),
+    runCompiler({ program: compiler, args: ["-dumpmachine"], cwd: configDir, env: environment, signal: input.signal }),
   ]);
   if (makeVersion.exitCode !== 0 || compilerVersion.exitCode !== 0) throw new CautestError("无法识别 Kbuild Make/Compiler", { code: "tooling_error" });
   const environmentKeys = new Set(["ARCH", "CROSS_COMPILE", "CC", "HOSTCC", "LD", "AR", "NM", "OBJCOPY", "OBJDUMP", "READELF", "STRIP", "LLVM", "LLVM_IAS", "KCFLAGS", "KCPPFLAGS", "KAFLAGS", ...(input.fingerprintEnv ?? []), ...(module.cache?.fingerprintEnv ?? [])]);

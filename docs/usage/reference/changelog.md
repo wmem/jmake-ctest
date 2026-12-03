@@ -1,6 +1,12 @@
 {% section id="jmake-ctest:use:reference:changelog" title="版本与兼容范围" %}
 
-jmake-ctest 独立版本为 0.2.0，保持 C API 2.2、CTP 3.1、Kernel ABI 3.0、Probe ABI 1.0。机器可读版本见包内 `versions.json`。
+jmake-ctest 独立版本为 0.3.0，保持 C API 2.2、CTP 3.1、Kernel ABI 3.0、Probe ABI 1.0。机器可读版本见包内 `versions.json`。
+
+## 0.3.0 — 2026-12-03
+
+源码 Kernel Job 的 extraModules 可以直接引用 Jmake 模块目标，自动使用共享 UML 内核构建、传递符号表，并先装载显式 symbolDeps 后执行测试；普通 deps 仍只构建。这条组合入口需要 Core 0.5.0 或更新版本，配置和边界见[Kernel UML](../scenarios/kernel-uml.md)。原有 artifact 路线继续显式配置匹配内核。
+
+修复 env cc 等包装命令的编译器查询，查询与真实编译保留完整 argv。公开并发默认值、Job 分类与 Suite/Case 选择规则保持不变，C API、CTP 和 Kernel/Probe ABI 不变。
 
 ## 0.2.0 — 2026-12-02
 

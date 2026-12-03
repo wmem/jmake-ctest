@@ -1,3 +1,4 @@
+import {resolveCommand} from '../build/compiler-command.js';
 import { execFile } from "node:child_process";
 import { constants, existsSync } from "node:fs";
 import { access, mkdtemp, rm, stat, writeFile } from "node:fs/promises";
@@ -31,7 +32,10 @@ async function executable(program: string, cwd: string, env: NodeJS.ProcessEnv, 
         const result = await execFileAsync(program, [script], {cwd, env, timeout: 5_000, maxBuffer: 1024 * 1024});
         if (result.stdout.trim() !== "18446744073709551616") throw new Error("bc arbitrary-precision arithmetic probe returned an unexpected result");
       } finally { await rm(directory, {recursive: true, force: true}); }
-    } else await execFileAsync(program, ["--version"], { cwd, env, timeout: 5_000, maxBuffer: 1024 * 1024 });
+    } else {
+      const argv=label==='C Compiler'?await resolveCommand(program,cwd,env as Record<string,string>):[program];
+      await execFileAsync(argv[0]!, [...argv.slice(1),"--version"], { cwd, env, timeout: 5_000, maxBuffer: 1024 * 1024 });
+    }
     return undefined;
   }
   catch (error) { return issue("CT-DOCTOR-TOOL-001", jobId, step, `${label} 不可执行: ${program} (${error instanceof Error ? error.message : String(error)})`, `安装 ${label} 或修正该 Step 的工具路径/PATH`); }
@@ -43,7 +47,8 @@ async function compileProbe(compiler: string, cwd: string, env: NodeJS.ProcessEn
   const output = path.join(directory, "probe");
   try {
     await writeFile(source, options.run === true ? "#include <sys/ptrace.h>\nint main(void){return ptrace(PTRACE_TRACEME,0,0,0)==-1;}\n" : "int main(void){return 0;}\n");
-    await execFileAsync(compiler, [...(options.staticLink === true ? ["-static"] : []), source, "-o", output], { cwd, env, timeout: 10_000, maxBuffer: 1024 * 1024 });
+    const argv=await resolveCommand(compiler,cwd,env as Record<string,string>);
+    await execFileAsync(argv[0]!, [...argv.slice(1),...(options.staticLink === true ? ["-static"] : []), source, "-o", output], { cwd, env, timeout: 10_000, maxBuffer: 1024 * 1024 });
     if (options.run === true) await execFileAsync(output, [], { cwd, env, timeout: 5_000, maxBuffer: 1024 * 1024 });
     return undefined;
   } catch (error) {

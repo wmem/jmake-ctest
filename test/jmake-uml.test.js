@@ -36,3 +36,22 @@ test('CT3 real UML probe/driver and static guest validate an actual read/ioctl A
  await config(p,artifactJob,invalid);const rejected=await jmake(p,['ctest','driver.artifact','--json'],2),rejectedSummary=JSON.parse(rejected.stdout),rejectedRun=JSON.parse(await readFile(rejectedSummary.resultPath,'utf8'));assert.equal(rejectedRun.jobs[0].groups.length,0);assert.equal(rejectedRun.jobs[0].resources.length,0);assert.match(JSON.stringify(rejectedRun),/context mismatch/);await save('driver-public-linux-wrong-abi',rejectedSummary,rejectedRun);
 
 });
+
+test('CT4 源码 Kernel Job 直接复用声明目标，传递符号并按顺序装载',{timeout:45*60_000},async t=>{
+ const p=await fixture(t,'declared-target');
+ await writeFile(p+'/base.c','#include <linux/module.h>\nint base_value(void){return 41;}\nEXPORT_SYMBOL_GPL(base_value);\nMODULE_LICENSE("GPL");\n');
+ await writeFile(p+'/cmoe.c','#include <linux/module.h>\nextern int base_value(void);int cmoe_value(void){return base_value();}\nEXPORT_SYMBOL_GPL(cmoe_value);\nMODULE_LICENSE("GPL");\n');
+ await writeFile(p+'/adapter.c','#include <linux/module.h>\nextern int cmoe_value(void);int adapter_value(void){return cmoe_value()+1;}\nEXPORT_SYMBOL_GPL(adapter_value);\nMODULE_LICENSE("GPL");\n');
+ const smoke=await readFile(repo+'/test/fixtures/kernel/smoke_test.c','utf8');
+ await writeFile(p+'/test.c',smoke.replace('#include <cautest/cautest.h>','#include <cautest/cautest.h>\nextern int adapter_value(void);').replace('42U, 42U','42U, adapter_value()'));
+ const targets=`const linux=await api.use('@jmake/linux');for(const name of ['base','cmoe','adapter'])api.target(name,linux.kernelModule({default:false,files:[name+'.c'],symbolDeps:name==='adapter'?['cmoe']:name==='cmoe'?['base']:[],jobs:${environmentInput.moduleDefaults.jobs}}));`;
+ const job=`f.kernel({id:'kernel.declared',kernelEnvironment:environment,tests:['test.c'],suites:['kernel_smoke'],extraModules:[{target:'cmoe'},{target:'adapter'}],env:{CC:'env cc',TMPDIR:${JSON.stringify(p+'/uml-tmp')}},run:{caseTimeoutMs:2000,runTimeoutMs:15000,stepTimeoutMs:30000}})`;
+ await config(p,job,targets);await jmake(p,['install','--json']);
+ const query=await jmake(p,['ctest','plan','kernel.declared','--json']);assert.match(query.stdout,/kernelTargetModule/);assert.equal(await stat(p+'/build/cmoe').catch(()=>undefined),undefined);
+ const first=await jmake(p,['ctest','kernel.declared','--json']),summary=JSON.parse(first.stdout),run=JSON.parse(await readFile(summary.resultPath,'utf8'));assert.equal(run.status,'SUCCESS');assert.equal(run.jobs[0].groups[0].cases[0].status,'PASS');
+ const targetsBuilt=run.jobs[0].artifacts.filter(a=>a.kind==='kernel-module'&&a.metadata.externalArtifact);assert.deepEqual(targetsBuilt.map(a=>a.name),['base','cmoe','adapter']);assert(targetsBuilt.every(a=>a.metadata.receipt.requestStatus==='success'&&a.metadata.receipt.producerMetadata.linux.arch==='um'));await save('kernel-declared-target-pass',summary,run);
+ await writeFile(p+'/cmoe.c',(await readFile(p+'/cmoe.c','utf8')).replace('return base_value()','return base_value()+1'));
+ const fail=await jmake(p,['ctest','kernel.declared','--json'],1),failedSummary=JSON.parse(fail.stdout),failed=JSON.parse(await readFile(failedSummary.resultPath,'utf8'));assert.equal(failed.jobs[0].groups[0].cases[0].status,'FAIL');assert(failed.jobs[0].resources.every(r=>r.state==='closed'));await save('kernel-declared-target-updated',failedSummary,failed);
+ const invalid=targets.replace('default:false,files:',"default:false,after:()=>{throw Error('declared target after failed')},files:");await config(p,job,invalid);
+ const rejected=await jmake(p,['ctest','kernel.declared','--json'],2),rejectedSummary=JSON.parse(rejected.stdout),rejectedRun=JSON.parse(await readFile(rejectedSummary.resultPath,'utf8'));assert.equal(rejectedRun.jobs[0].groups.length,0);assert.equal(rejectedRun.jobs[0].resources.length,0);assert.match(JSON.stringify(rejectedRun),/declared target after failed/);
+});

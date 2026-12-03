@@ -63,4 +63,10 @@ artifact 形式使用已有目标的当前构建产物，不再接收 tests/sour
 
 `factory.native` 默认绑定当前 Jmake BuildProvider；直接调用普通 `nativeArtifactJob` 时必须显式传入 provider。它只在执行阶段调用构建，list/plan 不构建。失败请求或失败 after 留下的历史 ELF 不能授权运行，详见[构建交接](../build-provider.md)。
 
+## 编译器包装命令
+
+`build.compiler` 可以写 `env cc` 或 `ccache gcc`；Kernel、BusyBox 和已有模块的 `CC` 查询同样保留完整命令。字符串保留引号与反斜杠形成的参数边界，例如 `env "path with spaces/cc"`；查询和真正编译都使用完整 argv，不会把 cc 丢掉。完整可执行文件路径含空格时仍可直接传入。
+
+工具不执行 shell 展开或管道；`$CC`、命令替换等应改成显式包装脚本。外部 Kbuild/BusyBox 的实际构建仍由它们自己的 Makefile 处理 CC，包装命令须同时符合对应构建系统规则。
+
 {% /section %}

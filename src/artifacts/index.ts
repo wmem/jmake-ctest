@@ -30,7 +30,7 @@ export interface ArtifactReceipt {
 }
 export interface BuildProvider {
   /** Called only in a build Step. A provider may share a same-context build within one run. */
-  build(ref: ArtifactRef, context: StepExecutionContext): Promise<ArtifactReceipt>;
+  build(ref: ArtifactRef, context: StepExecutionContext, options?: {parameters?:Readonly<Record<string,unknown>>}): Promise<ArtifactReceipt>;
 }
 export interface ResolvedArtifact { readonly path: string; readonly buildId: string; readonly receipt: ArtifactReceipt; readonly output: ArtifactOutput }
 function fail(message: string): never { throw new CautestError(message, { code: "build_error" }); }

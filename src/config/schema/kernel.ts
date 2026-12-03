@@ -1,3 +1,4 @@
+import type {ArtifactRef} from '../../artifacts/index.js';
 import type {
   BuildCacheInput,
   CDefines,
@@ -295,7 +296,7 @@ export interface KernelCTestJobInput extends TestJobCommonInput {
   readonly module?: GeneratedKernelTestModuleInput;
 
   /** Test Module 之外还需要构建并装载的 Kernel Module。 */
-  readonly extraModules?: readonly KernelModuleInput[];
+  readonly extraModules?: readonly (KernelModuleInput | ArtifactRef)[];
 
   /** 放入 Rootfs 的额外 Guest Program。 */
   readonly guestPrograms?: readonly UmlGuestProgramInput[];

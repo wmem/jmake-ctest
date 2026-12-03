@@ -86,3 +86,14 @@ test('真实 Native 并发复用同一构建目录，协议身份和完整 Case 
   assert.equal(results.filter(result => result.artifacts[0].metadata.cacheHit === false).length, 1);
   assert.ok(results.every(result => result.groups[0].cases[0].status === 'PASS'));
 });
+
+test('编译器包装命令的版本查询与实际 Make 编译使用完整 argv',async t=>{
+ const {runCompiler,splitCommand}=await import('../dist/build/compiler-command.js');
+ const root=await fixture(t),source=path.join(root,'wrapped.c'),output=path.join(root,'wrapped');await writeFile(source,'int main(void){return 0;}');
+ const compiler="env WRAPPED='a b' cc";
+ const queried=await runCompiler({program:compiler,args:['-dumpfullversion'],cwd:root,env:process.env,signal:new AbortController().signal});assert.equal(queried.exitCode,0,queried.stderr);assert.match(queried.stdout,/\d/);
+ await compileC({compiler,sources:[source],directory:path.join(root,'wrapped-build'),output,env:process.env,signal:new AbortController().signal});assert.equal(execFileSync(output,{encoding:'utf8'}),'');
+ const driver=path.join(root,'compiler with spaces');await writeFile(driver,'#!/bin/sh\nexec cc "$@"\n');await chmod(driver,0o755);
+ const quoted=await runCompiler({program:`env "${driver}"`,args:['-dumpmachine'],cwd:root,env:process.env,signal:new AbortController().signal});assert.equal(quoted.exitCode,0);assert.match(quoted.stdout,/linux/);
+ assert.deepEqual(splitCommand("cc '-DVALUE=$literal'"),['cc','-DVALUE=$literal']);assert.throws(()=>splitCommand('env $CC'));assert.throws(()=>splitCommand('cc; touch sentinel'));
+});

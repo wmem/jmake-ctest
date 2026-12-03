@@ -39,3 +39,13 @@ test("UML 环境允许省略源码目录，并拒绝显式空路径", () => {
   assert.throws(() => umlKernelEnvironment({kernel:{sourceDir:""},busybox:{}}), /kernel.sourceDir/);
   assert.throws(() => umlKernelEnvironment({kernel:{},busybox:{sourceDir:"   "}}), /busybox.sourceDir/);
 });
+
+test('源码 Kernel extraModules 的目标引用可查询，名称重复、混用字段和跨架构明确诊断',()=>{
+ const kernelEnvironment=umlKernelEnvironment({kernel:{},busybox:{}});
+ const job=kernelCTestJob({id:'declared',kernelEnvironment,tests:['test.c'],extraModules:[{target:'cmoe'},{name:'helper',sourceDir:'driver',output:'helper.ko'}]});
+ assert.deepEqual(job.workflow.filter(step=>step.kind==='kernelTargetModule').map(step=>step.name),['cmoe']);
+ assert.deepEqual(job.workflow.find(step=>step.kind==='umlRootfsBuild').details.modules,['cautest_kernel','cmoe','helper','declared']);
+ for(const extraModules of [[{target:'cmoe'},{target:'cmoe'}],[{target:'declared'}],[{target:'cautest_kernel'}]])assert.throws(()=>kernelCTestJob({id:'declared',kernelEnvironment,tests:['test.c'],extraModules}),/重复|保留/);
+ assert.throws(()=>kernelCTestJob({id:'declared',kernelEnvironment,tests:['test.c'],extraModules:[{target:'cmoe',sourceDir:'wrong'}]}),/unknown fields/);
+ assert.throws(()=>kernelCTestJob({id:'declared',kernelEnvironment:umlKernelEnvironment({kernel:{arch:'arm'},busybox:{}}),tests:['test.c'],extraModules:[{target:'cmoe'}]}),/x86_64 UML/);
+});

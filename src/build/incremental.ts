@@ -1,3 +1,4 @@
+import {resolveCommand} from './compiler-command.js';
 import {noteWriteRoot,noteWriteFile} from "../jmake/transaction.js";
 import path from "node:path";
 import {mkdir, stat, rm} from "node:fs/promises";
@@ -24,14 +25,15 @@ export async function compileC(input: {
   const directory = path.resolve(input.directory), output = path.resolve(input.output);
   await noteWriteRoot(directory);await noteWriteFile(output);
   await mkdir(directory, {recursive: true}); await mkdir(path.dirname(output), {recursive: true});
+  const compiler=await resolveCommand(input.compiler,directory,input.env as Record<string,string>);
   const objects = input.sources.map((_, index) => `source_${index}.o`);
   const flags = input.cflags ?? [];
   const lines = [".DELETE_ON_ERROR:", ".PHONY: all force-link", "force-link:", `all: ${makePath(output)}`];
-  lines.push(`${makePath(output)}: ${objects.join(" ")} Makefile $(CAUTEST_RELINK)`, `\t${command([input.compiler, ...flags, ...objects, ...(input.ldflags ?? []), "-o", output])}`);
+  lines.push(`${makePath(output)}: ${objects.join(" ")} Makefile $(CAUTEST_RELINK)`, `\t${command([...compiler, ...flags, ...objects, ...(input.ldflags ?? []), "-o", output])}`);
   for (const [index, source] of input.sources.entries()) {
     const object = objects[index]!;
     lines.push(`${object}: ${makePath(path.resolve(source))} Makefile ${(input.dependencies ?? []).map(file => makePath(path.resolve(file))).join(" ")}`,
-      `\t${command([input.compiler, ...flags, "-MMD", "-MP", "-MF", `source_${index}.d`, "-MT", object, "-c", path.resolve(source), "-o", object])}`);
+      `\t${command([...compiler, ...flags, "-MMD", "-MP", "-MF", `source_${index}.d`, "-MT", object, "-c", path.resolve(source), "-o", object])}`);
   }
   lines.push(`-include ${objects.map((_, index) => `source_${index}.d`).join(" ")}`, "");
   await writeChanged(path.join(directory, "Makefile"), lines.join("\n"));

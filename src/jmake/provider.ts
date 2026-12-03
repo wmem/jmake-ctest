@@ -51,18 +51,22 @@ export async function receiptFor(result:JmakeBuildResult,ref:ArtifactRef,core:Jm
  await resolveArtifact(receipt,{...ref,output:normalized.role},undefined,false);signCurrentReceipt(receipt,outputs.map(output=>output.path));return Object.freeze(receipt);
 }
 export class JmakeBuildProvider implements BuildProvider {
- readonly #builds=new Map<string,Promise<ArtifactReceipt>>();readonly #environments=new Map<string,string>();
+ readonly #builds=new Map<string,Promise<{receipt:ArtifactReceipt;result:JmakeBuildResult}>>();readonly #environments=new Map<string,string>();
  readonly context:JmakeContext;
  constructor(context:JmakeContext){this.context=context;}
- async build(ref:ArtifactRef,step:StepExecutionContext):Promise<ArtifactReceipt>{
-  step.signal.throwIfAborted();this.context.signal.throwIfAborted();const normalized=normalizeArtifact(ref),key=stableSerialize([ref.target,normalized.profile===undefined?'@default':normalized.profile]);const env=stableSerialize(step.job.env),previous=this.#environments.get(key);
+ async build(ref:ArtifactRef,step:StepExecutionContext,options?:{parameters?:Readonly<Record<string,unknown>>}):Promise<ArtifactReceipt>{
+  return (await this.buildWithResult(ref,step,options)).receipt;
+ }
+ /** 组合构建入口保留本次完整结果，依赖产物仍须逐个签发和校验 receipt。 */
+ async buildWithResult(ref:ArtifactRef,step:StepExecutionContext,options?:{parameters?:Readonly<Record<string,unknown>>}):Promise<{receipt:ArtifactReceipt;result:JmakeBuildResult}>{
+  step.signal.throwIfAborted();this.context.signal.throwIfAborted();const normalized=normalizeArtifact(ref),key=stableSerialize([ref.target,normalized.profile===undefined?'@default':normalized.profile,options?.parameters??null]);const env=stableSerialize(step.job.env),previous=this.#environments.get(key);
   if(previous!==undefined&&previous!==env)fail('Conflicting build environment in one CTest batch; use explicit target profiles');this.#environments.set(key,env);
-  let pending=this.#builds.get(key);if(!pending){pending=this.context.withProjectLock(async()=>{
+  let pending=options?.parameters?undefined:this.#builds.get(key);if(!pending){pending=this.context.withProjectLock(async()=>{
    const signal=AbortSignal.any([this.context.signal,step.signal]);let result:JmakeBuildResult;
-   try{result=await this.context.build([normalized.ref],{signal});}catch(cause){const result=(cause as {result?:unknown})?.result;throw new CautestError('Current Jmake build failed for '+ref.target+': '+(cause instanceof Error?cause.message:String(cause)),{code:'build_error',cause,details:{result,cause:serializeError(cause)}});}
-   signal.throwIfAborted();const receipt=await receiptFor(result,ref,this.context);signal.throwIfAborted();return receipt;
-  });this.#builds.set(key,pending);}
-  const receipt=await pending;step.signal.throwIfAborted();this.context.signal.throwIfAborted();await resolveArtifact(receipt,{...ref,output:normalized.role},undefined,false);
-  await atomic(path.join(step.project.resultDir,step.job.id,'receipt-'+ref.target.replace(/[^A-Za-z0-9_.-]/g,'-')+'.json'),receipt);return receipt;
+   try{result=await this.context.build([normalized.ref],{signal,...(options?.parameters?{parameters:options.parameters}:{})});}catch(cause){const result=(cause as {result?:unknown})?.result;throw new CautestError('Current Jmake build failed for '+ref.target+': '+(cause instanceof Error?cause.message:String(cause)),{code:'build_error',cause,details:{result,cause:serializeError(cause)}});}
+   signal.throwIfAborted();const receipt=await receiptFor(result,ref,this.context);signal.throwIfAborted();return {receipt,result};
+  });if(!options?.parameters)this.#builds.set(key,pending);}
+  const built=await pending,{receipt}=built;step.signal.throwIfAborted();this.context.signal.throwIfAborted();await resolveArtifact(receipt,{...ref,output:normalized.role},undefined,false);
+  await atomic(path.join(step.project.resultDir,step.job.id,'receipt-'+ref.target.replace(/[^A-Za-z0-9_.-]/g,'-')+'.json'),receipt);return built;
  }
 }

@@ -1,3 +1,4 @@
+import {runCompiler} from '../build/compiler-command.js';
 import {jobCommon} from '../config/define.js';
 import {assertCurrentProduct} from '../jmake/scope.js';
 import {markBuiltin} from "../jmake/descriptors.js";
@@ -172,8 +173,8 @@ export function nativeCTestJob(input: NativeCTestJobInput): TestJob {
       const compiler = build.compiler ?? "cc";
       const environment = effectiveEnvironment(context);
       const [version, target] = await Promise.all([
-        runCommand({ program: compiler, args: ["--version"], cwd: project, env: environment, signal: context.signal }),
-        runCommand({ program: compiler, args: ["-dumpmachine"], cwd: project, env: environment, signal: context.signal }),
+        runCompiler({ program: compiler, args: ["--version"], cwd: project, env: environment, signal: context.signal }),
+        runCompiler({ program: compiler, args: ["-dumpmachine"], cwd: project, env: environment, signal: context.signal }),
       ]);
       if (version.exitCode !== 0 || version.stdout.trim().length === 0) throw new CautestError(`无法识别 Compiler: ${compiler}`, { code: "tooling_error" });
       const metadata = {

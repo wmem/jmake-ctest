@@ -1,3 +1,4 @@
+import {runCompiler} from '../build/compiler-command.js';
 import {sourceDirectory} from "./source-directory.js";
 import {assertCurrentProduct} from '../jmake/scope.js';
 import {withBuildLock} from "../cache/build-lock.js";
@@ -95,8 +96,8 @@ export async function buildBusyBox(input: BusyBoxBuildInput, context: StepExecut
   const [identity, version, compilerVersion, compilerTarget] = await Promise.all([
     sourceTreeIdentity(source, context),
     runCommand({ program: make, args: ["--version"], cwd: context.project.configDir, env: buildEnvironment, signal: context.signal }),
-    runCommand({ program: compiler, args: ["--version"], cwd: context.project.configDir, env: buildEnvironment, signal: context.signal }),
-    runCommand({ program: compiler, args: ["-dumpmachine"], cwd: context.project.configDir, env: buildEnvironment, signal: context.signal }),
+    runCompiler({ program: compiler, args: ["--version"], cwd: context.project.configDir, env: buildEnvironment, signal: context.signal }),
+    runCompiler({ program: compiler, args: ["-dumpmachine"], cwd: context.project.configDir, env: buildEnvironment, signal: context.signal }),
   ]);
   const fingerprintEnvironment = Object.fromEntries((input.cache?.fingerprintEnv ?? []).map((key) => [key, buildEnvironment[key] ?? null]));
   const key = await metadataKey([], {fragments, schema: CAUTEST_CACHE_VERSIONS.busyboxFingerprint, identity, make: version.stdout, compiler: compilerVersion.stdout, compilerTarget: compilerTarget.stdout, static: input.static !== false, makeArgs: input.makeArgs ?? [], environment: declaredEnvironment(context, input.env), fingerprintEnvironment });
@@ -136,7 +137,7 @@ async function buildAgent(context: StepExecutionContext): Promise<GuestProgramAr
   const source = path.join(kitRoot, "agent/uml-guest-agent/guest_agent.c");
   const environment = effectiveEnvironment(context);
   const compiler = environment.CC ?? "cc";
-  const version = await runCommand({ program: compiler, args: ["--version"], cwd: context.project.configDir, env: environment, signal: context.signal });
+  const version = await runCompiler({ program: compiler, args: ["--version"], cwd: context.project.configDir, env: environment, signal: context.signal });
   const key = await metadataKey([], {source, version: version.stdout, schema: CAUTEST_CACHE_VERSIONS.agentFingerprint, environment: declaredEnvironment(context) });
   const directory = path.join(context.project.cacheDir, "uml-agent", key);
   const target = path.join(directory, "agent");
@@ -156,8 +157,8 @@ export async function buildGuestProgram(input: UmlGuestProgramInput, context: St
   const environment = effectiveEnvironment(context);
   const compiler = input.compiler ?? environment.CC ?? "cc";
   const [version, targetIdentity] = await Promise.all([
-    runCommand({ program: compiler, args: ["--version"], cwd: context.project.configDir, env: environment, signal: context.signal }),
-    runCommand({ program: compiler, args: ["-dumpmachine"], cwd: context.project.configDir, env: environment, signal: context.signal }),
+    runCompiler({ program: compiler, args: ["--version"], cwd: context.project.configDir, env: environment, signal: context.signal }),
+    runCompiler({ program: compiler, args: ["-dumpmachine"], cwd: context.project.configDir, env: environment, signal: context.signal }),
   ]);
   const fingerprintEnvironment = Object.fromEntries((input.cache?.fingerprintEnv ?? []).map((key) => [key, environment[key] ?? null]));
   const key = await metadataKey([], {
@@ -203,8 +204,8 @@ export async function buildDriverGuestCTest(jobId: string, input: DriverGuestCTe
   const environment = effectiveEnvironment(context);
   const compiler = input.compiler ?? environment.CC ?? "cc";
   const [version, targetIdentity] = await Promise.all([
-    runCommand({ program: compiler, args: ["--version"], cwd: context.project.configDir, env: environment, signal: context.signal }),
-    runCommand({ program: compiler, args: ["-dumpmachine"], cwd: context.project.configDir, env: environment, signal: context.signal }),
+    runCompiler({ program: compiler, args: ["--version"], cwd: context.project.configDir, env: environment, signal: context.signal }),
+    runCompiler({ program: compiler, args: ["-dumpmachine"], cwd: context.project.configDir, env: environment, signal: context.signal }),
   ]);
   const kitSources = ["core/cautest.c", "protocol/ctp3.c", "platform/posix/cautest_posix_platform.c", "target/posix/cautest_posix_target.c", "agent/uml-guest-agent/probe_client.c"].map((item) => path.join(kitRoot, item));
   const fingerprintEnvironment = Object.fromEntries((input.cache?.fingerprintEnv ?? []).map((key) => [key, environment[key] ?? null]));

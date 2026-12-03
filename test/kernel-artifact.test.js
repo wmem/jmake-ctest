@@ -93,3 +93,21 @@ test('Named Environment factory is declarative, reused once and source tracked t
   await assert.rejects(stat(path.join(root,'build')));
  }finally{await rm(root,{recursive:true,force:true});}
 });
+
+test('源码目标桥接只装载显式 symbolDeps，依赖逐个经过当前请求和 ABI 校验',()=>fixture(async f=>{
+ const {targetModuleStep,extraModuleArtifacts}=await import('../dist/kernel/target-module.js');
+ const {withJmakeScope}=await import('../dist/jmake/scope.js');
+ const buildRoot=path.join(f.root,'build'),instances=[],edges=[];
+ for(const name of ['ordinary','base','product']){
+  const dir=path.join(buildRoot,name);await mkdir(dir,{recursive:true});const ko=path.join(dir,name+'.ko'),symvers=path.join(dir,'Module.symvers'),abi=path.join(dir,'abi.json');await copyFile(path.join(f.root,'fixture.ko'),ko);await writeFile(symvers,'');
+  await writeFile(abi,JSON.stringify({kernelDir:f.kernel,release:'unit-release',arch:'um',modules:[{ko,elfMachine:62,vermagic:'unit-release SMP'}]}));
+  const artifacts={primary:ko,ko,symvers,abi};instances.push({key:name+':',name,profile:null,files:'success',lifecycle:'success',artifacts,metadata:{linux:{kernelDir:f.kernel,release:'unit-release',arch:'um',symvers,symbolDependencies:name==='product'?['base:']:[]}}});edges.push({id:name,outputs:[ko,symvers,abi],status:'success'});
+ }
+ const result={requestId:'current-module-tree',status:'success',projectDir:f.root,buildRoot,instances,edges};let builds=0;
+ const core={paths:{projectDir:f.root,buildRoot},signal:new AbortController().signal,options:{},args:[],async withProjectLock(fn){return fn();},async build(refs,options){builds++;assert.deepEqual(refs,[{target:'product'}]);assert.equal(options.parameters.linux.kernelDir,f.kernel);assert.deepEqual(options.parameters.linux.extraSymbolsByTarget,{product:[]});return result;},log(){}};
+ let modules;
+ function job(){return testJob({id:'declared.tree',policy:{resultMode:'steps'},workflow:[defineStep({kind:'seed',phase:'build',execute(ctx){ctx.state.set('kernelOutput',f.kernel);ctx.state.set('module:cautest_kernel',{name:'cautest_kernel',symbols:path.join(f.root,'Module.symvers')});return {};}}),targetModuleStep({target:'product'},'product',{kernel:{},busybox:{}},[]),defineStep({kind:'inspect',phase:'collect',execute(ctx){modules=extraModuleArtifacts(ctx,['product','base']).map(item=>item.name);return {};}})]});}
+ const run=await withJmakeScope(core,()=>executeWorkflow(job(),{project:{configDir:f.root,resultDir:path.join(f.root,'results')}}));assert.equal(run.status,'SUCCESS',JSON.stringify(run));assert.deepEqual(modules,['base','product']);assert.equal(builds,1);assert.deepEqual(run.artifacts.filter(a=>a.kind==='kernel-module').map(a=>a.name),['base','product']);
+ const abi=instances.find(i=>i.name==='base').artifacts.abi;const value=JSON.parse(await readFile(abi,'utf8'));await writeFile(abi,JSON.stringify({...value,release:'wrong-kernel'}));
+ const rejected=await withJmakeScope(core,()=>executeWorkflow(job(),{project:{configDir:f.root,resultDir:path.join(f.root,'rejected')}}));assert.equal(rejected.status,'ERROR');assert.match(JSON.stringify(rejected),/context mismatch/);assert.equal(rejected.steps.at(-1).status,'SKIPPED');
+}));
