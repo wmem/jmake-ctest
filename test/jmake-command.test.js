@@ -8,6 +8,19 @@ async function jmake(p,args,expected=0){const result=await exec([process.execPat
 async function install(p){await jmake(p,['install','--json']);}
 const list=async p=>readdir(p).catch(()=>[]);
 
+test('安装后的默认环境表达式与 --env 一致，实际 run 只执行所选 Job',async t=>{
+ const p=await fixture(t,'default-env'),log=p+'/selected';
+ const body=[undefined,'a','b','c'].map(environment=>{const id=environment??'common';return `f.system({id:${JSON.stringify(id)},${environment===undefined?'':`environment:${JSON.stringify(environment)},`}steps:[{program:process.execPath,args:['-e',${JSON.stringify("require('fs').appendFileSync("+JSON.stringify(log)+","+JSON.stringify(id+'\n')+")")}]}]})`;}).join(',');
+ await config(p,body);const initial=await readFile(p+'/jmake.js','utf8');await writeFile(p+'/jmake.js',initial.replace('ctest={jobs:',"ctest={selection:{defaultEnvironment:'a|b'},jobs:"));await install(p);
+ for(const [args,wanted]of [[[],['common','a','b']],[['--env','c'],['common','c']]]) {
+  await writeFile(log,'');const result=await jmake(p,['ctest',...args,'--json']);assert.equal(JSON.parse(result.stdout).status,'SUCCESS');assert.deepEqual((await readFile(log,'utf8')).trim().split('\n'),wanted);
+ }
+ await writeFile(p+'/jmake.js',initial.replace('ctest={jobs:',"ctest={selection:{defaultEnvironment:'*'},jobs:"));
+ assert.deepEqual(JSON.parse((await jmake(p,['ctest','--list','--json'])).stdout).map(job=>job.id),['common','a','b','c']);
+ await writeFile(p+'/jmake.js',initial.replace('ctest={jobs:',"ctest={selection:{defaultEnvironment:'a||b'},jobs:"));
+ const invalid=await jmake(p,['ctest','--list','--env','a','--json'],3);assert.match(invalid.stderr,/selection.defaultEnvironment/);
+});
+
 test('CTest -j 和独立变量贯穿源码 Worker、静态 Target 及其外层 Ninja',{timeout:30000},async t=>{
  const p=await fixture(t,'jobs'),wrapper=p+'/cc.mjs',log=p+'/cc.log',trace=p+'/trace.jsonl';
  await writeFile(wrapper,`import fs from 'node:fs';import {spawnSync} from 'node:child_process';fs.appendFileSync(${JSON.stringify(log)},JSON.stringify({args:process.argv.slice(2),flags:process.env.MAKEFLAGS})+'\\n');const result=spawnSync('cc',process.argv.slice(2),{stdio:'inherit'});process.exit(result.status??1);`);

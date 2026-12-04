@@ -2,6 +2,7 @@ import { CautestError } from "../model/error.js";
 import { globMatcher } from "../pattern/glob.js";
 import type { TestJob, TestScope, TestSelectionPolicy } from "./schema/common.js";
 import { normalizeSelectionPolicy, testScopes, validateJobClassification } from "./define.js";
+import {alternatives, environmentSelection} from "./selection-expression.js";
 
 /** Job 分类选择；不会展开、修改或执行 Workflow，也不参与 Suite/Case 选择。 */
 export interface JobSelectionInput {
@@ -26,14 +27,6 @@ function strings(value: unknown, label: string): readonly string[] {
   return value as readonly string[];
 }
 
-/** 不拆逗号、不把 Tag 当 Glob，也不把未知环境名称扩大为全部环境。 */
-function alternatives(value: unknown, label: string): readonly string[] {
-  if (typeof value !== "string" || !value.trim()) fail(`${label} 必须是非空字符串`);
-  const parts = value.split("|");
-  if (parts.some(part => !part.trim())) fail(`${label} 的 | 两侧必须有值`);
-  return parts;
-}
-
 export function selectJobs(jobs: readonly TestJob[], input: JobSelectionInput = {}): readonly TestJob[] {
   if (typeof input !== "object" || input === null || Array.isArray(input)) fail("Job selection 必须是对象");
   const unknown = Object.keys(input).filter(field => !fields.has(field));
@@ -45,11 +38,7 @@ export function selectJobs(jobs: readonly TestJob[], input: JobSelectionInput = 
   const groups = strings(input.tags, "tags").map(value => alternatives(value, "--tags"));
   const policy = normalizeSelectionPolicy(input.policy);
   const configuredEnvironment = input.environment === undefined ? policy?.defaultEnvironment : input.environment;
-  const environments = configuredEnvironment === undefined ? [] : alternatives(configuredEnvironment, "--env");
-  if (environments.includes("*") && environments.length !== 1) fail("--env '*' 必须单独使用");
-  for (const name of environments) {
-    if (name !== "*" && (!/^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/u.test(name) || name.includes(".."))) fail(`--env 无效: ${name}`);
-  }
+  const environments = configuredEnvironment === undefined ? [] : environmentSelection(configuredEnvironment, input.environment === undefined ? "selection.defaultEnvironment" : "--env");
   const selected = new Set<string>();
   for (const job of jobs) validateJobClassification(job);
   return Object.freeze(jobs.filter(job => {

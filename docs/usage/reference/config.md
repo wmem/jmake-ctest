@@ -32,7 +32,7 @@ export default () => {}
 | 字段 | 类型和默认值 | 作用 |
 | --- | --- | --- |
 | `jobs` | Job 数组，或返回该数组的异步/同步 factory 函数 | Jmake 接入入口；普通 testConfig() 只接受数组 |
-| `selection.defaultEnvironment` | 可选环境名 | 未显式 --env 时的环境保护，见[选择规则](selection.md) |
+| `selection.defaultEnvironment` | 可选环境选择表达式，如 host、host\|uml 或 * | 未显式 --env 时使用；语法与 --env 相同，见[选择规则](selection.md) |
 | `defaults` | 可选对象 | 目录和超时默认项，见下表 |
 | `profiles` | 默认空数组；每项含 id、可选 reporters/env | --profile 选择运行环境变量和 Reporter；不等于产物构建 Profile |
 | `collectors` | 默认空数组，元素由 runCollector() 创建 | 所有选中 Job 后的收集，失败和取消后仍尝试，见[Workflow](../writing/workflow.md) |

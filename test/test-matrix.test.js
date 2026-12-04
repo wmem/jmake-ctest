@@ -27,10 +27,42 @@ test('环境 OR、全部环境与跨维 AND；合法但无对应实例的环境�
   assert.deepEqual(ids({selectors:['*'],environment:'board',scope:'regression',tags:['bbb','ccc']}),['board']);
 });
 
-test('默认环境必须是单值，旧集合与默认环境数组不再接受',()=>{
-  for(const selection of [null,[],{defaultEnvironment:[]},{defaultEnvironment:'*'},{defaultEnvironment:'host|board'},
+test('默认环境与 CLI 共用 OR 和全选语义，CLI 替换默认选择并保留范围和通用 Job',()=>{
+  for(const expression of ['host','host|board','board|host|host','*','unregistered']) {
+    const selection={defaultEnvironment:expression},config=testConfig({jobs,selection});
+    assert.equal(config.selection.defaultEnvironment,expression);
+    for(const filters of [{},{scope:'full'},{selectors:['board']},{selectors:['*'],scope:'regression',tags:['bbb','ccc']}]) {
+      assert.deepEqual(ids({...filters,policy:config.selection}),ids({...filters,environment:expression}),JSON.stringify({expression,filters}));
+    }
+    assert.deepEqual(ids({policy:selection,environment:'host'}),['common','host']);
+    assert.deepEqual(ids({policy:selection,environment:'board'}),['common','board']);
+    assert.deepEqual(ids({policy:selection,environment:'unregistered'}),['common']);
+  }
+  assert.deepEqual(ids({policy:{defaultEnvironment:'host|board|host'}}),['common','host','board']);
+  assert.deepEqual(ids({policy:{defaultEnvironment:'*'},scope:'full'}),['common','host','board','full']);
+});
+
+test('默认环境拒绝非法表达式、数组和旧集合；Job 环境仍是单个名称',()=>{
+  for(const selection of [null,[],{defaultEnvironment:[]},
     {defaultEnvironments:['host']},{collections:{smoke:[]}},{extra:true}]) {
     assert.throws(()=>testConfig({jobs,selection}),{code:'config_error'});
+  }
+  for(const expression of [null,1,'',' ','host|','|host','host||board','*|host','host|*','*|*','a*','a..b','host,board','host |board','a'.repeat(129)]) {
+    const selection={defaultEnvironment:expression};
+    assert.throws(()=>testConfig({jobs,selection}),{code:'config_error'},String(expression));
+    assert.throws(()=>selectJobs([],{policy:selection,environment:'host'}),{code:'config_error'},String(expression));
+    assert.throws(()=>selectJobs([],{environment:expression}),{code:'config_error'},String(expression));
+  }
+  for(const environment of ['host|board','*'])assert.throws(()=>make('invalid','regression',environment),{code:'config_error'});
+});
+
+test('默认环境表达式贯穿 list/plan/describe，CLI 选择覆盖默认值',async()=>{
+  for(const defaultEnvironment of ['host|board|host','*'])for(const command of ['list','plan','describe']) {
+    const loaded={...loadedConfig,config:testConfig({jobs,selection:{defaultEnvironment}})};
+    for(const [args,wanted]of [[[],['common','host','board']],[['--env','board'],['common','board']],[['--scope','full'],['common','host','board','full']]]) {
+      const stream=io();assert.equal(await runCli([command,...args,'--json'],stream.streams,{loadedConfig:loaded}),0,stream.output().stderr);
+      const result=JSON.parse(stream.output().stdout),selected=command==='describe'?result.jobs:result;assert.deepEqual(selected.map(job=>job.id),wanted);
+    }
   }
 });
 

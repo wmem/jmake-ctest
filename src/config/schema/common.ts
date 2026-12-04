@@ -375,7 +375,7 @@ export interface TestConfigInput {
 }
 
 export interface TestSelectionPolicy {
-  /** 无 --env 时使用的项目默认环境；未设置时只匹配未声明环境的 Job。 */
+  /** 无 --env 时的环境选择表达式；支持 a|b 或单独的 *。未设置时只匹配未声明环境的 Job。 */
   readonly defaultEnvironment?: string;
 }
 

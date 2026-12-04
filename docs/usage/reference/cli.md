@@ -11,7 +11,7 @@ jmake ctest run 'unit.*' --scope regression --tags 'fast|math' --tags portable
 jmake ctest plan 'driver.*' --env 'host|uml'
 ```
 
-未指定 ID 时默认范围为 regression；显式 ID/Glob 不施加隐式 scope，但不绕过默认环境。未声明环境的 Job 始终匹配，`--env '*'` 才选择全部环境。`run` 不执行 disabled Job；`--fail-fast` 在第一个失败 Job 后停止启动后续 Job。
+未指定 ID 时默认范围为 regression；显式 ID/Glob 不施加隐式 scope，但不绕过默认环境。默认 `selection.defaultEnvironment` 与 `--env` 使用相同的选择表达式，CLI 替换默认值；两者都可用单独的 `*` 选择全部环境。未声明环境的 Job 始终匹配。`run` 不执行 disabled Job；`--fail-fast` 在第一个失败 Job 后停止启动后续 Job。
 
 显式筛选没有选中任何 Job 时返回 4。无筛选的空 `list` 保留成功查询空清单的行为。
 

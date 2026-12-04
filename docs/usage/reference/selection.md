@@ -24,7 +24,7 @@ export const ctest = {
 }
 ```
 
-这里 `math` 没有声明环境，在任何环境中都可匹配；`board.spi` 仅在选择 `board` 或显式选择全部环境时匹配。环境名使用字母或数字开头，可包含字母、数字、点、下划线和连字符；`*` 保留给 CLI 全选，不是 Job 环境名。
+这里 `math` 没有声明环境，在任何环境中都可匹配；`board.spi` 仅在选择 `board` 或选择全部环境时匹配。环境名使用字母或数字开头，可包含字母、数字、点、下划线和连字符；`*` 保留给环境选择表达式的全选，不是 Job 环境名。
 
 ## CLI 的组合规则
 
@@ -50,6 +50,19 @@ jmake ctest --scope full --env '*'
 ## 默认环境与资源保护
 
 没有 `--env` 时使用 `ctest.selection.defaultEnvironment`。项目也没有默认环境时，只匹配未声明 `environment` 的通用 Job。Job ID/Glob、scope、tags 都不能绕过这个保护；指定硬件 Job 的 ID 仍需选中它的环境。
+
+`defaultEnvironment` 与 `--env` 使用同一套选择语法：单个名称、`a|b` 表示 OR，单独的 `*` 表示全部环境。CLI `--env` 替换整个默认表达式，不与默认值合并。例如默认同时选择 Host 和 UML：
+
+```js {% process=false %}
+export const ctest = {
+  selection: {defaultEnvironment: 'host|uml'},
+  jobs: factory => [/* 项目的 Job 声明 */]
+}
+```
+
+此时省略 `--env` 等价于 `--env 'host|uml'`；加上 `--env board` 则只选择 board 和通用 Job。默认表达式也可写为 `'*'`。空值、`a||b`、`*|a`、数组和非法环境名均报配置错误。每个 Job 的 `environment` 仍只能是单个环境名，不接受表达式；同一个 Job 即使被重复环境或 ID 命中，也最多执行一次。
+
+此前 `defaultEnvironment` 仅接受单个名称，现在放宽为上述字符串选择表达式；旧的数组字段 `defaultEnvironments` 仍不支持。未配置默认环境时的行为保持不变。
 
 ```sh {% process=false %}
 # 默认 host 环境下选不到 board Job，返回 4。
@@ -79,7 +92,7 @@ jmake ctest board.spi --env board
 | `level` 为 unit/component/integration/system；各 Factory 有不同默认值 | `scope` 为四级包含范围，统一默认 regression | 删除 `level`；需要保留 unit/driver 等描述时显式写入 tags |
 | Factory 自动生成类型 tags | 统一默认 `[]` | 依赖自动标签的筛选需为 Job 显式声明标签 |
 | `collections` 和 `selection.collections` 支持继承图 | 删除集合分类 | 根据执行目的改为 scope 或 tags，删除继承图 |
-| `testEnvironment`、多值 `defaultEnvironments` | `environment`、单值 `selection.defaultEnvironment` | 修改字段名，按当前执行环境选择单个默认值 |
+| `testEnvironment`、多值 `defaultEnvironments` | 单值 Job `environment`、字符串表达式 `selection.defaultEnvironment` | 修改字段名；默认值可写 `host`、`host|uml` 或 `*`，不再使用数组 |
 | 显式 ID/Glob 绕过默认环境；无配置时不限制环境 | ID/Glob 始终受默认环境保护；没有默认值时只匹配通用 Job | 运行专用环境需显式 `--env`，避免仅凭 ID 启动硬件 |
 | 显式环境排除未声明环境的 Job；未知环境名报错 | 未声明环境始终匹配；合法环境名无需注册 | 通用测试可以与各环境实例一同执行；无匹配实例并不等于非法参数 |
 | `--tag` 重复/逗号拆分，`--level/--collection/--environment` 可重复 | `--tags` OR/AND、单次 `--scope/--env` | 更新 CI 命令，管道表达式须用 Shell 引号包围 |

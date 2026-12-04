@@ -18,6 +18,7 @@ import { CautestError } from "../model/error.js";
 import { normalizeWorkflow } from "../workflow/step.js";
 import { jobOriginText } from "./provenance.js";
 import { isRunCollector } from "./collector.js";
+import {environmentSelection} from "./selection-expression.js";
 
 const TEST_JOB = Symbol.for("@cautest/config/test-job");
 const TEST_CONFIG = Symbol.for("@cautest/config/test-config");
@@ -220,7 +221,7 @@ export function normalizeSelectionPolicy(value: TestSelectionPolicy | undefined)
   if (value === undefined) return undefined;
   object(value, "selection");
   rejectUnknown(value, new Set(["defaultEnvironment"]), "selection");
-  if (value.defaultEnvironment !== undefined) safeIdentity(value.defaultEnvironment, "selection.defaultEnvironment");
+  if (value.defaultEnvironment !== undefined) environmentSelection(value.defaultEnvironment, "selection.defaultEnvironment");
   return Object.freeze({...value});
 }
 

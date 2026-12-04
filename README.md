@@ -59,6 +59,8 @@ jmake ctest math --reporter json --reporter junit --reporter html --json
 
 分类只使用 scope、tags、environment。默认执行 regression 及更小范围；显式 Job ID 不受隐式 scope 限制，但仍受环境保护。未声明 environment 的 Job 通用于各环境；没有默认环境时，仅选择这类 Job。
 
+`selection.defaultEnvironment` 与 `--env` 使用相同的选择语法，可写 `'host'`、`'host|uml'` 或 `'*'`；显式 `--env` 替换默认选择。每个 Job 的 `environment` 仍是单个名称。
+
 `--tags 'aaa|bbb' --tags ccc` 表示标签的 `(aaa OR bbb) AND ccc`。常见命令如下：
 
 ```sh
