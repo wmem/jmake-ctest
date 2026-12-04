@@ -41,7 +41,7 @@ export function driverAbiCTestJob(input: DriverAbiCTestJobInput): TestJob {
     kind: "kernelModuleBuild", name: "cautest_probe", phase: "build", details: { builtIn: true, sourceDir: "assets/cautest-c/kernel/cautest-probe", output: "cautest_probe.ko" },
     async execute(context) {
       const kernelOutput = context.state.get("kernelOutput"); if (typeof kernelOutput !== "string") throw new CautestError("Driver Kernel Output 不存在", { code: "build_error" });
-      const artifact = await buildIsolatedKernelModule({ module: { name: "cautest_probe", sourceDir: "kernel/cautest-probe", sandboxRoot: ".", output: "cautest_probe.ko", makeVariables: { CONFIG_CAUTEST: "y" } }, kernelOutput, configDir: kitRoot, cacheDir: path.join(context.project.cacheDir, "kernel-modules"), workDir: path.join(context.project.workDir, "kernel-modules"), arch: environment.kernel.arch ?? "um", ...(environment.kernel.crossCompile === undefined ? {} : { crossCompile: environment.kernel.crossCompile }), env: context.job.env, signal: context.signal, output: context.output });
+      const artifact = await buildIsolatedKernelModule({ projectDir: context.project.configDir, module: { name: "cautest_probe", sourceDir: "kernel/cautest-probe", sandboxRoot: ".", output: "cautest_probe.ko", makeVariables: { CONFIG_CAUTEST: "y" } }, kernelOutput, configDir: kitRoot, cacheDir: path.join(context.project.cacheDir, "kernel-modules"), workDir: path.join(context.project.workDir, "kernel-modules"), arch: environment.kernel.arch ?? "um", ...(environment.kernel.crossCompile === undefined ? {} : { crossCompile: environment.kernel.crossCompile }), env: context.job.env, signal: context.signal, output: context.output });
       context.state.set("module:cautest_probe", artifact); publishModule(context, artifact); return { diagnostics: [{ code: artifact.cacheHit ? "cache_hit" : "cache_miss", message: artifact.module }] };
     },
   })];
@@ -51,7 +51,7 @@ export function driverAbiCTestJob(input: DriverAbiCTestJobInput): TestJob {
       const kernelOutput = context.state.get("kernelOutput");
       if (typeof kernelOutput !== "string") throw new CautestError("Driver Kernel Output 不存在", { code: "build_error" });
       const dependencies = [...(input.probe === undefined ? [] : ["cautest_probe"]), ...(driver.extraModules ?? [])].map((dependency) => { const artifact = context.state.get(`module:${dependency}`) as KernelModuleArtifact | undefined; if (artifact === undefined) throw new CautestError(`Driver Module 依赖尚未构建: ${dependency}`, { code: "config_error" }); return artifact.symbols; });
-      const artifact = await buildIsolatedKernelModule({
+      const artifact = await buildIsolatedKernelModule({ projectDir: context.project.configDir,
         module: { ...driver, makeVariables: { ...(input.probe === undefined ? {} : { CONFIG_CAUTEST: "y", CAUTEST_C_ROOT: kitRoot }), ...driver.makeVariables, ...input.probe?.makeVariables } }, kernelOutput,
         configDir: context.project.configDir, cacheDir: path.join(context.project.cacheDir, "kernel-modules"), workDir: path.join(context.project.workDir, "kernel-modules"),
         arch: environment.kernel.arch ?? "um", ...(environment.kernel.crossCompile === undefined ? {} : { crossCompile: environment.kernel.crossCompile }),

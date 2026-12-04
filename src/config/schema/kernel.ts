@@ -40,7 +40,7 @@ export interface LinuxKernelBuildInput {
   /** 是否准备外部 Module 所需的 Symbols。@defaultValue true */
   readonly prepareModules?: boolean;
 
-  /** Make 并行度。@defaultValue 4 */
+  /** Make 并行度；默认 JMAKE_CTEST_JOBS 或全部可用 CPU。 */
   readonly jobs?: number;
 
   /** 追加到 Make 命令的参数。 */
@@ -72,7 +72,7 @@ export interface BusyBoxBuildInput {
   /** Make 命令。@defaultValue "make" */
   readonly make?: string;
 
-  /** Make 并行度。@defaultValue 4 */
+  /** Make 并行度；默认 JMAKE_CTEST_JOBS 或全部可用 CPU。 */
   readonly jobs?: number;
 
   /** 追加到 Make 命令的参数。 */
@@ -105,7 +105,7 @@ export interface KernelModuleDefaultsInput {
   /** Module Make 默认命令。@defaultValue "make" */
   readonly make?: string;
 
-  /** Module Make 默认并行度。@defaultValue 4 */
+  /** Module Make 默认并行度；省略时使用 JMAKE_CTEST_JOBS 或全部可用 CPU。 */
   readonly jobs?: number;
 
   /** Cautest Kernel Runtime 与自动生成 Test Module 的 Build Step 默认超时，单位毫秒。 */

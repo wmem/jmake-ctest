@@ -20,6 +20,7 @@ clean 在工程共锁内清理配置的测试目录，不删除 Core 所有权�
 
 | 对象 | 选项与规则 |
 | --- | --- |
+| 构建并行度 | `-j8`、`-j 8` 或 `--jobs 8`，覆盖本次 CTest 全部内置编译，规则见下文 |
 | Job | 位置参数是 ID/Glob；`--scope`、`--env` 只能指定一次，`--tags` 可重复，组合规则见[选择参考](reference/selection.md) |
 | Reporter | `--reporter` 可重复，支持 json/junit/html/console；显式值可覆盖 Job profile 的默认 Reporter |
 | 运行配置与目录 | `--profile` 选择测试配置，`--output-dir` 覆盖结果根 |
@@ -31,6 +32,26 @@ clean 在工程共锁内清理配置的测试目录，不删除 Core 所有权�
 Suite/Case/parameter 按 CTP 目录身份和匹配规则选择；显式空选择返回 4。运行超时不延长构建步骤预算，准确参数与 Direct Session 细节见[命令参考](reference/cli.md)。
 
 process 的 `--target` 是 Core 目标引用，`--role` 默认为 executable；先完成本次完整构建并检查协议身份。attach 使用 `--socket`，serial 使用 `--device/--baud`，外部端点可给 `--build-id`。普通 API `executeDirectSession`/process transport 可用于显式诊断。
+
+## 构建并行度
+
+CTest 的 Native C、MCU 内置模拟固件、UML Guest/Agent、内核、BusyBox 和内核模块编译均默认使用当前进程全部可用 CPU（Node `availableParallelism()`）。通过 Core 构建的产品 Target 也使用 CTest 的并行度。可临时覆盖本次命令：
+
+```sh
+jmake ctest -j8
+JMAKE_CTEST_JOBS=4 jmake ctest
+```
+
+也可在所选工程根 `.env` 配置：
+
+```dotenv
+JMAKE_JOBS=8
+JMAKE_CTEST_JOBS=4
+```
+
+前者用于普通 `jmake build` 和 Linux 模块构建，后者用于 CTest 编译，两者互不回退。CTest 内置构建器按本次 `-j/--jobs`、已有构建器局部 `jobs`、进程环境 `JMAKE_CTEST_JOBS`、工程 `.env`、自动检测的顺序选择。引用 Core Target 时，CTest 将有效并行度作为该构建请求的 `BuildOptions.jobs` 传入，同时覆盖它的外层 Ninja 和 Linux 内部 Make。
+
+值必须是正安全整数，空值及非法值报错；`-P` 以所选工程根读取 `.env`，不修改全局进程环境。并行度控制编译，不改变 Job、Workflow Step 或设备操作的顺序，也不限制嵌套总并发。MCU 自定义固件编译命令通过子进程环境的 `JMAKE_CTEST_JOBS` 接收当前有效值；命令自行将该值转换为对应工具的参数。
 
 ## 退出码
 

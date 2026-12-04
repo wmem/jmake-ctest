@@ -1,3 +1,4 @@
+import {ctestBuildJobs} from '../build/jobs.js';
 import path from 'node:path';
 import {withBuildOutput} from './build-output.js';
 import {signCurrentReceipt} from './scope.js';
@@ -63,8 +64,8 @@ export class JmakeBuildProvider implements BuildProvider {
   step.signal.throwIfAborted();this.context.signal.throwIfAborted();const normalized=normalizeArtifact(ref),key=stableSerialize([ref.target,normalized.profile===undefined?'@default':normalized.profile,options?.parameters??null]);const env=stableSerialize(step.job.env),previous=this.#environments.get(key);
   if(previous!==undefined&&previous!==env)fail('Conflicting build environment in one CTest batch; use explicit target profiles');this.#environments.set(key,env);
   let pending=options?.parameters?undefined:this.#builds.get(key);if(!pending){pending=this.context.withProjectLock(async()=>{
-   const signal=AbortSignal.any([this.context.signal,step.signal]);let result:JmakeBuildResult;
-   try{result=await withBuildOutput(step,ref.target,onOutput=>this.context.build([normalized.ref],{signal,onOutput,...(options?.parameters?{parameters:options.parameters}:{})}));}catch(cause){const result=(cause as {result?:unknown})?.result;throw new CautestError('Current Jmake build failed for '+ref.target+': '+(cause instanceof Error?cause.message:String(cause)),{code:'build_error',cause,details:{result,cause:serializeError(cause)}});}
+   const signal=AbortSignal.any([this.context.signal,step.signal]),jobs=await ctestBuildJobs(step.project.configDir??this.context.paths.projectDir);let result:JmakeBuildResult;
+   try{result=await withBuildOutput(step,ref.target,onOutput=>this.context.build([normalized.ref],{signal,onOutput,jobs,...(options?.parameters?{parameters:options.parameters}:{})}));}catch(cause){const result=(cause as {result?:unknown})?.result;throw new CautestError('Current Jmake build failed for '+ref.target+': '+(cause instanceof Error?cause.message:String(cause)),{code:'build_error',cause,details:{result,cause:serializeError(cause)}});}
    signal.throwIfAborted();const receipt=await receiptFor(result,ref,this.context);signal.throwIfAborted();return {receipt,result};
   });if(!options?.parameters)this.#builds.set(key,pending);}
   const built=await pending,{receipt}=built;step.signal.throwIfAborted();this.context.signal.throwIfAborted();await resolveArtifact(receipt,{...ref,output:normalized.role},undefined,false);

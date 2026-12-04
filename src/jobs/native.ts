@@ -202,7 +202,7 @@ export function nativeCTestJob(input: NativeCTestJobInput): TestJob {
         await writeChanged(registry, registrySource(suites));
         await writeChanged(entry, entrySource(buildId, build.workspaceSize ?? 65_536, effectiveRun.caseTimeoutMs ?? 1_000));
         const flags = ["-std=c99", "-Wall", "-Wextra", `-I${path.join(kitRoot, "include")}`, `-I${path.join(kitRoot, "platform/posix")}`, `-I${path.join(kitRoot, "target/posix")}`, ...includeDirs.map(directory => `-I${directory}`), ...Object.entries(build.defines ?? {}).map(([name, value]) => defineArgument(name, value)), ...(input.coverage === undefined ? [] : ["--coverage", "-DCAUTEST_GCOV=1"]), ...(build.cflags ?? [])];
-        const hit = await compileC({compiler, sources: [...expandedTests, ...expandedSources].map(file => path.join(project, file)).concat([registry, entry], kitSources.map(file => path.join(kitRoot, file))),
+        const hit = await compileC({projectDir: context.project.configDir, compiler, sources: [...expandedTests, ...expandedSources].map(file => path.join(project, file)).concat([registry, entry], kitSources.map(file => path.join(kitRoot, file))),
           directory: cacheDir, output: targetPath, cflags: flags, ldflags: build.ldflags ?? [], dependencies: expandedHeaders.map(file => path.join(project, file)),
           env: environment, signal: context.signal, onOutput: context.output, rebuild: !cacheEnabled});
         await chmod(targetPath, 0o755);

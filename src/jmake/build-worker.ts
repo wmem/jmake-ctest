@@ -9,6 +9,7 @@ import {EventRecorder} from '../workflow/events.js';
 import {withBuildTransaction} from './transaction.js';
 import {fileState,writeChanged} from '../cache/file-state.js';
 import {serializeError} from '../model/error.js';
+import {withCTestJobs} from '../build/jobs.js';
 async function atomic(file:string,text:string){await mkdir(path.dirname(file),{recursive:true});const temp=file+'.tmp-'+process.pid;await writeFile(temp,text);await rename(temp,file);}
 async function publishCopy(source:string,target:string,root:string){
  const record=path.join(root,'.publication.json'),states=decode(await readFile(record,'utf8').catch(()=>'{}'));const input=await fileState(source),current=await fileState(target).catch(()=>undefined),old=states[target];
@@ -21,7 +22,7 @@ async function run(manifest:ActionManifest){
  const signal=new AbortController().signal,events=new EventRecorder(),deferred:Array<()=>unknown|Promise<unknown>>=[];const before=new Set(artifacts.list().map(item=>item.kind+':'+item.name));
  const log=manifest.outputs.log!;await writeFile(log,'');let logQueue=Promise.resolve();
  const context={job:{...job,env:manifest.jobEnv},signal,state,artifacts,project:manifest.project,resources:new ResourceStore(job.id),results:new ResultRecorder(),events,...(manifest.cTestRun?{cTestRun:manifest.cTestRun}:{}),defer:(callback:()=>unknown|Promise<unknown>)=>deferred.push(callback),output:(channel:'stdout'|'stderr',text:string)=>{process.stderr.write(text);logQueue=logQueue.then(()=>appendFile(log,'['+channel+'] '+text));}};
- let result;try{result=await withBuildTransaction(path.join(manifest.root,'.inflight.json'),manifest.allowedRoots,signal,async()=>stepExecutor(step)(context));}catch(error){await logQueue;await appendFile(log,JSON.stringify(serializeError(error))+'\n');throw error;}finally{await logQueue;for(const callback of deferred.reverse())await callback();}
+ let result;try{result=await withCTestJobs(manifest.jobs,()=>withBuildTransaction(path.join(manifest.root,'.inflight.json'),manifest.allowedRoots,signal,async()=>stepExecutor(step)(context)));}catch(error){await logQueue;await appendFile(log,JSON.stringify(serializeError(error))+'\n');throw error;}finally{await logQueue;for(const callback of deferred.reverse())await callback();}
  const added=artifacts.list().filter(item=>!before.has(item.kind+':'+item.name));const expected=manifest.outputs;let selected=added.find(item=>item.kind===(step.kind==='nativeCompile'?'native-test':step.kind==='kernelBuild'?'uml-kernel':step.kind==='busyboxBuild'?'busybox':['kernelModuleBuild','generatedKernelTestModule'].includes(step.kind)?'kernel-module':['driverGuestCTestBuild','umlGuestProgramBuild'].includes(step.kind)?'guest-program':step.kind==='umlRootfsBuild'?'uml-image':step.kind==='mcuFirmwareBuild'?'mcu-firmware':'kernel-context'));
  if(!selected)throw Error('Original build Step did not publish its required artifact: '+step.kind);
  const original=selected.path;await publishCopy(original,expected.primary!,manifest.root);

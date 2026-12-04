@@ -5,6 +5,7 @@ import path from "node:path";
 import test from "node:test";
 import {spawnSync} from "node:child_process";
 import {fileURLToPath} from "node:url";
+import { withCTestJobs } from '../dist/build/jobs.js';
 import { buildKernel } from "../dist/jobs/kernel.js";
 import { buildBusyBox } from "../dist/uml/runtime.js";
 
@@ -67,11 +68,11 @@ if (target === "busybox") write(path.join(output, "busybox"), readFileSync(path.
   const linuxBefore = await tree(linux);
   const busyboxBefore = await tree(busybox);
 
-  async function build(project, profile, sources = {kernel:linux,busybox}) {
+  async function build(project, profile, sources = {kernel:linux,busybox}, jobs) {
     const log = path.join(project, "make.log");
     await writeFile(log, "");
     const ctx = context(project, profile === undefined ? {} : { CAUTEST_PROFILE_ENV: profile });
-    const environment = { kernel: { sourceDir: sources.kernel, make, makeArgs: ["HOST_MARKER=kept"], env: { CAUTEST_FAKE_MAKE_LOG: log } }, busybox: { sourceDir: sources.busybox, make, makeArgs: ["HOST_MARKER=kept"], env: { CAUTEST_FAKE_MAKE_LOG: log } } };
+    const environment = { kernel: { ...(jobs===undefined?{}:{jobs}), sourceDir: sources.kernel, make, makeArgs: ["HOST_MARKER=kept"], env: { CAUTEST_FAKE_MAKE_LOG: log } }, busybox: { ...(jobs===undefined?{}:{jobs}), sourceDir: sources.busybox, make, makeArgs: ["HOST_MARKER=kept"], env: { CAUTEST_FAKE_MAKE_LOG: log } } };
     const [kernelArtifact, busyboxArtifact] = await Promise.all([buildKernel(environment, ctx, "fixture"), buildBusyBox(environment.busybox, ctx)]);
     return { kernelArtifact, busyboxArtifact, calls: (await readFile(log, "utf8")).trim().split("\n").filter(Boolean).map(JSON.parse) };
   }
@@ -87,6 +88,14 @@ if (target === "busybox") write(path.join(output, "busybox"), readFileSync(path.
   assert.deepEqual(await tree(linux), linuxBefore);
   assert.deepEqual(await tree(busybox), busyboxBefore);
 
+  const previousJobs=process.env.JMAKE_CTEST_JOBS;delete process.env.JMAKE_CTEST_JOBS;t.after(()=>{if(previousJobs===undefined)delete process.env.JMAKE_CTEST_JOBS;else process.env.JMAKE_CTEST_JOBS=previousJobs;});
+  const scheduled=result=>result.calls.filter(call=>['linux','modules','busybox'].includes(call.target));
+  assert(scheduled(await build(projectA)).every(call=>call.args.includes('-j'+os.availableParallelism())));
+  await writeFile(path.join(projectA,'.env'),'JMAKE_CTEST_JOBS=3\n');assert(scheduled(await build(projectA)).every(call=>call.args.includes('-j3')));
+  process.env.JMAKE_CTEST_JOBS='5';assert(scheduled(await build(projectA)).every(call=>call.args.includes('-j5')));
+  assert(scheduled(await build(projectA,undefined,undefined,2)).every(call=>call.args.includes('-j2')));
+  assert(scheduled(await withCTestJobs(4,()=>build(projectA,undefined,undefined,2))).every(call=>call.args.includes('-j4')));
+  delete process.env.JMAKE_CTEST_JOBS;
   const hit = await build(projectA);
   assert.equal(hit.kernelArtifact.cacheHit, true);
   assert.equal(hit.busyboxArtifact.cacheHit, true);
@@ -157,10 +166,10 @@ export const ctest={jobs:factory=>{
  const original=factory.kernel({id:'environment',kernelEnvironment: environment,tests:['unused.c'],env:{CAUTEST_FAKE_MAKE_LOG:${JSON.stringify(path.join(projectB,'cli-make.log'))}}});
  return [factory.testJob({id:'environment-build',scope: 'regression',env:{CAUTEST_FAKE_MAKE_LOG:${JSON.stringify(path.join(projectB,'cli-make.log'))}},policy:{resultMode:'steps'},workflow:original.workflow.slice(0,2)})];
 }};`);
-    for(const args of [['install'],['ctest','environment-build','--json']]){
-      const result=spawnSync(process.execPath,[cli,'-P',projectB,...args],{cwd:root,encoding:'utf8'});
+    for(const args of [['install'],['ctest','environment-build','-j2','--json']]){
+      const result=spawnSync(process.execPath,[cli,'-P',projectB,...args],{cwd:root,env:{...process.env,JMAKE_JOBS:'invalid',JMAKE_CTEST_JOBS:'invalid'},encoding:'utf8'});
       assert.equal(result.status,0,result.stdout+result.stderr);
-      if(args[0]==='ctest')assert.equal(JSON.parse(result.stdout).status,'SUCCESS');
+      if(args[0]==='ctest'){assert.equal(JSON.parse(result.stdout).status,'SUCCESS');const calls=(await readFile(path.join(projectB,'cli-make.log'),'utf8')).trim().split('\n').map(JSON.parse);assert(scheduled({calls}).every(call=>call.args.includes('-j2')));}
     }
   } finally {
     if(originalKernel===undefined)delete process.env.JMAKE_CTEST_KERNEL_SRC;else process.env.JMAKE_CTEST_KERNEL_SRC=originalKernel;

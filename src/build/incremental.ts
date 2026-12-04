@@ -5,6 +5,7 @@ import {mkdir, stat, rm} from "node:fs/promises";
 import {fileState, writeChanged} from "../cache/file-state.js";
 import {CautestError} from "../model/error.js";
 import {runCommand} from "../runtime/process.js";
+import {ctestBuildJobs} from "./jobs.js";
 
 function shell(value: string): string { return `'${value.replaceAll("'", "'\\''")}'`; }
 function makePath(value: string): string {
@@ -16,12 +17,14 @@ function command(args: readonly string[]): string { return args.map(shell).join(
 /** 编译器生成真实头文件依赖，Make 负责时间戳与增量；Cautest 不扫描 include 目录。 */
 export async function compileC(input: {
   compiler: string; sources: readonly string[]; directory: string; output: string;
+  projectDir?: string; jobs?: number;
   cflags?: readonly string[]; ldflags?: readonly string[]; dependencies?: readonly string[];
   env: NodeJS.ProcessEnv; signal: AbortSignal;
   onOutput?: (channel: "stdout" | "stderr", text: string) => void;
   rebuild?: boolean;
   relink?: boolean;
 }): Promise<boolean> {
+  const jobs = await ctestBuildJobs(input.projectDir ?? input.directory, input.jobs);
   const directory = path.resolve(input.directory), output = path.resolve(input.output);
   await noteWriteRoot(directory);await noteWriteFile(output);
   await mkdir(directory, {recursive: true}); await mkdir(path.dirname(output), {recursive: true});
@@ -50,7 +53,7 @@ export async function compileC(input: {
     }
   }
   // 缺失覆盖率注记或禁用缓存时仍走同一条 Make 构建路径。
-  const result = await runCommand({program: "make", args: ["--no-print-directory", ...(input.rebuild ? ["-B"] : []), ...(input.relink ? ["CAUTEST_RELINK=force-link"] : []), "all"], cwd: directory,
+  const result = await runCommand({program: "make", args: ["--no-print-directory", `-j${jobs}`, ...(input.rebuild ? ["-B"] : []), ...(input.relink ? ["CAUTEST_RELINK=force-link"] : []), "all"], cwd: directory,
     env: input.env, signal: input.signal, ...(input.onOutput ? {onOutput: input.onOutput} : {})});
   if (result.exitCode !== 0) {
     // 不保留失败链接可能留下的目标；本轮绝不运行上一次输出。

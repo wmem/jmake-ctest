@@ -126,9 +126,9 @@ jmake ctest component.kernel-counter
 | 配置 | 常用字段、默认值和作用 |
 | --- | --- |
 | `kernelEnvironment` | 必填，由 factory.umlKernelEnvironment() 创建，包含 kernel、busybox 及可选的下列配置 |
-| `kernel` | sourceDir 或 preparedOutput；arch 默认 um，make 默认 make，configTarget 默认 x86_64_defconfig，target 默认 linux，prepareModules 默认 true，jobs 默认 4；可设 configFragments、makeArgs、env、cache、timeoutMs |
-| `busybox` | sourceDir 或 preparedBinary；static 默认 true，make 默认 make，jobs 默认 4；可设 configFragments、makeArgs、env、cache、timeoutMs |
-| `moduleDefaults` | 自动 Test Module 和 CTest Kernel Runtime 的公共 headers/includeDirs/defines/cflags，以及 make/jobs/cache/timeoutMs；jobs 默认 4 |
+| `kernel` | sourceDir 或 preparedOutput；arch 默认 um，make 默认 make，configTarget 默认 x86_64_defconfig，target 默认 linux，prepareModules 默认 true，jobs 默认 JMAKE_CTEST_JOBS 或全部可用 CPU；可设 configFragments、makeArgs、env、cache、timeoutMs |
+| `busybox` | sourceDir 或 preparedBinary；static 默认 true，make 默认 make，jobs 默认 JMAKE_CTEST_JOBS 或全部可用 CPU；可设 configFragments、makeArgs、env、cache、timeoutMs |
+| `moduleDefaults` | 自动 Test Module 和 CTest Kernel Runtime 的公共 headers/includeDirs/defines/cflags，以及 make/jobs/cache/timeoutMs；jobs 默认 JMAKE_CTEST_JOBS 或全部可用 CPU |
 | `runtime` | maxRegistries 默认 16，eventCapacity 默认 128，workspaceSize 默认 16384 字节 |
 | `rootfs` | overlays 数组及 cpio（默认 cpio）、cache、timeoutMs |
 | `machine` | UML memory 字符串、kernelArgs，以及 readyTimeoutMs/startTimeoutMs/collectTimeoutMs |
@@ -137,7 +137,7 @@ jmake ctest component.kernel-counter
 | `extraModules` | 按装载顺序声明 Jmake Target 引用或已有 Makefile 模块，详见下文 |
 | `run` | C Test 选择、超时和 suitePolicy，见[公共运行参数](../reference/config.md#公共-c-test-运行参数) |
 
-上述 timeoutMs 字段均为毫秒，只约束各自 Step；jobs 是该构建器内部并行度，不是修改 Core 的公开默认值。显式 sourceDir 空字符串会报错；源码未配置时，在需要构建对应产物的阶段提示 JMAKE_CTEST_KERNEL_SRC 或 JMAKE_CTEST_BUSYBOX_SRC。
+上述 timeoutMs 字段均为毫秒，只约束各自 Step；jobs 是该构建器内部并行度，本次 `jmake ctest -jN` 优先覆盖。统一环境配置与默认值见[构建并行度](../commands.md#构建并行度)。显式 sourceDir 空字符串会报错；源码未配置时，在需要构建对应产物的阶段提示 JMAKE_CTEST_KERNEL_SRC 或 JMAKE_CTEST_BUSYBOX_SRC。
 
 自动生成测试模块并复用独立产品模块时，用下文的 extraModules 目标引用；整个测试模块已经是现成 Target 时，仍使用 artifact 形式。两者都校验当前构建成功状态和匹配的内核 ABI，见[构建交接](../build-provider.md)和[产物角色](../reference/kernel-driver-artifacts.md)。
 
@@ -147,7 +147,7 @@ jmake ctest component.kernel-counter
 
 ```js
 export const install = {
-  modules: {'@wmem/jmake-ctest': process.env.JMAKE_CTEST_PACKAGE ?? '0.3.1'}
+  modules: {'@wmem/jmake-ctest': process.env.JMAKE_CTEST_PACKAGE ?? '0.4.0'}
 }
 export default async ({use, target}) => {
   const {kernelModule} = await use('@jmake/linux')
@@ -181,7 +181,7 @@ export const ctest = {
 
 目标引用在父 Jmake 执行器中构建，单纯 list/plan 不构建或启动 UML。需要前置依赖的模块放在前面；名称不能重复或占用 Runtime/测试模块名称。目标引用的状态名由 target 和 profile 生成，Makefile 模块用自己的 name。
 
-构建请求通过 `parameters.linux` 提供内核路径、架构、交叉前缀和额外符号表，不修改全局环境。请求内核优先于目标声明中的 kernelDir；没有请求时，普通 `jmake build cmoe` 仍需目标自己配置实际内核。目标的 jobs/编译配置继续由目标控制，moduleDefaults 不覆盖它们。
+构建请求通过 `parameters.linux` 提供内核路径、架构、交叉前缀和额外符号表，不修改全局环境。请求内核优先于目标声明中的 kernelDir；没有请求时，普通 `jmake build cmoe` 仍需目标自己配置实际内核。目标的编译配置继续由目标控制，moduleDefaults 不覆盖它们；并行度由 CTest 作为本次 Core 构建请求的 jobs 传入，使用 `-j`、JMAKE_CTEST_JOBS 或全部可用 CPU。
 
 当前目标桥接适用于 Linux x86_64 上的原生 64-bit UML。错内核 ABI、缺失符号、构建或 after 失败会阻止 Rootfs 和执行；文件存在不能替代本次请求成功。跨架构和真实宿主加载不由这条链路提供。
 

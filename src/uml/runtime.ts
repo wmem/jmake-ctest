@@ -1,5 +1,6 @@
 import {runCompiler} from '../build/compiler-command.js';
 import {sourceDirectory} from "./source-directory.js";
+import {ctestBuildJobs} from "../build/jobs.js";
 import {assertCurrentProduct} from '../jmake/scope.js';
 import {withBuildLock} from "../cache/build-lock.js";
 import {ownedProcessStop} from "../runtime/owned-process.js";
@@ -89,6 +90,7 @@ export async function buildBusyBox(input: BusyBoxBuildInput, context: StepExecut
     const offset=Number(bytes.readBigUInt64LE(32)),size=bytes.readUInt16LE(54),count=bytes.readUInt16LE(56);if(!Number.isSafeInteger(offset)||offset<0||size<56||offset+size*count>bytes.length)throw new CautestError("Invalid prepared BusyBox ELF headers",{code:"build_error"});for(let i=0;i<count;i++)if(bytes.readUInt32LE(offset+i*size)===3)throw new CautestError("Prepared BusyBox must be statically linked",{code:"build_error"});return {path:binary,buildId:`prepared-busybox-${bytes.length}-${(await fileState(binary)).mtimeNs}`,cacheHit:true};
   }
   const source = await sourceDirectory(input.sourceDir, "JMAKE_CTEST_BUSYBOX_SRC", context.project.configDir);
+  const jobs = await ctestBuildJobs(context.project.configDir, input.jobs);
   const fragments = input.configFragments === undefined ? [] : await expandFilePatterns(input.configFragments, { baseDir: context.project.configDir, label: "busybox.configFragments" });
   const make = input.make ?? "make";
   const buildEnvironment = effectiveEnvironment(context, input.env);
@@ -123,7 +125,7 @@ export async function buildBusyBox(input: BusyBoxBuildInput, context: StepExecut
     const fragmentText = (await Promise.all(fragments.map((item) => readFile(path.join(context.project.configDir, item), "utf8")))).join("\n");
     const configPath = path.join(output, ".config");
     if (configure) await writeChanged(configPath, mergeConfigText(await readFile(configPath, "utf8"), defaults + fragmentText));
-    for (const args of [...(configure ? [[...base, "silentoldconfig"]] : []), [...base, `-j${input.jobs ?? 4}`, "busybox"]]) {
+    for (const args of [...(configure ? [[...base, "silentoldconfig"]] : []), [...base, `-j${jobs}`, "busybox"]]) {
       const result = await runCommand({ program: make, args, cwd: context.project.configDir, env: buildEnvironment, signal: context.signal, onOutput: context.output });
       if (result.exitCode !== 0) throw new CautestError(`BusyBox 构建失败 (exit ${result.exitCode})`, { code: "build_error" });
     }
@@ -142,7 +144,7 @@ async function buildAgent(context: StepExecutionContext): Promise<GuestProgramAr
   const directory = path.join(context.project.cacheDir, "uml-agent", key);
   const target = path.join(directory, "agent");
   return await withBuildLock(directory, context.signal, async () => {
-    const cacheHit = await compileC({compiler, directory, output: target, sources: [source],
+    const cacheHit = await compileC({projectDir: context.project.configDir, compiler, directory, output: target, sources: [source],
       cflags: ["-O2", "-std=c99", "-Wall", "-Wextra", "-static", `-I${path.join(kitRoot, "include")}`, `-I${path.join(kitRoot, "platform/linux-kernel/include")}`],
       env: environment, signal: context.signal, onOutput: context.output});
     await chmod(target, 0o755);
@@ -184,7 +186,7 @@ export async function buildGuestProgram(input: UmlGuestProgramInput, context: St
     if (!cacheEnabled) await rm(directory, {recursive: true, force: true});
     const includes = [...new Set([...(input.includeDirs ?? []).map(item => path.resolve(context.project.configDir, item)), ...headers.map(item => path.dirname(path.join(context.project.configDir, item)))])];
     const definitions = Object.entries(input.defines ?? {}).map(([name, value]) => `-D${name}${value === null ? "" : `=${value === true ? 1 : value === false ? 0 : value}`}`);
-    const cacheHit = await compileC({compiler, directory, output: target, sources: sources.map(item => path.join(context.project.configDir, item)),
+    const cacheHit = await compileC({projectDir: context.project.configDir, compiler, directory, output: target, sources: sources.map(item => path.join(context.project.configDir, item)),
       cflags: ["-std=c99", "-Wall", "-Wextra", ...(input.static === false ? [] : ["-static"]), ...includes.map(item => `-I${item}`), ...definitions, ...(input.cflags ?? [])],
       ldflags: input.ldflags ?? [], dependencies: headers.map(item => path.join(context.project.configDir, item)), env: environment, signal: context.signal, onOutput: context.output, rebuild: !cacheEnabled});
     await chmod(target, 0o755);
@@ -239,7 +241,7 @@ export async function buildDriverGuestCTest(jobId: string, input: DriverGuestCTe
     await Promise.all([writeChanged(registry, registrySource(suites)), writeChanged(entry, entrySource(buildId))]);
     const includes = [...new Set([...(input.includeDirs ?? []).map((item) => path.resolve(context.project.configDir, item)), ...headers.map((item) => path.dirname(path.join(context.project.configDir, item)))])];
     const definitions = Object.entries(input.defines ?? {}).map(([name, value]) => `-D${name}${value === null ? "" : `=${value === true ? 1 : value === false ? 0 : value}`}`);
-    const cacheHit = await compileC({compiler, directory, output: target,
+    const cacheHit = await compileC({projectDir: context.project.configDir, compiler, directory, output: target,
       sources: [...tests, ...sources].map(item => path.join(context.project.configDir, item)).concat([registry, entry], kitSources),
       cflags: ["-std=c99", "-Wall", "-Wextra", ...(input.static === false ? [] : ["-static"]), `-I${path.join(kitRoot, "include")}`, `-I${path.join(kitRoot, "platform/posix")}`, `-I${path.join(kitRoot, "platform/linux-kernel/include")}`, `-I${path.join(kitRoot, "target/posix")}`, `-I${path.join(kitRoot, "agent/uml-guest-agent")}`, ...includes.map(item => `-I${item}`), ...definitions, ...(input.cflags ?? [])],
       ldflags: input.ldflags ?? [], dependencies: headers.map(item => path.join(context.project.configDir, item)), env: environment, signal: context.signal, onOutput: context.output, rebuild: !cacheEnabled});

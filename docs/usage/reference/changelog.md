@@ -1,6 +1,14 @@
 {% section id="jmake-ctest:use:reference:changelog" title="版本与兼容范围" %}
 
-jmake-ctest 独立版本为 0.3.1，保持 C API 2.2、CTP 3.1、Kernel ABI 3.0、Probe ABI 1.0。机器可读版本见包内 `versions.json`。
+jmake-ctest 独立版本为 0.4.0，保持 C API 2.2、CTP 3.1、Kernel ABI 3.0、Probe ABI 1.0。机器可读版本见包内 `versions.json`。
+
+## 0.4.0 — 2026-12-04
+
+新增 `JMAKE_CTEST_JOBS`，支持进程环境、工程 `.env` 和本次 `-j/--jobs` 覆盖，统一配置 Native、MCU、UML Guest/Agent、内核、BusyBox 和模块编译。默认全部使用当前进程可用的 CPU 并行度，替代内核/BusyBox/模块原来的固定 4，以及普通 C 构建未显式配置并行度时通常串行的行为。
+
+通过 Core 构建的产品 Target 也接收该并行度；要同时覆盖其外层 Ninja 和内部 Linux Make，应搭配 Core 0.8.0 或更新版本。普通构建使用独立的 `JMAKE_JOBS`，两变量互不回退。MCU 自定义编译命令从子进程环境接收有效的 `JMAKE_CTEST_JOBS`，自行转换为工具参数。
+
+Job、Workflow Step 和设备操作的执行顺序不变，不引入嵌套总并发预算。完整优先级与用法见[构建并行度](../commands.md#构建并行度)。
 
 ## 0.3.1 — 2026-12-03
 

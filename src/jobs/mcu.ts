@@ -5,6 +5,7 @@ import {hashBytes, stableSerialize} from "../cache/fingerprint.js";
 import {withBuildLock} from "../cache/build-lock.js";
 import {fileState, buildIdentity, writeChanged} from "../cache/file-state.js";
 import {compileC} from "../build/incremental.js";
+import {ctestBuildJobs} from "../build/jobs.js";
 import { chmod, copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -62,7 +63,9 @@ async function firmware(input: McuCTestJobInput, context: Parameters<Parameters<
   if (specification.kind === "existing") output = path.resolve(context.project.configDir, specification.file);
   else if (specification.kind === "command") {
     output = path.resolve(context.project.configDir, specification.output);
-    const result = await runCommand({ program: specification.program, args: specification.args ?? [], cwd: path.resolve(context.project.configDir, specification.cwd ?? "."), env: effectiveEnvironment(context, specification.env), signal: context.signal, onOutput: context.output });
+    // 自定义命令自行解释参数，通过子进程环境接收当前有效并行度。
+    const jobs = await ctestBuildJobs(context.project.configDir);
+    const result = await runCommand({ program: specification.program, args: specification.args ?? [], cwd: path.resolve(context.project.configDir, specification.cwd ?? "."), env: {...effectiveEnvironment(context, specification.env), JMAKE_CTEST_JOBS: String(jobs)}, signal: context.signal, onOutput: context.output });
     if (result.exitCode !== 0) throw new CautestError(`MCU Firmware 命令失败 (exit ${result.exitCode})`, { code: "build_error" });
   } else {
     output = path.resolve(context.project.configDir, specification.output);
@@ -81,7 +84,7 @@ async function firmware(input: McuCTestJobInput, context: Parameters<Parameters<
       const publication = path.join(directory, "published-output.json");
       let relink = true;
       try { relink = await readFile(publication, "utf8") !== JSON.stringify(await fileState(output)); } catch { /* 首次发布。 */ }
-      await compileC({compiler, directory, output, relink, sources: sources.map(source => path.join(context.project.configDir, source)).concat(kitSources.map(source => path.join(kitRoot, source))),
+      await compileC({projectDir: context.project.configDir, compiler, directory, output, relink, sources: sources.map(source => path.join(context.project.configDir, source)).concat(kitSources.map(source => path.join(kitRoot, source))),
         cflags: ["-std=c99", "-ffreestanding", "-fno-builtin", "-Wall", "-Wextra", `-I${path.join(kitRoot, "include")}`, `-I${path.join(kitRoot, "platform/freestanding")}`, `-I${path.join(kitRoot, "target/mcu-reference")}`, ...includeDirs.map(directory => `-I${directory}`), `-DCAUTEST_MCU_BUILD_ID="${buildId}"`, ...(specification.cflags ?? [])],
         dependencies: headers.map(file => path.join(context.project.configDir, file)), env: environment, signal: context.signal, onOutput: context.output});
       await chmod(output, 0o755);

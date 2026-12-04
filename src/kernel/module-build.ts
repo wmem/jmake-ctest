@@ -1,4 +1,5 @@
 import {runCompiler} from '../build/compiler-command.js';
+import {ctestBuildJobs} from '../build/jobs.js';
 import {noteWriteRoot} from "../jmake/transaction.js";
 import {withBuildLock} from "../cache/build-lock.js";
 import { createHash } from "node:crypto";
@@ -27,6 +28,8 @@ export interface IsolatedKernelModuleBuildInput {
   readonly module: KernelModuleInput;
   readonly kernelOutput: string;
   readonly configDir: string;
+  /** 工程根目录；configDir 可能指向插件资源或生成的模块目录。 */
+  readonly projectDir?: string;
   readonly cacheDir: string;
   readonly workDir: string;
   readonly arch?: string;
@@ -110,6 +113,7 @@ function makeVariableArguments(values: KernelModuleInput["makeVariables"]): stri
 export async function buildIsolatedKernelModule(input: IsolatedKernelModuleBuildInput): Promise<KernelModuleArtifact> {
   const module = input.module;
   const configDir = path.resolve(input.configDir);
+  const jobs = await ctestBuildJobs(input.projectDir ?? configDir, module.jobs);
   const sourceDir = path.resolve(configDir, module.sourceDir);
   const sandboxRoot = path.resolve(configDir, module.sandboxRoot ?? module.sourceDir);
   if (!within(sandboxRoot, sourceDir)) throw new CautestError(`sourceDir 必须位于 sandboxRoot 内: ${module.name}`, { code: "config_error" });
@@ -161,7 +165,7 @@ export async function buildIsolatedKernelModule(input: IsolatedKernelModuleBuild
       const clean = await runCommand({program: make, args: ["-C", path.resolve(input.kernelOutput), `M=${sandboxModule}`, "clean"], cwd: buildRoot, env: environment, signal: input.signal});
       if (clean.exitCode !== 0) throw new CautestError("Kernel Module clean 失败", {code: "build_error"});
     }
-    const args = ["-C", path.resolve(input.kernelOutput), `M=${sandboxModule}`, `-j${module.jobs ?? 4}`, ...(input.arch === undefined ? [] : [`ARCH=${input.arch}`]), ...(crossCompile.length === 0 ? [] : [`CROSS_COMPILE=${crossCompile}`]), ...makeVariableArguments(module.makeVariables), ...(sandboxSymbols.length === 0 ? [] : [`KBUILD_EXTRA_SYMBOLS=${sandboxSymbols.join(" ")}`]), ...(module.makeArgs ?? []), "modules"];
+    const args = ["-C", path.resolve(input.kernelOutput), `M=${sandboxModule}`, `-j${jobs}`, ...(input.arch === undefined ? [] : [`ARCH=${input.arch}`]), ...(crossCompile.length === 0 ? [] : [`CROSS_COMPILE=${crossCompile}`]), ...makeVariableArguments(module.makeVariables), ...(sandboxSymbols.length === 0 ? [] : [`KBUILD_EXTRA_SYMBOLS=${sandboxSymbols.join(" ")}`]), ...(module.makeArgs ?? []), "modules"];
     const result = await runCommand({program: make, args, cwd: buildRoot, env: environment, signal: input.signal, ...(input.output === undefined ? {} : {onOutput: input.output})});
     if (result.exitCode !== 0) throw new CautestError(`Kernel Module 构建失败 (exit ${result.exitCode})\n${result.stderr}`, {code: "build_error"});
     const cacheHit = outputs !== undefined && JSON.stringify(previous) === JSON.stringify(await fileState(path.join(sandboxModule, outputPath)));

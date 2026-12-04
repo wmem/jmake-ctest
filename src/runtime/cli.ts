@@ -1,4 +1,5 @@
 import {jmakeScope} from "../jmake/scope.js";
+import {withCTestJobs} from "../build/jobs.js";
 import { randomUUID } from "node:crypto";
 import { readFile, rm } from "node:fs/promises";
 import path from "node:path";
@@ -27,6 +28,7 @@ export interface CliRunOptions {
 }
 
 interface ParsedArguments {
+  readonly jobs?: number;
   readonly command: string;
   readonly selectors: readonly string[];
   readonly json: boolean;
@@ -73,6 +75,7 @@ const usage = `用法: jmake ctest [选项] <命令> [Job ID...]
   help [命令]          显示帮助
 
 全局选项:
+  -j, --jobs <数量>     本次全部编译的并行度，默认 JMAKE_CTEST_JOBS 或全部可用 CPU
   --json               stdout 只输出结构化 JSON
   --verbose            实时转发 Step 输出到 stderr
   --profile <名称>     应用 Profile 的 Reporter 和环境变量
@@ -108,6 +111,7 @@ function positiveInteger(value: string | undefined, option: string): number {
 }
 
 function parseArguments(args: readonly string[]): ParsedArguments {
+  let jobs: number | undefined;
   let json = false;
   let verbose = false;
   let all = false;
@@ -141,6 +145,9 @@ function parseArguments(args: readonly string[]): ParsedArguments {
   for (let index = 0; index < args.length; index += 1) {
     const argument = args[index];
     if (argument === "--json") json = true;
+    else if (argument === "-j" || argument === "--jobs") jobs = positiveInteger(args[++index], argument);
+    else if (argument?.startsWith("--jobs=")) jobs = positiveInteger(argument.slice(7), "--jobs");
+    else if (argument?.startsWith("-j")) jobs = positiveInteger(argument.slice(2), "-j");
     else if (argument === "--verbose") verbose = true;
     else if (["--scope", "--env", "--profile", "--tags", "--reporter", "--output-dir", "--include", "--exclude", "--suite", "--case", "--parameter", "--step", "--case-timeout", "--run-timeout", "--suite-policy", "--target", "--socket", "--device", "--baud", "--build-id"].includes(argument ?? "")) {
       const value = args[index + 1];
@@ -184,6 +191,7 @@ function parseArguments(args: readonly string[]): ParsedArguments {
     else if (argument !== undefined) positional.push(argument);
   }
   return {
+    ...(jobs === undefined ? {} : {jobs}),
     command: positional[0] ?? "help",
     selectors: positional.slice(1),
         json,
@@ -481,7 +489,7 @@ export async function runCli(args: readonly string[], streams: CliStreams = proc
       streams.stdout.write(topic === undefined ? usage : (commandHelp[topic] ?? usage));
       return 0;
     }
-    return await runCommand(parsed, streams, options);
+    return await withCTestJobs(parsed.jobs, () => runCommand(parsed, streams, options));
   } catch (error) {
     if (options.signal?.aborted === true) return 130;
     const code = error instanceof CautestError ? error.code : "unexpected_error";
