@@ -99,7 +99,7 @@ static int device_smoke(const char *path)
 
 	fd = open(path, O_RDWR | O_CLOEXEC);
 	if (fd < 0) {
-		perror("open /dev/cautest");
+		perror("open /dev/jmake-ctest");
 		return 1;
 	}
 	memset(&info, 0, sizeof(info));

@@ -134,3 +134,13 @@ driverAbiCTestJobFactory({kernelEnvironment:uml})({
 });
 // @ts-expect-error 源码 Guest 入口不能使用 Guest Target。
 driverAbiCTestJobFactory({kernelEnvironment:uml})({id:'invalid.guest',drivers:[{target:'driver'}],guest:{target:'guest'}});
+
+import {linuxMachineEnvironment,linuxProcess,linuxKernel} from '@wmem/jmake-ctest';
+const linuxMachine=linuxMachineEnvironment({connection:{type:'remote',host:'board'},kernel:{buildDir:'kernel',arch:'arm64',crossCompile:'aarch64-linux-gnu-'}});
+linuxProcess({id:'machine.source',machine:linuxMachine,tests:['case.c']});
+linuxProcess({id:'machine.external',machine:linuxMachine,program:{file:'program'},result:{adapter:'junit',file:'result.xml'}});
+linuxKernel({id:'machine.kernel',machine:linuxMachine,tests:['case.c']});
+// @ts-expect-error Linux 机器不接受 UML 架构。
+linuxMachineEnvironment({connection:{type:'local'},kernel:{buildDir:'kernel',arch:'um'}});
+// @ts-expect-error Linux 机器 Kernel 不支持 GCOV 收集。
+linuxKernel({id:'machine.coverage',machine:linuxMachine,tests:['case.c'],coverage:{}});

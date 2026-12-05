@@ -6,7 +6,7 @@
 #include <cautest/version.h>
 
 /*
- * /dev/cautest 的本地 ABI。所有结构只包含定宽整数和内嵌数组，
+ * /dev/jmake-ctest 的本地 ABI。所有结构只包含定宽整数和内嵌数组，
  * 不包含用户指针，因此 32/64 位 guest 可以使用同一布局。
  */
 #define CAUTEST_KERNEL_NAME_MAX 64U

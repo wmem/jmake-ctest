@@ -4,6 +4,8 @@ export { testConfig, testJob, withJobDefaults } from "./define.js";
 export { runCollector } from "./collector.js";
 export { expandFilePatterns } from "./file-pattern.js";
 export { jobNamespace } from "./namespace.js";
+export {linuxMachineEnvironment} from '../linux-machine/environment.js';
+export {linuxKernel,linuxProcess} from '../jobs/linux-machine.js';
 export { nativeCTestJob, nativeCTestJobFactory } from "../jobs/native.js";
 export { kernelCTestJob, kernelCTestJobFactory, umlKernelEnvironment } from "../jobs/kernel.js";
 export { scriptSystemTestJob } from "../jobs/system.js";

@@ -15,6 +15,7 @@ import {kernelArtifactJob,driverArtifactJob} from '../jobs/kernel-artifact.js';
 import {nativeCTestJob} from '../jobs/native.js';
 import {kernelCTestJob,umlKernelEnvironment} from '../jobs/kernel.js';
 import {driverAbiCTestJob} from '../jobs/driver.js';
+import {linuxProcess,linuxKernel} from '../jobs/linux-machine.js';
 import {mcuCTestJob} from '../jobs/mcu.js';
 import {scriptSystemTestJob} from '../jobs/system.js';
 import {testJob} from '../config/define.js';
@@ -38,6 +39,8 @@ export function jobFactory(context:JmakeContext){
    }
    return bridgeJob(driverAbiCTestJob(input),'driver',input,context);
   },
+  linuxProcess:(input:any)=>bridgeJob(linuxProcess(input),'linux-process',input,context),
+  linuxKernel:(input:any)=>bridgeJob(linuxKernel(input),'linux-kernel',input,context),
   mcu:(input:any)=>input.artifact?mcuArtifactJob({...input,provider}):bridgeJob(mcuCTestJob(input),'mcu',input,context),
   system:(input:any)=>{if(input.file)return scriptSystemTestJob(input);const {steps=[],...common}=input;return testJob({...common,policy:input.policy??{resultMode:'steps'},workflow:steps.map((step:any,index:number)=>execStep({name:step.name??'command-'+index,...step}))});},
   mcuProvider:(input:any)=>api.mcuProviderJob({...input,provider}),

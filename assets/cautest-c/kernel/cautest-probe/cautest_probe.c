@@ -450,7 +450,7 @@ static const struct file_operations cautest_probe_file_operations = {
 
 static struct miscdevice cautest_probe_device = {
 	.minor = MISC_DYNAMIC_MINOR,
-	.name = "cautest-probe",
+	.name = "jmake-ctest-probe",
 	.fops = &cautest_probe_file_operations,
 	.mode = 0600,
 };

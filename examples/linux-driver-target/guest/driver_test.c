@@ -18,7 +18,7 @@ CAUTEST_CASE(read_and_ioctl)
     struct cautest_probe_client probe;
     struct cautest_probe_event_record event;
     probe.fd = -1;
-    CAUTEST_ASSERT_EQ_INT(0, cautest_probe_client_open(&probe, "/dev/cautest-probe", DRIVER_PROBE));
+    CAUTEST_ASSERT_EQ_INT(0, cautest_probe_client_open(&probe, "/dev/jmake-ctest-probe", DRIVER_PROBE));
 #endif
     descriptor = open(DRIVER_DEVICE, O_RDONLY | O_CLOEXEC);
     CAUTEST_ASSERT_TRUE(descriptor >= 0);

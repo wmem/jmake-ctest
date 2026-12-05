@@ -1,3 +1,4 @@
+import {machineEnvironmentValue} from '../linux-machine/environment.js';
 import {builtinStep} from './descriptors.js';
 import {ctestBuildJobs,currentCTestJobs} from '../build/jobs.js';
 import path from 'node:path';
@@ -15,10 +16,10 @@ import {receiptFor} from './provider.js';
 import {withBuildOutput} from './build-output.js';
 import {builtin,decode,encode,type BuiltinDescription,type BuiltinKind} from './builtin.js';
 const helper=fileURLToPath(new URL('./build-worker.js',import.meta.url));
-const kinds=new Set(['nativeCompile','kernelBuild','busyboxBuild','kernelModuleBuild','generatedKernelTestModule','driverGuestCTestBuild','umlGuestProgramBuild','umlRootfsBuild','mcuFirmwareBuild','kernelArtifactContext']);
+const kinds=new Set(['nativeCompile','kernelBuild','busyboxBuild','kernelModuleBuild','generatedKernelTestModule','driverGuestCTestBuild','umlGuestProgramBuild','umlRootfsBuild','mcuFirmwareBuild','kernelArtifactContext','linuxAgentBuild','linuxProgramCopy']);
 export interface ActionManifest {jobs?:number;description:BuiltinDescription;index:number;step:{kind:string;name:string};state:Array<[string,unknown]>;artifacts:readonly Artifact[];jobEnv:Record<string,string>;project:StepExecutionContext['project'];cTestRun?:StepExecutionContext['cTestRun'];root:string;outputs:Record<string,string>;buildRoot:string;allowedRoots:string[]}
 function safe(value:string){return value.replace(/[^A-Za-z0-9_.-]/g,'_');}
-function description(kind:BuiltinKind,input:any):BuiltinDescription {const result={...input};delete result.provider;if(result.kernelEnvironment)result.kernelEnvironment={...environmentValue(result.kernelEnvironment)};if(kind==='mcu')delete result.board;return {kind,input:result};}
+function description(kind:BuiltinKind,input:any):BuiltinDescription {const result={...input};delete result.provider;if(result.kernelEnvironment)result.kernelEnvironment={...environmentValue(result.kernelEnvironment)};if(kind.startsWith('linux-')&&result.machine)result.machine={...machineEnvironmentValue(result.machine)};if(kind==='linux-process'&&result.result?.adapter==='custom'){result.result={...result.result};delete result.result.parse;}if(kind==='mcu')delete result.board;return {kind,input:result};}
 function customRoots(input:any,project:string):string[]{const roots:string[]=[];function visit(value:any,parent=''){if(!value||typeof value!=='object'||Array.isArray(value))return;for(const [key,item]of Object.entries(value)){if(typeof item==='string'&&((parent==='cache'&&key==='directory')||key==='generatedDir'))roots.push(path.resolve(project,item));else visit(item,key);}}visit(input);return roots;}
 async function rolePlan(root:string,step:WorkflowStep,input:any,context:StepExecutionContext):Promise<Record<string,string>>{
  const outputs:Record<string,string>={state:path.join(root,'state.json'),'ctest-info':path.join(root,'ctest-info.json'),log:path.join(root,'build.log')};
@@ -27,7 +28,7 @@ async function rolePlan(root:string,step:WorkflowStep,input:any,context:StepExec
  case 'kernelBuild':outputs.primary=path.join(root,'kernel');outputs.config=path.join(root,'kernel.config');outputs.symvers=path.join(root,'kernel.symvers');outputs.release=path.join(root,'kernel.release');break;
  case 'busyboxBuild':outputs.primary=path.join(root,'busybox');break;
  case 'kernelModuleBuild':case 'generatedKernelTestModule':outputs.primary=path.join(root,'module.ko');outputs.ko=outputs.primary;outputs.symbols=path.join(root,'Module.symvers');outputs.order=path.join(root,'modules.order');break;
- case 'driverGuestCTestBuild':case 'umlGuestProgramBuild':outputs.primary=path.join(root,'guest');break;
+ case 'linuxAgentBuild':case 'linuxProgramCopy':case 'driverGuestCTestBuild':case 'umlGuestProgramBuild':outputs.primary=path.join(root,'guest');break;
  case 'umlRootfsBuild':outputs.primary=path.join(root,'rootfs.cpio');break;
  case 'mcuFirmwareBuild':outputs.primary=path.join(root,'firmware'+path.extname(input.firmware.output??input.firmware.file??''));break;
  case 'kernelArtifactContext':outputs.primary=path.join(root,'kernel-context.json');break;

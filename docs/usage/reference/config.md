@@ -92,6 +92,8 @@ Native、Kernel、Driver 和 MCU 的 run 对象使用同一套 C Test 调试字�
 
 具体协议选择和 CLI 临时覆盖见[命令参考](cli.md)，Native 的默认预算和编译参数见[Native 参数](native.md)。
 
+Linux 本机/SSH 的 `linuxMachineEnvironment`、`linuxProcess` 和 `linuxKernel` 参数与两种结果模式见 [Linux 机器测试](../scenarios/linux-machine.md)，公开类型为 `LinuxMachineEnvironmentInput`、`LinuxProcessCTestJobInput`、`LinuxKernelCTestJobInput`。
+
 ## 标准构造器与类型入口
 
 | 函数 | 主要 Interface | 声明文件 |

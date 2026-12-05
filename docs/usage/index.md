@@ -7,6 +7,7 @@
 | 本机编译并运行 C 单测 | [Native](scenarios/native-c.md) |
 | 在匹配内核的 UML 客体运行 Kernel Case | [Kernel](scenarios/kernel-uml.md) |
 | 验证 Driver 内部逻辑或设备 read/ioctl ABI | [源码单测](scenarios/linux-driver-unit.md)、[Driver ABI/Probe](scenarios/linux-driver-abi.md) |
+| 在本机或 SSH Linux 运行用户态、内核态、驱动和已有程序测试 | [Linux 机器测试](scenarios/linux-machine.md) |
 | 模拟 MCU 协议，或接入产品 RTOS/板卡 | [MCU 模拟](scenarios/mcu-simulated.md)、[实机接入与 E BLOCKED 范围](scenarios/mcu-real.md) |
 | 用 JavaScript Case 验证进程、服务或 CLI | [System](scenarios/system-script.md) |
 | 组合 Step、资源、失败收集与 cleanup | [Workflow](writing/workflow.md) |

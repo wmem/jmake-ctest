@@ -593,9 +593,16 @@ static int process_session(int fd, const struct catalog_entry *entry)
         close(control_pipe[0]); close(event_pipe[1]);
         if (dup2(control_source, 3) < 0 || dup2(event_source, 4) < 0) _exit(126);
         close(control_source); close(event_source);
+#ifdef CAUTEST_MACHINE_AGENT
+        (void)console;
+        machine_redirect_output();
+        machine_exec_process(entry->path);
+#else
         console = open("/dev/console", O_WRONLY);
         if (console >= 0) { dup2(console, STDOUT_FILENO); dup2(console, STDERR_FILENO); if (console > STDERR_FILENO) close(console); }
-        execl(entry->path, entry->path, (char *)NULL); _exit(127);
+        execl(entry->path, entry->path, (char *)NULL);
+#endif
+        _exit(127);
     }
     close(control_pipe[0]); close(event_pipe[1]);
     if (child < 0) { close(control_pipe[1]); close(event_pipe[0]); return -1; }
@@ -655,7 +662,14 @@ static int execute_catalog(int fd, struct catalog_entry *entry,
         argv[index + 1][length / 2] = '\0';
     }
     child = fork();
-    if (child == 0) { int console = open("/dev/console", O_WRONLY); if (console >= 0) { dup2(console, STDOUT_FILENO); dup2(console, STDERR_FILENO); } execv(entry->path, argv); _exit(127); }
+    if (child == 0) {
+#ifdef CAUTEST_MACHINE_AGENT
+        machine_redirect_output();
+#else
+        int console = open("/dev/console", O_WRONLY); if (console >= 0) { dup2(console, STDOUT_FILENO); dup2(console, STDERR_FILENO); }
+#endif
+        execv(entry->path, argv); _exit(127);
+    }
     if (child < 0 || waitpid(child, &status, 0) < 0) status = 127 << 8;
     for (index = 0; index < argc; ++index) free(argv[index + 1]);
     free(argv);
@@ -692,6 +706,7 @@ static int export_gcov(int fd)
            write_all(fd, response, (size_t)length);
 }
 
+#ifndef CAUTEST_MACHINE_AGENT
 int main(int argc, char **argv)
 {
     const char *device_path = argc > 1 ? argv[1] : "/dev/ttyS0";
@@ -730,3 +745,4 @@ int main(int argc, char **argv)
     close(fd);
     return 0;
 }
+#endif

@@ -1,6 +1,20 @@
 {% section id="jmake-ctest:use:reference:changelog" title="版本与兼容范围" %}
 
-jmake-ctest 独立版本为 0.4.0，保持 C API 2.2、CTP 3.1、Kernel ABI 3.0、Probe ABI 1.0。机器可读版本见包内 `versions.json`。
+jmake-ctest 独立版本为 0.5.0，保持 C API 2.2、CTP 3.1、Kernel ABI 3.0、Probe ABI 1.0。机器可读版本见包内 `versions.json`。
+
+## 0.5.0 — 2026-12-05
+
+新增 Linux 机器测试，可在 `ctest` 中直接声明源码或已有程序，通过 local 或非交互 SSH 完成构建、部署、执行和结果回收：
+
+- `linuxMachineEnvironment` 描述运行机器、开发机内核构建目录和用户态编译器，支持交叉编译。
+- `linuxProcess` 运行用户态 CTP3 测试或已有 ELF，可选装载产品模块和 Probe；普通程序支持退出码、JSON、JUnit 和自定义结果解析。
+- `linuxKernel` 自动构建并运行内核源码测试，复用现有 JSON/JUnit/HTML 报告。模块支持 Makefile 和 Jmake Target，按 `symbolDeps` 顺序装载。
+
+模块测试需要匹配目标机运行内核的构建目录及目标机 `sudo -n` 免密。会话由机器锁与独立 Agent 监督，正常退出、取消和控制连接断开均回收本次模块；远程清理通过独立完成记录确认，无法确认或卸载失败时报告错误并保留现场。完整用法见 [Linux 机器测试](../scenarios/linux-machine.md)。
+
+**设备节点迁移：** Runtime 从 `/dev/cautest` 改为 `/dev/jmake-ctest`，Probe 从 `/dev/cautest-probe` 改为 `/dev/jmake-ctest-probe`，UML 同时使用新路径。自行打开这些节点的测试程序须更新路径并重新构建；产品驱动自身的设备 ABI 路径由产品定义。
+
+修复共享 Agent 通道在字节分片时损坏中文及多字节字符的问题。C API、CTP、Kernel/Probe ABI 的结构与版本保持不变。
 
 ## 0.4.0 — 2026-12-04
 

@@ -25,7 +25,7 @@ Guest 角色是真正静态 x86_64 ELF可执行程序（ET_EXEC或允许的ET_DY
 
 仅编出ko不表示Driver ABI通过。真实验收要在匹配ARCH=um客体insmod并执行设备read/ioctl等Case；错符号、ABI、Build ID、endpoint、早退/READY超时和取消都必须保留准确阶段及console/host-stderr/协议事件，清理owned进程组及后代。当前证据是Linux6.8.12 UML，不是发行Ubuntu另一ABI；MCU/真实宿主设备不由此推定通过。
 
-本集成当前限制原生Linux x86_64的64-bit UML。真实host/SSH Driver、跨架构客体和Artifact Kernel Coverage需要各自明确实现/验收，不由源码Kernel GCOV或本次ABI Case隐含取得。
+本页描述的 UML artifact 集成仍限制原生 Linux x86_64 的 64-bit UML；跨架构客体和 Artifact Kernel Coverage 不由现有 ABI Case 隐含取得。Linux 本机/SSH 使用独立的 linuxKernel、linuxProcess 入口，支持可选模块和普通程序，详见 [Linux 机器测试](../scenarios/linux-machine.md)。
 
 [Driver ABI场景](../scenarios/linux-driver-abi.md) · [Kernel场景](../scenarios/kernel-uml.md) · [当前receipt](../build-provider.md) · [CTP3](ctp3.md)
 

@@ -14,7 +14,7 @@ CAUTEST_CASE(read_reaches_driver_boundary)
     int driver;
     (void)suite_fixture; (void)case_fixture; (void)cautest_parameter;
     probe.fd = -1;
-    CAUTEST_ASSERT_EQ_INT(0, cautest_probe_client_open(&probe, "/dev/cautest-probe", EXAMPLE_DRIVER_PROBE));
+    CAUTEST_ASSERT_EQ_INT(0, cautest_probe_client_open(&probe, "/dev/jmake-ctest-probe", EXAMPLE_DRIVER_PROBE));
     driver = open(EXAMPLE_DRIVER_DEVICE, O_RDONLY | O_CLOEXEC);
     CAUTEST_ASSERT_TRUE(driver >= 0);
     CAUTEST_EXPECT_EQ_INT(sizeof(value), read(driver, &value, sizeof(value)));

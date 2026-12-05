@@ -6,3 +6,4 @@ export type * from "./kernel.js";
 export type * from "./driver.js";
 export type * from "./system.js";
 export type * from "./mcu.js";
+export type * from "./linux-machine.js";

@@ -9,6 +9,7 @@ Jmake 的 C 测试插件：在 `jmake.js` 声明 Native、Kernel/UML、Driver、
 | 本机 C 单测 | factory.native，自动生成 Registry 和入口 | [Native](docs/usage/scenarios/native-c.md)、[编译与运行参数](docs/usage/reference/native.md) |
 | Kernel 上下文源码单测 | factory.kernel，需要 Linux 与 BusyBox；extraModules 可直接引用声明的内核模块 Target | [Kernel/UML](docs/usage/scenarios/kernel-uml.md) |
 | 驱动逻辑或设备 ABI | 源码单测；Driver Target 或 Makefile + Guest 源码，支持可选 Probe | [驱动源码](docs/usage/scenarios/linux-driver-unit.md)、[Driver ABI](docs/usage/scenarios/linux-driver-abi.md) |
+| Linux 本机或 SSH 机器 | 用户态、Kernel 源码、可选驱动/Probe 或已有程序 | [Linux 机器测试](docs/usage/scenarios/linux-machine.md) |
 | MCU 协议和板卡接入 | factory.mcu、模拟 Board 或用户提供的硬件 Adapter | [MCU 模拟](docs/usage/scenarios/mcu-simulated.md)、[实机接入](docs/usage/scenarios/mcu-real.md) |
 | JS、进程、服务和 CLI | factory.system，或组合 prepare/build/run/collect Step | [System](docs/usage/scenarios/system-script.md)、[Workflow](docs/usage/writing/workflow.md) |
 | 使用已有 Jmake Target | artifact 引用和当前请求 receipt | [构建交接](docs/usage/build-provider.md) |
@@ -18,7 +19,7 @@ Job 是独立调度单位，内部可以有多个 Suite/Case。先用下面的 N
 
 ## 快速配置
 
-先安装 [Jmake CLI](https://github.com/wmem/jmake#readme)。下面的配置从 npm 安装。如需从 Git 安装，将版本值 `'0.4.0'` 换成 `'git+ssh://git@github.com/wmem/jmake-ctest.git'`。SSH 需要仓库读取权限，可在 URL 后加 `#<提交号>` 固定版本。
+先安装 [Jmake CLI](https://github.com/wmem/jmake#readme)。下面的配置从 npm 安装。如需从 Git 安装，将版本值 `'0.5.0'` 换成 `'git+ssh://git@github.com/wmem/jmake-ctest.git'`。SSH 需要仓库读取权限，可在 URL 后加 `#<提交号>` 固定版本。
 
 可以新建一个空目录试跑示例，也可以在已有 Jmake 工程中接入。工程根目录无需 `package.json` 或 `npm init`。运行 `jmake install` 时，Jmake 会在 `.jmake/modules/` 下管理插件依赖。
 
@@ -26,7 +27,7 @@ Job 是独立调度单位，内部可以有多个 Suite/Case。先用下面的 N
 
 ```js
 export const install = {
-  modules: {'@wmem/jmake-ctest': '0.4.0'}
+  modules: {'@wmem/jmake-ctest': '0.5.0'}
 }
 export const ctest = {
   jobs: factory => [factory.native({id: 'math', tests: ['math_test.c'], suites: ['math']})]
@@ -97,6 +98,8 @@ Driver 接口测试也可写 `drivers: [{target: 'device'}]` 配合 `guest: {tes
 
 运行只接受当前完整 Core 构建请求确认的产物。请求总体失败、目标 after 失败、角色缺失或取消时，历史 ELF/receipt 不能授权运行；本次 no-op 经确认后可以运行。C API、Fixture/参数、CTP3、GCOV 和资源清理规则分别在完整参考中查询。
 
+Linux 机器使用 `factory.linuxMachineEnvironment()`、`factory.linuxProcess()` 和 `factory.linuxKernel()`，直接在 ctest 中声明源码或已有程序，自动构建、部署并返回现有格式的结果，无需额外声明 Target。模块 Runtime 节点统一为 `/dev/jmake-ctest`，Probe 为 `/dev/jmake-ctest-probe`，UML 也使用新路径。完整配置与权限、ABI、清理边界见 [Linux 机器测试](docs/usage/scenarios/linux-machine.md)。
+
 MCU Host 模拟和 ARM 编译不能证明真实板卡通过；真实编程、读回和串口验收仍为 **E BLOCKED**。Kernel/Driver 使用匹配 ABI 的 UML 客体；本机示例不需要这些环境。
 
 ## 排障
@@ -111,7 +114,7 @@ Git 安装失败时先确认 SSH 可以读取插件仓库；使用 tgz 时检查
 
 `npm test` 包含插件与 Core 的软件集成回归，也可用 `npm run test:core-integration` 单独运行这部分。默认使用相邻的 `../jmake`，其他位置通过 `JMAKE_ROOT` 指定。
 
-本包独立 Git/版本管理，当前版本 0.4.0。C 运行时授权见 `LICENSE`；来源与兼容历史见[导入记录](docs/development/source-origin.md)，不是当前配置入口。
+本包独立 Git/版本管理，当前版本 0.5.0。C 运行时授权见 `LICENSE`；来源与兼容历史见[导入记录](docs/development/source-origin.md)，不是当前配置入口。
 
 维护任务从[任务路线](docs/agent/routes.md)进入；仓库约定和使用文档均归入 docs/。
 

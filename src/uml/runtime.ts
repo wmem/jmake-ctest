@@ -153,9 +153,9 @@ async function buildAgent(context: StepExecutionContext): Promise<GuestProgramAr
 }
 
 /** 编译直接放入 Rootfs 的 Guest Program。 */
-export async function buildGuestProgram(input: UmlGuestProgramInput, context: StepExecutionContext): Promise<GuestProgramArtifact> {
-  const sources = await expandFilePatterns(input.sources, { baseDir: context.project.configDir, label: `guestPrograms.${input.name}.sources` });
-  const headers = input.headers === undefined ? [] : await expandFilePatterns(input.headers, { baseDir: context.project.configDir, label: `guestPrograms.${input.name}.headers` });
+export async function buildGuestProgram(input: UmlGuestProgramInput, context: StepExecutionContext, sourceBaseDir = context.project.configDir): Promise<GuestProgramArtifact> {
+  const sources = await expandFilePatterns(input.sources, { baseDir: sourceBaseDir, label: `guestPrograms.${input.name}.sources` });
+  const headers = input.headers === undefined ? [] : await expandFilePatterns(input.headers, { baseDir: sourceBaseDir, label: `guestPrograms.${input.name}.headers` });
   const environment = effectiveEnvironment(context);
   const compiler = input.compiler ?? environment.CC ?? "cc";
   const [version, targetIdentity] = await Promise.all([
@@ -184,21 +184,21 @@ export async function buildGuestProgram(input: UmlGuestProgramInput, context: St
   const target = path.join(directory, input.name);
   return await withBuildLock(directory, context.signal, async () => {
     if (!cacheEnabled) await rm(directory, {recursive: true, force: true});
-    const includes = [...new Set([...(input.includeDirs ?? []).map(item => path.resolve(context.project.configDir, item)), ...headers.map(item => path.dirname(path.join(context.project.configDir, item)))])];
+    const includes = [...new Set([...(input.includeDirs ?? []).map(item => path.resolve(context.project.configDir, item)), ...headers.map(item => path.dirname(path.join(sourceBaseDir, item)))])];
     const definitions = Object.entries(input.defines ?? {}).map(([name, value]) => `-D${name}${value === null ? "" : `=${value === true ? 1 : value === false ? 0 : value}`}`);
-    const cacheHit = await compileC({projectDir: context.project.configDir, compiler, directory, output: target, sources: sources.map(item => path.join(context.project.configDir, item)),
+    const cacheHit = await compileC({projectDir: context.project.configDir, compiler, directory, output: target, sources: sources.map(item => path.join(sourceBaseDir, item)),
       cflags: ["-std=c99", "-Wall", "-Wextra", ...(input.static === false ? [] : ["-static"]), ...includes.map(item => `-I${item}`), ...definitions, ...(input.cflags ?? [])],
-      ldflags: input.ldflags ?? [], dependencies: headers.map(item => path.join(context.project.configDir, item)), env: environment, signal: context.signal, onOutput: context.output, rebuild: !cacheEnabled});
+      ldflags: input.ldflags ?? [], dependencies: headers.map(item => path.join(sourceBaseDir, item)), env: environment, signal: context.signal, onOutput: context.output, rebuild: !cacheEnabled});
     await chmod(target, 0o755);
     return {name: input.name, path: target, buildId: await buildIdentity(directory), endpoint: input.endpoint ?? input.name, installPath: input.installPath ?? `/opt/cautest/bin/${input.name}`, cacheHit};
   });
 }
 
 function registrySource(suites: readonly string[]): string { return `#include <cautest/cautest.h>\n${suites.map((suite) => `CAUTEST_SUITE_DECLARE(${suite});`).join("\n")}\nCAUTEST_REGISTRY(cautest_generated_registry,\n${suites.map((suite) => `    CAUTEST_SUITE_REF(${suite})`).join(",\n")});\n`; }
-function entrySource(buildId: string): string { return `#include "posix_target.h"\nextern const struct cautest_registry cautest_generated_registry;\nint main(void) { const struct cautest_posix_target_config config = { "${buildId}", 65536UL, 1000UL }; return cautest_posix_target_main(&cautest_generated_registry, &config); }\n`; }
+function entrySource(buildId: string, workspaceSize = 65536, caseTimeoutMs = 1000): string { return `#include "posix_target.h"\nextern const struct cautest_registry cautest_generated_registry;\nint main(void) { const struct cautest_posix_target_config config = { "${buildId}", ${workspaceSize}UL, ${caseTimeoutMs}UL }; return cautest_posix_target_main(&cautest_generated_registry, &config); }\n`; }
 
 /** 自动生成 Driver Guest C Test 的 Registry/入口并静态编译。 */
-export async function buildDriverGuestCTest(jobId: string, input: DriverGuestCTestInput, context: StepExecutionContext): Promise<GuestProgramArtifact> {
+export async function buildDriverGuestCTest(jobId: string, input: DriverGuestCTestInput, context: StepExecutionContext, runtime: {readonly workspaceSize?: number; readonly caseTimeoutMs?: number} = {}): Promise<GuestProgramArtifact> {
   const tests = await expandFilePatterns(input.tests, { baseDir: context.project.configDir, label: `jobs.${jobId}.guest.tests` });
   const sources = input.sources === undefined ? [] : await expandFilePatterns(input.sources, { baseDir: context.project.configDir, label: `jobs.${jobId}.guest.sources` });
   const headers = input.headers === undefined ? [] : await expandFilePatterns(input.headers, { baseDir: context.project.configDir, label: `jobs.${jobId}.guest.headers` });
@@ -220,7 +220,7 @@ export async function buildDriverGuestCTest(jobId: string, input: DriverGuestCTe
     tests,
     sources,
     headers,
-    suites,
+    suites, runtime,
     includeDirs: input.includeDirs ?? [],
     defines: input.defines ?? {},
     cflags: input.cflags ?? [],
@@ -238,7 +238,7 @@ export async function buildDriverGuestCTest(jobId: string, input: DriverGuestCTe
     await mkdir(directory, {recursive: true});
     const buildId = await buildIdentity(directory);
     const registry = path.join(directory, "registry.c"); const entry = path.join(directory, "entry.c");
-    await Promise.all([writeChanged(registry, registrySource(suites)), writeChanged(entry, entrySource(buildId))]);
+    await Promise.all([writeChanged(registry, registrySource(suites)), writeChanged(entry, entrySource(buildId, runtime.workspaceSize, runtime.caseTimeoutMs))]);
     const includes = [...new Set([...(input.includeDirs ?? []).map((item) => path.resolve(context.project.configDir, item)), ...headers.map((item) => path.dirname(path.join(context.project.configDir, item)))])];
     const definitions = Object.entries(input.defines ?? {}).map(([name, value]) => `-D${name}${value === null ? "" : `=${value === true ? 1 : value === false ? 0 : value}`}`);
     const cacheHit = await compileC({projectDir: context.project.configDir, compiler, directory, output: target,
@@ -290,7 +290,7 @@ export async function buildRootfs(options: { readonly name: string; readonly env
       for (const [index, module] of options.modules.entries()) await copyFile(module.module, path.join(root, "opt/cautest/modules", `${String(index).padStart(2, "0")}-${module.name}.ko`));
       for (const program of options.programs ?? []) { const target = path.join(root, program.installPath.replace(/^\/+/, "")); await mkdir(path.dirname(target), { recursive: true }); await copyFile(program.path, target); await chmod(target, 0o755); }
       for (const overlay of overlays) await cp(path.resolve(context.project.configDir, overlay), root, { recursive: true, force: true });
-      const catalog = [`build_id=${key}`, `kernel\tkernel\t${key}\t/dev/cautest`, ...(options.programs ?? []).map((item) => `${item.endpoint}\tprocess\t${item.buildId}\t${item.installPath}`), ""].join("\n");
+      const catalog = [`build_id=${key}`, `kernel\tkernel\t${key}\t/dev/jmake-ctest`, ...(options.programs ?? []).map((item) => `${item.endpoint}\tprocess\t${item.buildId}\t${item.installPath}`), ""].join("\n");
       await writeFile(path.join(root, "etc/cautest/catalog"), catalog);
       const coverage = options.coverage ? `/bin/busybox mkdir -p /sys/kernel/debug\nmount -t debugfs debugfs /sys/kernel/debug\ncoverage_dir=$(/bin/busybox sed -n 's/.*cautest.coverage_dir=\\([^ ]*\\).*/\\1/p' /proc/cmdline)\n[ -n "$coverage_dir" ] || exec /bin/sh\nmount -t hostfs none /mnt/cautest-coverage -o "$coverage_dir" || exec /bin/sh\n` : "";
       await writeFile(path.join(root, "init"), `#!/bin/sh\nmount -t devtmpfs devtmpfs /dev\nmount -t proc proc /proc\nmount -t sysfs sysfs /sys\n${coverage}for module in /opt/cautest/modules/*.ko; do insmod "$module" || exec /bin/sh; done\necho "cautest: modules loaded" >/dev/console\nexec /opt/cautest/bin/agent /dev/ttyS0 /etc/cautest/catalog\n`); await chmod(path.join(root, "init"), 0o755);
