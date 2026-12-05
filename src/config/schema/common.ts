@@ -78,6 +78,9 @@ export interface TestJobCommonInput {
   /** 是否参与执行。@defaultValue true */
   readonly enabled?: boolean;
 
+  /** 允许跨 Job 提前串行执行的阶段前缀；省略时保持整个 Job 顺序执行。 */
+  readonly prepareThrough?: "prepare" | "build";
+
   /** 整个 Job 的超时，单位毫秒，必须为正数。 */
   readonly timeoutMs?: number;
 
@@ -316,6 +319,7 @@ export interface TestJob {
   readonly tags: readonly string[];
   readonly environment?: string;
   readonly enabled: boolean;
+  readonly prepareThrough?: "prepare" | "build";
   readonly timeoutMs?: number;
   readonly env: EnvironmentVariables;
   readonly policy: Readonly<Required<TestJobPolicyInput>>;
@@ -341,6 +345,8 @@ export interface TestProfileInput {
 
 /** 项目级默认目录和超时。 */
 export interface TestConfigDefaultsInput {
+  /** 同时准备的 Job 数；低于 CLI、进程环境和工程 .env 的优先级。默认 3。 */
+  readonly prepareJobs?: number;
   readonly resultDir?: DirectoryPath;
   readonly cacheDir?: DirectoryPath;
   readonly generatedDir?: DirectoryPath;
@@ -351,6 +357,7 @@ export interface TestConfigDefaultsInput {
 
 /** Cautest 填充目录和 Step 默认值后的项目配置默认项。 */
 export interface ResolvedTestConfigDefaults {
+  readonly prepareJobs: number;
   readonly resultDir: DirectoryPath;
   readonly cacheDir: DirectoryPath;
   readonly generatedDir: DirectoryPath;

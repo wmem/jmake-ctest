@@ -23,9 +23,9 @@ import {environmentSelection} from "./selection-expression.js";
 const TEST_JOB = Symbol.for("@cautest/config/test-job");
 const TEST_CONFIG = Symbol.for("@cautest/config/test-config");
 export const testScopes: readonly TestScope[] = Object.freeze(["smoke", "regression", "release", "full"]);
-const jobFields = new Set(["id", "scope", "description", "tags", "enabled", "timeoutMs", "env", "policy", "workflow", "environment"]);
+const jobFields = new Set(["id", "scope", "description", "tags", "enabled", "timeoutMs", "env", "policy", "workflow", "environment", "prepareThrough"]);
 const configFields = new Set(["jobs", "defaults", "profiles", "collectors", "selection"]);
-const defaultFields = new Set(["resultDir", "cacheDir", "generatedDir", "workDir", "stepTimeoutMs", "jobTimeoutMs"]);
+const defaultFields = new Set(["resultDir", "cacheDir", "generatedDir", "workDir", "stepTimeoutMs", "jobTimeoutMs", "prepareJobs"]);
 const profileFields = new Set(["id", "reporters", "env"]);
 
 type InternalTestJob = TestJob & { readonly [TEST_JOB]: true };
@@ -97,6 +97,7 @@ export function testJob(input: TestJobInput): TestJob {
   if (input.enabled !== undefined && typeof input.enabled !== "boolean") throw new CautestError("enabled 必须是 boolean", { code: "config_error" });
   if (input.timeoutMs !== undefined) positive(input.timeoutMs, "Job timeoutMs");
   if (input.environment !== undefined) safeIdentity(input.environment, "environment");
+  if (input.prepareThrough !== undefined && input.prepareThrough !== "prepare" && input.prepareThrough !== "build") throw new CautestError("prepareThrough 必须是 prepare 或 build", {code: "config_error"});
   return Object.freeze({
     [TEST_JOB]: true,
     id: input.id,
@@ -105,6 +106,7 @@ export function testJob(input: TestJobInput): TestJob {
     tags: strings(input.tags, "tags"),
     ...(input.environment === undefined ? {} : { environment: input.environment }),
     enabled: input.enabled ?? true,
+    ...(input.prepareThrough === undefined ? {} : {prepareThrough: input.prepareThrough}),
     ...(input.timeoutMs === undefined ? {} : { timeoutMs: input.timeoutMs }),
     env: environment(input.env, "Job env"),
     policy: policy(input.policy),
@@ -142,6 +144,7 @@ function normalizeDefaults(value: TestConfigDefaultsInput | undefined): Readonly
   object(candidate, "defaults");
   rejectUnknown(candidate, defaultFields, "defaults");
   const defaults = candidate as TestConfigDefaultsInput;
+  if (defaults.prepareJobs !== undefined && (!Number.isSafeInteger(defaults.prepareJobs) || defaults.prepareJobs < 1)) throw new CautestError("defaults.prepareJobs 必须是正安全整数", {code: "config_error"});
   for (const key of ["stepTimeoutMs", "jobTimeoutMs"] as const) {
     if (defaults[key] !== undefined) positive(defaults[key], `defaults.${key}`);
   }
@@ -152,6 +155,7 @@ function normalizeDefaults(value: TestConfigDefaultsInput | undefined): Readonly
   }
   return Object.freeze({
     resultDir: defaults.resultDir ?? ".cautest/results",
+    prepareJobs: defaults.prepareJobs ?? 3,
     cacheDir: defaults.cacheDir ?? ".cautest/cache",
     generatedDir: defaults.generatedDir ?? ".cautest/generated",
     workDir: defaults.workDir ?? ".cautest/work",
@@ -235,6 +239,7 @@ export function rejectLegacyClassification(input: object): void {
 /** 全局 Job 标记不能证明对象来自当前 Schema；拒绝旧 SDK 对象绕过环境保护。 */
 export function validateJobClassification(job: TestJob): void {
   rejectLegacyClassification(job);
+  if (job.prepareThrough !== undefined && job.prepareThrough !== "prepare" && job.prepareThrough !== "build") throw new CautestError("prepareThrough 必须是 prepare 或 build", {code: "config_error"});
   if (!testScopes.includes(job.scope)) throw new CautestError(`无效或缺失 Job scope: ${String(job.scope)}`, {code: "config_error"});
   if (!Array.isArray(job.tags)) throw new CautestError("已构造 Job 的 tags 必须是数组", {code: "config_error"});
   strings(job.tags, "tags");
@@ -245,7 +250,7 @@ export function validateJobClassification(job: TestJob): void {
 export function jobCommon(input: TestJobCommonInput): TestJobCommonInput {
   object(input, "Job 参数");
   rejectLegacyClassification(input);
-  return Object.fromEntries(["id", "scope", "tags", "environment", "description", "enabled", "timeoutMs", "env", "policy"]
+  return Object.fromEntries(["id", "scope", "tags", "environment", "description", "enabled", "timeoutMs", "env", "policy", "prepareThrough"]
     .filter(key => Object.hasOwn(input, key)).map(key => [key, input[key as keyof TestJobCommonInput]])) as unknown as TestJobCommonInput;
 }
 

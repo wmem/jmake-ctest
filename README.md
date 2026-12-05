@@ -19,7 +19,7 @@ Job 是独立调度单位，内部可以有多个 Suite/Case。先用下面的 N
 
 ## 快速配置
 
-先安装 [Jmake CLI](https://github.com/wmem/jmake#readme)。下面的配置从 npm 安装。如需从 Git 安装，将版本值 `'0.5.0'` 换成 `'git+ssh://git@github.com/wmem/jmake-ctest.git'`。SSH 需要仓库读取权限，可在 URL 后加 `#<提交号>` 固定版本。
+先安装 [Jmake CLI](https://github.com/wmem/jmake#readme)。下面的配置从 npm 安装。如需从 Git 安装，将版本值 `'0.6.0'` 换成 `'git+ssh://git@github.com/wmem/jmake-ctest.git'`。SSH 需要仓库读取权限，可在 URL 后加 `#<提交号>` 固定版本。
 
 可以新建一个空目录试跑示例，也可以在已有 Jmake 工程中接入。工程根目录无需 `package.json` 或 `npm init`。运行 `jmake install` 时，Jmake 会在 `.jmake/modules/` 下管理插件依赖。
 
@@ -27,7 +27,7 @@ Job 是独立调度单位，内部可以有多个 Suite/Case。先用下面的 N
 
 ```js
 export const install = {
-  modules: {'@wmem/jmake-ctest': '0.5.0'}
+  modules: {'@wmem/jmake-ctest': '0.6.0'}
 }
 export const ctest = {
   jobs: factory => [factory.native({id: 'math', tests: ['math_test.c'], suites: ['math']})]
@@ -55,6 +55,8 @@ jmake ctest math --reporter json --reporter junit --reporter html --json
 前两个查询不编译、不启动客体、不打开探针或串口。运行应返回 0，`math/add` 为 PASS。结果默认写到 `build/.ctest/results/<run-id>/`，包含 Result、事件、各 Job 的产物和报告；[结果参考](docs/usage/reference/results.md)说明具体结构。
 
 所有内置编译默认使用全部可用 CPU。`jmake ctest -j8` 覆盖本次编译并行度；长期配置使用进程环境变量或工程 `.env` 中的 `JMAKE_CTEST_JOBS=8`。普通构建使用独立的 `JMAKE_JOBS`。优先级和适用范围见[构建并行度](docs/usage/commands.md#构建并行度)。
+
+Job 可声明 `prepareThrough: 'build'`，允许提前准备源码构建，测试与清理仍按 Job 顺序执行；同一 Job 内所有步骤仍串行。`-p/--prepare-jobs` 控制同时准备的 Job 数，默认 3，长期配置使用 `JMAKE_CTEST_PREPARE_JOBS`。未声明的 Job 保持原顺序，范围和优先级见[提前准备](docs/usage/commands.md#跨-job-提前准备)。
 
 ## Job 分类与筛选
 
@@ -114,7 +116,7 @@ Git 安装失败时先确认 SSH 可以读取插件仓库；使用 tgz 时检查
 
 `npm test` 包含插件与 Core 的软件集成回归，也可用 `npm run test:core-integration` 单独运行这部分。默认使用相邻的 `../jmake`，其他位置通过 `JMAKE_ROOT` 指定。
 
-本包独立 Git/版本管理，当前版本 0.5.0。C 运行时授权见 `LICENSE`；来源与兼容历史见[导入记录](docs/development/source-origin.md)，不是当前配置入口。
+本包独立 Git/版本管理，当前版本 0.6.0。C 运行时授权见 `LICENSE`；来源与兼容历史见[导入记录](docs/development/source-origin.md)，不是当前配置入口。
 
 维护任务从[任务路线](docs/agent/routes.md)进入；仓库约定和使用文档均归入 docs/。
 

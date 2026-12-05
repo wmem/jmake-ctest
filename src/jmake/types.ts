@@ -12,5 +12,6 @@ export interface JmakeContext {
  build(refs?:JmakeRef[],options?:JmakeBuildOptions):Promise<JmakeBuildResult>;
  buildTransient(targets:Record<string,JmakeTarget>,refs?:JmakeRef[],options?:JmakeBuildOptions):Promise<JmakeBuildResult>;
  withProjectLock<T>(fn:()=>Promise<T>|T):Promise<T>;
+ isolateBuild?(name:string):JmakeContext;
  log(message:unknown):void;
 }

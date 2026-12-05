@@ -21,6 +21,7 @@ clean 在工程共锁内清理配置的测试目录，不删除 Core 所有权�
 | 对象 | 选项与规则 |
 | --- | --- |
 | 构建并行度 | `-j8`、`-j 8` 或 `--jobs 8`，覆盖本次 CTest 全部内置编译，规则见下文 |
+| 提前准备的 Job 数 | `-p3`、`-p 3`、`--prepare-jobs 3` 或 `--prepare-jobs=3`，默认 3，只作用于声明了 `prepareThrough` 的 Job |
 | Job | 位置参数是 ID/Glob；`--scope`、`--env` 只能指定一次，`--tags` 可重复，组合规则见[选择参考](reference/selection.md) |
 | Reporter | `--reporter` 可重复，支持 json/junit/html/console；显式值可覆盖 Job profile 的默认 Reporter |
 | 运行配置与目录 | `--profile` 选择测试配置，`--output-dir` 覆盖结果根 |
@@ -52,6 +53,27 @@ JMAKE_CTEST_JOBS=4
 前者用于普通 `jmake build` 和 Linux 模块构建，后者用于 CTest 编译，两者互不回退。CTest 内置构建器按本次 `-j/--jobs`、已有构建器局部 `jobs`、进程环境 `JMAKE_CTEST_JOBS`、工程 `.env`、自动检测的顺序选择。引用 Core Target 时，CTest 将有效并行度作为该构建请求的 `BuildOptions.jobs` 传入，同时覆盖它的外层 Ninja 和 Linux 内部 Make。
 
 值必须是正安全整数，空值及非法值报错；`-P` 以所选工程根读取 `.env`，不修改全局进程环境。并行度控制编译，不改变 Job、Workflow Step 或设备操作的顺序，也不限制嵌套总并发。MCU 自定义固件编译命令通过子进程环境的 `JMAKE_CTEST_JOBS` 接收当前有效值；命令自行将该值转换为对应工具的参数。
+
+## 跨 Job 提前准备
+
+Job 显式配置 `prepareThrough: 'build'` 后，CTest 可以提前执行该 Job 从开头到 build 结束的连续步骤；`'prepare'` 则只允许 prepare 阶段。每个 Job 内部仍逐步串行，后续部署、测试、收集和清理按所选 Job 顺序执行。未声明的 Job 保持原行为，并作为顺序屏障，后面的 Job 不会越过它提前准备。完整状态和清理边界见 [Workflow](writing/workflow.md#跨-job-提前准备)。
+
+```sh
+jmake ctest -p3 -j4
+JMAKE_CTEST_PREPARE_JOBS=2 jmake ctest
+```
+
+准备并发数按以下优先级选择，值必须是正安全整数；空值或非法值直接报配置错误，不回退：
+
+1. 本次 `-p/--prepare-jobs`；程序化 `executeRun` 对应 `prepareJobs`。
+2. 进程环境变量 `JMAKE_CTEST_PREPARE_JOBS`。
+3. 所选工程根 `.env` 中的同名变量。
+4. `ctest.defaults.prepareJobs`。
+5. 默认值 3。
+
+名额只计算正在准备的 Job，准备完成后等待测试不占名额，因此 `-p1` 仍允许下一 Job 的准备与当前测试重叠。`-p` 和编译 `-j` 独立，不提供总 CPU 或内存预算；例如 `-p3 -j4` 允许三个 Job 各自使用四路编译。负载或性能测试需要避免后台编译干扰时，不声明提前准备，或将测试放在未声明的顺序屏障 Job 中。
+
+Core 0.9.0 提供的 `Context.isolateBuild` 可以让独立源码编译真正重叠：CTest 为声明了提前准备的 Job 使用独立构建根和图状态，同一缓存或同名构建根仍受锁保护。共享的静态 Target 保留现有工程互斥；旧 Core 缺少该能力时，调度和构建与测试的重叠仍生效，多次标准编译会排队。`list/plan/describe` 只展示声明，不读取准备并发环境配置，也不启动准备工作。
 
 ## 退出码
 

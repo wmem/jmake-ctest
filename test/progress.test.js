@@ -19,6 +19,24 @@ function progress(isTTY = false) {
   return {value, event, output: () => stripVTControlCharacters(output), raw: () => output, step};
 }
 
+test('后台 Job 准备与日志不覆盖前台 Case 计数和错误归属', async () => {
+  let output='';const frames=[];
+  const p=new TerminalProgress({isTTY:true,columns:160,write(text){output+=stripVTControlCharacters(text);if(text.startsWith('  总览'))frames.push(stripVTControlCharacters(text));}},[
+    {id:'first',description:'',prepareThrough:'build'}, {id:'second',description:'',prepareThrough:'build'},
+  ]);
+  const emit=(type,jobId,extra={})=>p.callbacks.onEvent({type,jobId,...extra});
+  p.callbacks.onJob({type:'START',jobId:'first'});emit('JOB_START','first');emit('JOB_EXECUTION_START','first');
+  p.callbacks.onStep({type:'START',jobId:'first',step:{kind:'test',name:'run',phase:'run'}});
+  emit('CASE_SELECTION','first',{total:2});emit('CASE_START','first',{case:'one'});emit('CASE_END','first',{case:'one',status:'PASS'});
+  p.callbacks.onJob({type:'START',jobId:'second'});emit('JOB_START','second');
+  const build={kind:'compile',name:'cc',phase:'build'};p.callbacks.onStep({type:'START',jobId:'second',step:build});p.callbacks.onOutput({jobId:'second',text:'SECOND_COMPILER_EVIDENCE\n',channel:'stderr'});
+  assert.match(frames.at(-1),/任务  first/);assert.match(frames.at(-1),/用例.*1\/2.*PASS\s+1/);assert.match(frames.at(-1),/进行中 1：second/);
+  p.callbacks.onStep({type:'END',jobId:'second',step:build,status:'ERROR',error:{code:'build_error',message:'second failed'}});emit('JOB_PREPARED','second');
+  emit('CASE_START','first',{case:'two'});emit('CASE_END','first',{case:'two',status:'PASS'});
+  await new Promise(resolve=>setTimeout(resolve,100));
+  assert.match(frames.at(-1),/用例.*2\/2.*PASS\s+2/);assert.match(output,/\[Job 2\/2\] second ERROR compile:cc/);assert.match(output,/SECOND_COMPILER_EVIDENCE/);p.close();
+});
+
 test("progress distinguishes completed count from pass count, prints current Case and failure evidence, deduplicates results", () => {
   const p = progress();
   p.event("CASE_SELECTION", {total: 3});

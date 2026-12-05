@@ -20,6 +20,7 @@ export interface PlannedJob {
   readonly tags: readonly string[];
   readonly environment?: string;
   readonly enabled: boolean;
+  readonly prepareThrough?: TestJob["prepareThrough"];
   readonly origin?: TestJobOrigin;
   readonly workflow: readonly PlannedStep[];
 }
@@ -56,6 +57,7 @@ export function planConfig(config: TestConfig, selectors: readonly string[] = []
       tags: job.tags,
       ...(job.environment === undefined ? {} : { environment: job.environment }),
       enabled: job.enabled,
+      ...(job.prepareThrough === undefined ? {} : {prepareThrough: job.prepareThrough}),
       ...(origin === undefined ? {} : { origin }),
       workflow: Object.freeze(job.workflow.map(plannedStep)),
     });

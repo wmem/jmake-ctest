@@ -25,6 +25,7 @@ function resolvedJob(job: TestJob, configDir: string): unknown {
     tags: job.tags,
     environment: job.environment,
     enabled: job.enabled,
+    prepareThrough: job.prepareThrough,
     timeoutMs: job.timeoutMs,
     env: job.env,
     policy: job.policy,

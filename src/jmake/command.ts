@@ -62,6 +62,7 @@ const actionFlags=['list','plan','describe','doctor'];
 const repeatOptions=new Set(['scope','env','tags','reporter','include','exclude','suite','case','parameter']);
 // scope/env 保留出现次数交给 CTest 拒绝重复，避免 Core 单值覆盖隐藏非法输入。
 export const commandOptions:Record<string,any>={
+ 'prepare-jobs':{type:'number',alias:'p',description:'跨 Job 同时准备的最大数量，默认 3，Job 内步骤保持串行'},
  jobs:{type:'number',alias:'j',description:'本次 CTest 全部编译的并行度，默认 JMAKE_CTEST_JOBS 或全部可用 CPU'},
  ...Object.fromEntries([...actionFlags,'verbose','all','results','cache','generated','work','fail-fast'].map(name=>[name,{type:'boolean'}])),
  ...Object.fromEntries(['profile','output-dir','role','step','suite-policy','target','socket','device','build-id',...repeatOptions].map(name=>[name,{type:'string',...(repeatOptions.has(name)?{repeatable:true}:{})}])),

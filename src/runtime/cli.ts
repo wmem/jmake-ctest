@@ -28,6 +28,7 @@ export interface CliRunOptions {
 }
 
 interface ParsedArguments {
+  readonly prepareJobs?: number;
   readonly jobs?: number;
   readonly command: string;
   readonly selectors: readonly string[];
@@ -75,6 +76,7 @@ const usage = `用法: jmake ctest [选项] <命令> [Job ID...]
   help [命令]          显示帮助
 
 全局选项:
+  -p, --prepare-jobs <数量>  跨 Job 同时准备的最大数量，默认 3
   -j, --jobs <数量>     本次全部编译的并行度，默认 JMAKE_CTEST_JOBS 或全部可用 CPU
   --json               stdout 只输出结构化 JSON
   --verbose            实时转发 Step 输出到 stderr
@@ -111,6 +113,7 @@ function positiveInteger(value: string | undefined, option: string): number {
 }
 
 function parseArguments(args: readonly string[]): ParsedArguments {
+  let prepareJobs: number | undefined;
   let jobs: number | undefined;
   let json = false;
   let verbose = false;
@@ -145,6 +148,9 @@ function parseArguments(args: readonly string[]): ParsedArguments {
   for (let index = 0; index < args.length; index += 1) {
     const argument = args[index];
     if (argument === "--json") json = true;
+    else if (argument === "-p" || argument === "--prepare-jobs") prepareJobs = positiveInteger(args[++index], argument);
+    else if (argument?.startsWith("--prepare-jobs=")) prepareJobs = positiveInteger(argument.slice(15), "--prepare-jobs");
+    else if (argument?.startsWith("-p")) prepareJobs = positiveInteger(argument.slice(2), "-p");
     else if (argument === "-j" || argument === "--jobs") jobs = positiveInteger(args[++index], argument);
     else if (argument?.startsWith("--jobs=")) jobs = positiveInteger(argument.slice(7), "--jobs");
     else if (argument?.startsWith("-j")) jobs = positiveInteger(argument.slice(2), "-j");
@@ -191,6 +197,7 @@ function parseArguments(args: readonly string[]): ParsedArguments {
     else if (argument !== undefined) positional.push(argument);
   }
   return {
+    ...(prepareJobs === undefined ? {} : {prepareJobs}),
     ...(jobs === undefined ? {} : {jobs}),
     command: positional[0] ?? "help",
     selectors: positional.slice(1),
@@ -459,6 +466,7 @@ async function runCommand(parsed: ParsedArguments, streams: CliStreams, options:
     jobs: runJobs,
     resultDir: resultRoot,
     failFast: parsed.failFast,
+    ...(parsed.prepareJobs === undefined ? {} : {prepareJobs: parsed.prepareJobs}),
     ...(cTestRun === undefined ? {} : { cTestRun }),
     ...(options.signal === undefined ? {} : { signal: options.signal }),
     ...(Number.isFinite(heartbeatMs) && heartbeatMs > 0 ? { heartbeatMs } : {}),

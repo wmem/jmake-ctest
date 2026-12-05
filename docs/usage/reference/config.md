@@ -33,7 +33,7 @@ export default () => {}
 | --- | --- | --- |
 | `jobs` | Job 数组，或返回该数组的异步/同步 factory 函数 | Jmake 接入入口；普通 testConfig() 只接受数组 |
 | `selection.defaultEnvironment` | 可选环境选择表达式，如 host、host\|uml 或 * | 未显式 --env 时使用；语法与 --env 相同，见[选择规则](selection.md) |
-| `defaults` | 可选对象 | 目录和超时默认项，见下表 |
+| `defaults` | 可选对象 | 目录、超时与准备并发默认项，见下表 |
 | `profiles` | 默认空数组；每项含 id、可选 reporters/env | --profile 选择运行环境变量和 Reporter；不等于产物构建 Profile |
 | `collectors` | 默认空数组，元素由 runCollector() 创建 | 所有选中 Job 后的收集，失败和取消后仍尝试，见[Workflow](../writing/workflow.md) |
 
@@ -47,6 +47,7 @@ Jmake 会注入以下目录。使用自定义 Core buildRoot 时，默认路径�
 | `resultDir` | build/.ctest/results | 本次运行报告的根目录 |
 | `stepTimeoutMs` | 60000 | 无单独超时的 Step 预算，单位毫秒 |
 | `jobTimeoutMs` | 未设置 | 可选的整个 Job 预算，单位毫秒 |
+| `prepareJobs` | 3 | 同时准备的 Job 数，优先级低于 CLI、进程环境和工程 `.env`，见[命令](../commands.md#跨-job-提前准备) |
 
 直接在普通 Node 程序调用 testConfig() 时，没有 Jmake 注入目录，目录默认位于 .cautest/{cache,work,generated,results}。两种接入不要混淆。
 
@@ -62,7 +63,8 @@ Jmake 会注入以下目录。使用自定义 Core buildRoot 时，默认路径�
 | `tags` | 字符串数组，默认空 | 显式精确标签，不自动加入类型标签 |
 | `environment` | 可省略的单值字符串 | 逻辑环境；省略表示通用，不是进程 env 或 UML 配置对象 |
 | `enabled` | 布尔，默认 true | false 的 Job 可查询，运行始终排除 |
-| `timeoutMs` | 可选正数，毫秒 | 整个 Job 的超时，优先于项目默认 |
+| `prepareThrough` | 可选 prepare/build | 允许提前串行执行的连续阶段前缀；省略则不提前准备，见[Workflow](../writing/workflow.md#跨-job-提前准备) |
+| `timeoutMs` | 可选正数，毫秒 | Job 实际执行预算，优先于项目默认；准备和后续执行累计计时，准备完成后的调度等待不消耗预算 |
 | `env` | 字符串映射，默认空 | 注入本 Job 的 Step 进程环境 |
 | `policy` | 可选对象 | 结果和失败策略，见下表 |
 

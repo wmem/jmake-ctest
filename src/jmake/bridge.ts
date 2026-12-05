@@ -36,6 +36,8 @@ async function rolePlan(root:string,step:WorkflowStep,input:any,context:StepExec
  }return outputs;
 }
 async function execute(core:JmakeContext,description:BuiltinDescription,index:number,step:WorkflowStep,context:StepExecutionContext){
+ const isolated=context.job.prepareThrough==='build'&&core.isolateBuild!==undefined;
+ if(isolated)core=core.isolateBuild!('ctest.'+context.job.id);
  context.signal.throwIfAborted();const name=safe('ctest.'+context.job.id+'.'+step.kind+'.'+step.name),root=path.join(core.paths.buildRoot,'.ctest','built',safe(context.job.id),safe(step.kind+'-'+step.name));let roles:Record<string,string>={};
  const target:JmakeTarget={resolve:async()=>{
   roles=await rolePlan(root,step,description.input,context);
@@ -44,12 +46,13 @@ async function execute(core:JmakeContext,description:BuiltinDescription,index:nu
   return {outputs:[...new Set(Object.values(roles))],artifacts:roles,metadata:{ctest:{infoRole:'ctest-info',sourceBuild:true,kind:description.kind,step:step.kind}},rules:[{inputs:[helper],outputs:[file],command:[process.execPath,helper,'--manifest',file,...chunks],restat:true,producerKey:'jmake-ctest:'+name+':manifest'},{inputs:[file,helper],outputs:[...new Set(Object.values(roles))],command:[process.execPath,helper,'--run',file],always:true,restat:true,description:'CTest '+step.kind+' '+step.name,producerKey:'jmake-ctest:'+name+':action'}]};
  }};
  try{
-  return await core.withProjectLock(async()=>{
+  const build=async()=>{
    const signal=AbortSignal.any([core.signal,context.signal]),jobs=await ctestBuildJobs(context.project.configDir);const result=await withBuildOutput(context,name,onOutput=>core.buildTransient({[name]:target},[name],{signal,onOutput,jobs}));signal.throwIfAborted();const receipt=await receiptFor(result,{target:name},core);signal.throwIfAborted();
    const snapshot=decode(await readFile(roles.state!,'utf8'));for(const [key,value]of snapshot.state)context.state.set(key,value);for(const artifact of snapshot.artifacts)if(!context.artifacts.has(artifact.kind,artifact.name))context.artifacts.publish(artifact);
    const directory=path.join(context.project.resultDir,context.job.id);await mkdir(directory,{recursive:true});const receiptFile=path.join(directory,'receipt-'+safe(step.kind+'-'+step.name)+'.json');await writeFile(receiptFile,JSON.stringify(receipt,null,2)+'\n');context.artifacts.publish({kind:'build-receipt',name:step.kind+'-'+step.name,path:receiptFile,metadata:{requestId:receipt.requestId,instanceKey:receipt.instanceKey}});
    context.artifacts.publish({kind:'log',name:'build-'+step.kind+'-'+step.name,path:roles.log!});return snapshot.result;
-  });
+  };
+  return await (isolated?build():core.withProjectLock(build));
  }catch(cause){
   const text=roles.log?await readFile(roles.log,'utf8').catch(()=>''):'';
   throw new CautestError('Jmake source build failed in '+step.kind+'/'+step.name+': '+(cause instanceof Error?cause.message:String(cause)),{code:'build_error',cause,details:{result:(cause as any)?.result??(cause as CautestError)?.details,step:step.kind,log:text,cause:serializeError(cause)}});

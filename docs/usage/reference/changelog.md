@@ -1,6 +1,13 @@
 {% section id="jmake-ctest:use:reference:changelog" title="版本与兼容范围" %}
 
-jmake-ctest 独立版本为 0.5.0，保持 C API 2.2、CTP 3.1、Kernel ABI 3.0、Probe ABI 1.0。机器可读版本见包内 `versions.json`。
+jmake-ctest 独立版本为 0.6.0，保持 C API 2.2、CTP 3.1、Kernel ABI 3.0、Probe ABI 1.0。机器可读版本见包内 `versions.json`。
+
+## 0.6.0 — 2026-12-05
+
+- Job 可显式声明 `prepareThrough: 'prepare' | 'build'`，允许跨 Job 提前准备，同一 Job 内的步骤始终串行，后续部署、测试、收集和清理保持所选顺序。未声明的 Job 保留原顺序并形成调度屏障。
+- 新增 `-p/--prepare-jobs` 和 `JMAKE_CTEST_PREPARE_JOBS`，按命令参数、进程环境、工程 `.env`、`defaults.prepareJobs`、默认 3 的顺序控制同时准备的 Job 数，与编译 `-j` 独立。
+- 标准源码 Job 通过 Core 0.9.0 提供的 `Context.isolateBuild` 使用独立构建根，允许真正并发编译；旧 Core 与共享静态 Target 保留原有构建互斥。完整生命周期和每个请求的成功确认保持独立。
+- 准备等待不扣 Job 执行超时，提前启动的任务在 failFast 或取消时先停止写入者，再完成 Collect/清理和 Run Collector。日志与进度按 Job 隔离。用法和边界见[提前准备](../writing/workflow.md#跨-job-提前准备)。
 
 ## 0.5.0 — 2026-12-05
 

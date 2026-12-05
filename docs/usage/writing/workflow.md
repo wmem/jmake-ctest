@@ -19,6 +19,34 @@ export const ctest={jobs(factory){
 export default()=>{};
 ```
 
+## 跨 Job 提前准备
+
+构建耗时较长、各 Job 准备工作互不依赖时，可以声明允许提前执行的阶段前缀。下面两个 Job 的源码构建可同时推进，第一个 Job 开始测试后，第二个仍可继续构建；测试及后续清理保持 math、queue 的顺序。
+
+```js
+export const ctest = {
+  defaults: {prepareJobs: 3},
+  jobs: factory => [
+    factory.native({id: 'math', prepareThrough: 'build', tests: ['math_test.c'], suites: ['math']}),
+    factory.native({id: 'queue', prepareThrough: 'build', tests: ['queue_test.c'], suites: ['queue']}),
+  ],
+}
+export default () => {}
+```
+
+声明 `prepareThrough: 'prepare'` 只提前执行 prepare；`'build'` 包含 prepare 和 build。一个 Job 内的步骤始终串行，保留同一个 state、Artifact/Resource Store 和 LIFO 清理栈。声明表示作者确认前缀可独立执行，框架不会根据步骤名称推测依赖。未声明的 Job 是顺序屏障；不要在允许提前的前缀中部署设备、启动测试服务，或依赖前一个 Job 的测试结果。
+
+提前准备的运行规则如下：
+
+- 准备并发数仅限制正在准备的 Job，已准备等待执行的 Job 不占名额；配置优先级见[命令](../commands.md#跨-job-提前准备)。
+- 单个 Job 的步骤、Step 超时和结果归属保持独立。Job 超时累计准备与后续执行时间，等待执行的时间不扣预算；报告中的 durationMs 仍包含这段等待的实际墙钟时间。
+- 自定义准备 Executor 必须响应并向子进程传播 `ctx.signal`。超时或取消后，准备名额要等 Executor 停止写入才释放，不能自行留下后台任务。
+- 准备失败时，该 Job 不进入后续普通步骤，失败路径 Collect 和清理仍执行。不启用 failFast 时，其他 Job 可以继续测试。
+- 启用 failFast 后，失败被顺序执行段确认时停止后续准备，通知已启动的任务取消，并逐个等待受管进程停止、执行 Collect 和清理。只准备而未测试的 Job 标记 `preparationOnly: true`，没有实际故障时为 SKIP；已经发生的构建错误或清理错误仍保留 ERROR。
+- Run Collector 在全部已启动 Job 收尾后执行，包含取消和 failFast 的提前准备任务。取消不能留下后台编译继续使用已结束的上下文。
+
+标准源码 Job 声明 `prepareThrough: 'build'` 时，会通过 Core 0.9.0 提供的 `Context.isolateBuild` 使用独立构建根，产物位于 `build/.jmake/isolated/ctest.<job-id>/` 下，结果目录仍保持原配置。该上下文保留 Project/Target Hook 和完整成功确认；Hook 也必须遵守所声明的独立性，只写所属构建根或自行互斥的外部状态。隔离构建不能在 Hook 内升级为工程独占锁。需要这类全局准备的 Job 应保持未声明，或将其准备成前置顺序屏障。共享静态 Target 与共享构建缓存继续受原有互斥保护。
+
 ## Executor 上下文与返回值
 
 | 成员 | 用途 |

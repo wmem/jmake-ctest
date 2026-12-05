@@ -8,6 +8,37 @@ async function jmake(p,args,expected=0){const result=await exec([process.execPat
 async function install(p){await jmake(p,['install','--json']);}
 const list=async p=>readdir(p).catch(()=>[]);
 
+test('提前准备的标准 C 编译真正重叠，独立请求失败不污染其他 Job',{timeout:30000},async t=>{
+ const p=await fixture(t,'prepare-native'),wrapper=p+'/cc.mjs',log=p+'/compile.jsonl';
+ await writeFile(wrapper,`import fs from 'node:fs';import {spawnSync} from 'node:child_process';const args=process.argv.slice(2),compiling=args.includes('-c'),id=args.find(a=>a.startsWith('-DCTEST_JOB_ID='))?.split('=')[1];if(compiling)fs.appendFileSync(${JSON.stringify(log)},JSON.stringify({id,kind:'start'})+'\\n');setTimeout(()=>{const result=spawnSync('cc',args,{stdio:'inherit'});if(compiling)fs.appendFileSync(${JSON.stringify(log)},JSON.stringify({id,kind:'end'})+'\\n');process.exit(result.status??1);},compiling?100:0);`);
+ await writeFile(p+'/tests.c',(await readFile(p+'/tests.c','utf8'))+'\n#if defined(FAIL_SECOND)\n#error DELIBERATE_PREPARATION_FAILURE\n#endif\n');
+ const compiler=process.execPath+' '+wrapper;
+ const body=`...[0,1,2].map(i=>f.native({id:'native.'+i,prepareThrough:'build',tests:['tests.c'],suites:['smoke'],run:{case:['passes']},build:{compiler:${JSON.stringify(compiler)},cflags:['-DCTEST_JOB_ID='+i,...(process.env.FAIL_SECOND&&i===1?['-DFAIL_SECOND=1']:[])]}}))`;
+ await config(p,body);await install(p);
+ await writeFile(log,'');const successful=await jmake(p,['ctest','-p2','-j1','--json']);const result=JSON.parse(await readFile(JSON.parse(successful.stdout).resultPath,'utf8'));
+ const active=new Set();let maximum=0;for(const row of (await readFile(log,'utf8')).trim().split('\n').map(JSON.parse)){if(row.kind==='start'){active.add(row.id);maximum=Math.max(maximum,active.size);}else active.delete(row.id);}
+ assert.equal(maximum,2);assert(result.jobs.every(job=>job.status==='SUCCESS'));assert(result.jobs.every(job=>job.artifacts.some(a=>a.kind==='build-receipt'&&a.path)));
+ const original=await readFile(p+'/jmake.js','utf8');await writeFile(p+'/jmake.js',original.replace("prepareThrough:'build'","prepareThrough:'prepare'"));
+ const prepareOnly=await jmake(p,['ctest','native.0','-p2','-j1','--json']);const ordinary=JSON.parse(await readFile(JSON.parse(prepareOnly.stdout).resultPath,'utf8'));const receipt=ordinary.jobs[0].artifacts.find(a=>a.kind==='build-receipt');assert(!JSON.parse(await readFile(receipt.path,'utf8')).outputs.some(output=>output.path.includes('/.jmake/isolated/')));await writeFile(p+'/jmake.js',original);
+ const failed=await exec([process.execPath,cli,'-P',p,'ctest','-p3','-j1','--json'],{...process.env,FAIL_SECOND:'1'});assert.equal(failed.code,2,failed.stdout+failed.stderr);const failure=JSON.parse(await readFile(JSON.parse(failed.stdout).resultPath,'utf8'));
+ assert.deepEqual(failure.jobs.map(job=>job.status),['SUCCESS','ERROR','SUCCESS']);assert.equal(failure.jobs[1].groups.length,0);assert.match(JSON.stringify(failure.jobs[1].errors),/DELIBERATE_PREPARATION_FAILURE/);
+});
+
+test('安装后的 -p/--prepare-jobs 按优先级控制准备并发，Job 内与测试执行仍串行',{timeout:30000},async t=>{
+ const p=await fixture(t,'prepare'),log=p+'/schedule.jsonl';
+ const body=`...[0,1,2,3].map(i=>f.testJob({id:'job.'+i,prepareThrough:'build',policy:{resultMode:'steps'},workflow:[f.defineStep({kind:'compile',phase:'build',async execute(ctx){await fs.appendFile(${JSON.stringify(log)},JSON.stringify({kind:'start',id:i})+'\\n');await new Promise(resolve=>setTimeout(resolve,80));ctx.state.set('compiled',i);await fs.appendFile(${JSON.stringify(log)},JSON.stringify({kind:'end',id:i})+'\\n');}}),f.defineStep({kind:'test',phase:'run',async execute(ctx){if(ctx.state.get('compiled')!==i)throw Error('lost Job state');await fs.appendFile(${JSON.stringify(log)},JSON.stringify({kind:'run',id:i})+'\\n');}})]}))`;
+ await config(p,body);await install(p);await writeFile(p+'/.env','JMAKE_CTEST_PREPARE_JOBS=2\n');
+ const base={...process.env};delete base.JMAKE_CTEST_PREPARE_JOBS;
+ for(const [args,env,count] of [[[],{},2],[[],{JMAKE_CTEST_PREPARE_JOBS:'1'},1],[['-p3'],{JMAKE_CTEST_PREPARE_JOBS:'invalid'},3],[['--prepare-jobs=2'],{},2],[['-p','2'],{},2]]){
+  await writeFile(log,'');const result=await exec([process.execPath,cli,'-P',p,'ctest',...args,'--json'],{...base,...env});assert.equal(result.code,0,result.stdout+result.stderr);
+  let active=0,maximum=0;const records=(await readFile(log,'utf8')).trim().split('\n').map(JSON.parse);
+  for(const record of records){if(record.kind==='start')maximum=Math.max(maximum,++active);else if(record.kind==='end')active--;}
+  assert.equal(maximum,count);assert.deepEqual(records.filter(item=>item.kind==='run').map(item=>item.id),[0,1,2,3]);
+ }
+ for(const value of ['0','-1','1.5'])await jmake(p,['ctest','-p',value,'--json'],3);
+ const plan=JSON.parse((await jmake(p,['ctest','--plan','--json'])).stdout);assert(plan.every(job=>job.prepareThrough==='build'));
+});
+
 test('安装后的默认环境表达式与 --env 一致，实际 run 只执行所选 Job',async t=>{
  const p=await fixture(t,'default-env'),log=p+'/selected';
  const body=[undefined,'a','b','c'].map(environment=>{const id=environment??'common';return `f.system({id:${JSON.stringify(id)},${environment===undefined?'':`environment:${JSON.stringify(environment)},`}steps:[{program:process.execPath,args:['-e',${JSON.stringify("require('fs').appendFileSync("+JSON.stringify(log)+","+JSON.stringify(id+'\n')+")")}]}]})`;}).join(',');

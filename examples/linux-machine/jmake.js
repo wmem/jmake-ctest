@@ -16,16 +16,16 @@ export const ctest = {
       }} : {}),
     })
     const jobs = [factory.linuxProcess({
-      id: 'machine.process', environment: 'phy-linux', machine,
+      id: 'machine.process', environment: 'phy-linux', prepareThrough: 'build', machine,
       tests: ['process_test.c'], suites: ['machine_process'],
     })]
     if (kernelDir) jobs.push(
       factory.linuxKernel({
-        id: 'machine.kernel', environment: 'phy-linux', machine,
+        id: 'machine.kernel', environment: 'phy-linux', prepareThrough: 'build', machine,
         tests: ['kernel_test.c'], suites: ['machine_kernel'],
       }),
       factory.linuxProcess({
-        id: 'machine.driver', environment: 'phy-linux', machine,
+        id: 'machine.driver', environment: 'phy-linux', prepareThrough: 'build', machine,
         modules: [{name: 'machine_demo', sourceDir: 'driver', output: 'machine_demo.ko'}],
         tests: ['driver_test.c'], suites: ['machine_driver'],
         load: {readyPaths: ['/dev/jmake-ctest-example']},

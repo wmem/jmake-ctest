@@ -123,7 +123,7 @@ async function checkPatterns(job: TestJob, step: WorkflowStep, field: string, co
 }
 
 /** 在任何 Workflow Executor 启动前检查昂贵 Job 的静态输入。 */
-export async function doctorJobs(jobs: readonly TestJob[], configDir: string, defaults: Readonly<ResolvedTestConfigDefaults> = { resultDir: ".cautest/results", cacheDir: ".cautest/cache", generatedDir: ".cautest/generated", workDir: ".cautest/work", stepTimeoutMs: 60_000 }): Promise<readonly DoctorIssue[]> {
+export async function doctorJobs(jobs: readonly TestJob[], configDir: string, defaults: Readonly<ResolvedTestConfigDefaults> = { resultDir: ".cautest/results", cacheDir: ".cautest/cache", generatedDir: ".cautest/generated", workDir: ".cautest/work", stepTimeoutMs: 60_000, prepareJobs: 3 }): Promise<readonly DoctorIssue[]> {
   const issues: DoctorIssue[] = [];
   for (const job of jobs) {
     for (const step of job.workflow) if (step.kind === "xmakeUnsupported") issues.push({code:"CT-DOCTOR-XMAKE-UNSUPPORTED",severity:"error",jobId:job.id,step:step.kind,message:`Xmake ${String(step.details.platform)} artifact runtime is not implemented`,hint:"Use the existing standalone JS helper; this platform gate remains blocked"});

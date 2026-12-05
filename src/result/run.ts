@@ -9,6 +9,8 @@ import { defineStep } from "../workflow/step.js";
 import { runCommand } from "../runtime/process.js";
 import { EventRecorder, type WorkflowEvent } from "../workflow/events.js";
 import { executeWorkflow, type ExecutedWorkflow, type WorkflowExecutionOptions, type WorkflowStatus } from "../workflow/engine.js";
+import {executeScheduledJobs} from "../workflow/scheduler.js";
+import {prepareJobs} from "../runtime/prepare-jobs.js";
 
 export interface ExecutedRun {
   readonly schemaVersion: typeof CAUTEST_RESULT_SCHEMA_VERSION;
@@ -25,6 +27,7 @@ export interface ExecutedRun {
 }
 
 export interface RunExecutionOptions extends Omit<WorkflowExecutionOptions, "project" | "events"> {
+  readonly prepareJobs?: number;
   readonly runId?: string;
   readonly configDir?: string;
   readonly jobs?: readonly TestJob[];
@@ -42,20 +45,23 @@ function aggregateRun(jobs: readonly ExecutedWorkflow[]): WorkflowStatus {
   return "SKIP";
 }
 
-/** 顺序执行选中的 Test Job，并为整个 Run 建立统一事件流。 */
+/** 有限并发准备前缀、顺序执行 Job，并建立统一事件流。 */
 export async function executeRun(config: TestConfig, options: RunExecutionOptions = {}): Promise<ExecutedRun> {
   const startedAt = new Date();
   const started = performance.now();
   const id = options.runId ?? randomUUID();
   const configDir = path.resolve(options.configDir ?? process.cwd());
   const resultDir = path.resolve(configDir, options.resultDir ?? config.defaults.resultDir, id);
+  const capacity = await prepareJobs(configDir, options.prepareJobs, config.defaults.prepareJobs);
   const events = new EventRecorder({ file: path.join(resultDir, "events.jsonl"), onEvent: options.onEvent });
-  const jobs: ExecutedWorkflow[] = [];
   events.emit("RUN_START", { runId: id });
-  for (const job of options.jobs ?? selectJobs(config.jobs, config.selection === undefined ? {} : {policy: config.selection})) {
-    options.onJob?.({ type: "START", jobId: job.id });
-    const result = await executeWorkflow(job, {
+  const jobs = await executeScheduledJobs(options.jobs ?? selectJobs(config.jobs, config.selection === undefined ? {} : {policy: config.selection}), capacity, {
+    ...(options.signal === undefined ? {} : {signal: options.signal}),
+    ...(options.failFast === undefined ? {} : {failFast: options.failFast}),
+    ...(options.onJob === undefined ? {} : {onJob: options.onJob}),
+    context: (job, signal) => ({
       ...options,
+      ...(signal === undefined ? {} : {signal}),
       events,
       defaultStepTimeoutMs: options.defaultStepTimeoutMs ?? config.defaults.stepTimeoutMs,
       ...(options.defaultJobTimeoutMs ?? config.defaults.jobTimeoutMs) === undefined ? {} : { defaultJobTimeoutMs: options.defaultJobTimeoutMs ?? config.defaults.jobTimeoutMs },
@@ -66,12 +72,8 @@ export async function executeRun(config: TestConfig, options: RunExecutionOption
         generatedDir: path.resolve(configDir, config.defaults.generatedDir),
         workDir: path.resolve(configDir, config.defaults.workDir, id, job.id),
       },
-    });
-    jobs.push(result);
-    options.onJob?.({ type: "END", jobId: job.id, status: result.status, durationMs: result.durationMs, result });
-    if (options.signal?.aborted === true) break;
-    if (options.failFast === true && (result.status === "FAIL" || result.status === "ERROR")) break;
-  }
+    }),
+  });
   const collectors: ExecutedWorkflow[] = [];
   const snapshot = (): ExecutedRun => Object.freeze({
     schemaVersion: CAUTEST_RESULT_SCHEMA_VERSION,

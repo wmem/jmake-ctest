@@ -21,7 +21,7 @@ import { CautestError } from '../model/error.js';
 const kit = fileURLToPath(new URL('../../assets/cautest-c', import.meta.url));
 const safe = (id: string) => id.replace(/[^A-Za-z0-9_]/g, '_');
 function validateInput(input: LinuxProcessCTestJobInput | LinuxKernelCTestJobInput, kernel: boolean): void {
-    const common = ['id', 'scope', 'description', 'tags', 'environment', 'enabled', 'timeoutMs', 'env', 'policy', 'machine', 'tests', 'sources', 'headers', 'suites', 'run', 'load'];
+    const common = ['id', 'scope', 'description', 'tags', 'environment', 'enabled', 'timeoutMs', 'env', 'policy', 'prepareThrough', 'machine', 'tests', 'sources', 'headers', 'suites', 'run', 'load'];
     const allowed = new Set([...common, ...(kernel ? ['module', 'extraModules'] : ['build', 'artifact', 'program', 'modules', 'probe', 'args', 'result'])]);
     for (const key of Object.keys(input))
         if (!allowed.has(key))
